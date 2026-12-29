@@ -1,0 +1,70 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import { ImportWizardModal } from '../../src/renderer/components/wizards';
+
+describe('Import wizard: picking a file does the first steps', () => {
+  let previewImport: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    previewImport = vi.fn(async () => ({
+      success: true,
+      sourceFields: ['id', 'name'],
+      inferredColumns: [
+        { name: 'id', type: 'INTEGER' },
+        { name: 'name', type: 'TEXT' },
+      ],
+      sampleRows: [
+        { id: 1, name: 'Somchai' },
+        { id: 2, name: null },
+      ],
+      totalRowsDetected: 2,
+    }));
+    (window as any).craftdbApi = {
+      ...(window as any).craftdbApi,
+      wizards: { previewImport, importData: vi.fn() },
+      dialog: { ...(window as any).craftdbApi?.dialog, pickOpenFile: vi.fn(async () => ({ canceled: false, filePath: 'D:\\data\\Sales Report 2026.csv' })) },
+    };
+    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([{ name: 'customers', kind: 'table' }] as any);
+  });
+
+  const open = async () => {
+    await act(async () => {
+      render(<ImportWizardModal isOpen={true} sessionId="s1" database="shop" dialect="postgres" onClose={vi.fn()} />);
+    });
+  };
+
+  it('previews the picked file at once and shows sample rows, without choosing a table', async () => {
+    await open();
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('imp-wiz-browse-btn'));
+    });
+    expect(previewImport).toHaveBeenCalledWith(expect.objectContaining({ filePath: 'D:\\data\\Sales Report 2026.csv', format: 'csv' }));
+    const sample = screen.getByTestId('imp-wiz-sample-rows');
+    expect(sample).toHaveTextContent('Somchai');
+    expect(sample).toHaveTextContent('NULL');
+    // the file name never picks or invents a table
+    expect(screen.getByTestId('imp-wiz-target-table-select')).toHaveValue('');
+  });
+
+  it('a typed path is previewed on Enter, without choosing a table', async () => {
+    await open();
+    fireEvent.change(screen.getByTestId('imp-wiz-filepath-input'), { target: { value: 'D:\\data\\customers.csv' } });
+    await act(async () => {
+      fireEvent.keyDown(screen.getByTestId('imp-wiz-filepath-input'), { key: 'Enter' });
+    });
+    expect(previewImport).toHaveBeenCalledTimes(1);
+    // even when the file is named like a table
+    expect(screen.getByTestId('imp-wiz-target-table-select')).toHaveValue('');
+  });
+
+  it('shows the error and keeps the path when the preview fails', async () => {
+    previewImport.mockResolvedValueOnce({ success: false, error: 'File not found', sourceFields: [], inferredColumns: [], sampleRows: [], totalRowsDetected: 0 });
+    await open();
+    fireEvent.change(screen.getByTestId('imp-wiz-filepath-input'), { target: { value: 'D:\\nope.csv' } });
+    await act(async () => {
+      fireEvent.keyDown(screen.getByTestId('imp-wiz-filepath-input'), { key: 'Enter' });
+    });
+    expect(screen.getByText('File not found')).toBeVisible();
+    expect(screen.getByTestId('imp-wiz-filepath-input')).toBeVisible();
+  });
+});

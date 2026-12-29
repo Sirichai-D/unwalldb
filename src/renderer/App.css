@@ -1,0 +1,68 @@
+.app-shell-root {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--fluent-bg-window);
+}
+
+.app-shell-workspace-row {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-shell-main-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.app-shell-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  background-color: var(--fluent-bg-canvas);
+}
+
+.app-query-tab {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.app-query-tab-hidden {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.app-workspace-placeholder {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--fluent-text-secondary);
+}
+
+.workspace-welcome {
+  text-align: center;
+}
+
+.workspace-welcome h2 {
+  font-size: var(--fluent-font-size-xl);
+  color: var(--fluent-text-primary);
+  margin-bottom: 8px;
+}
+
+.workspace-welcome p {
+  font-size: var(--fluent-font-size-sm);
+  color: var(--fluent-text-secondary);
+}

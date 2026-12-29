@@ -1,0 +1,354 @@
+/* ==========================================================================
+   Windows 11 Fluent Welcome View (NAV-02)
+   ========================================================================== */
+
+.welcome-view {
+  /* the container sets no width of its own any more, so the page has to take what the body has */
+  container-type: inline-size;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  /* a column, so the footer can sit at the foot of the page */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 36px 24px 12px;
+  background: var(--fluent-bg-canvas, #1e1e1e);
+  color: var(--fluent-text-primary, #f3f3f3);
+  font-family: var(--fluent-font-family, 'Segoe UI', sans-serif);
+  font-size: 13px;
+}
+
+.welcome-container {
+  width: 100%;
+  max-width: 960px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px 32px;
+}
+
+/* the page's own width, not the window's: the sidebar can be 200 to 600px wide */
+@container (min-width: 760px) {
+  .welcome-container {
+    grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+
+  .welcome-hero {
+    grid-column: 1 / -1;
+  }
+}
+
+.welcome-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.welcome-hero-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.welcome-logo {
+  flex: 0 0 auto;
+}
+
+.welcome-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.welcome-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--fluent-text-secondary);
+}
+
+.welcome-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.welcome-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.welcome-section-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  /* as tall with "Clear" beside it as without, so both columns start on one line */
+  line-height: 20px;
+  color: var(--fluent-text-primary);
+}
+
+.welcome-start-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.welcome-start-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--fluent-radius-md);
+  background: transparent;
+  color: var(--fluent-text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.welcome-start-item:hover {
+  background: var(--fluent-control-hover);
+}
+
+.welcome-start-item > svg {
+  flex-shrink: 0;
+  color: var(--fluent-accent-primary);
+}
+
+.welcome-start-item > .welcome-kbd {
+  margin-left: auto;
+}
+
+.welcome-start-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--fluent-text-secondary);
+}
+
+.welcome-divider {
+  width: 100%;
+  margin: 6px 0;
+  border: none;
+  border-top: 1px solid var(--fluent-divider);
+}
+
+.welcome-link {
+  align-self: flex-start;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: var(--fluent-accent-primary);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.welcome-link:hover {
+  text-decoration: underline;
+}
+
+.welcome-kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--fluent-border-default);
+  border-radius: var(--fluent-radius-xs);
+  background: var(--fluent-bg-card);
+  color: var(--fluent-text-secondary);
+  font-family: var(--fluent-font-mono);
+  font-size: 11px;
+}
+
+.welcome-opened-empty {
+  padding: 20px 16px;
+  border: 1px dashed var(--fluent-divider);
+  border-radius: var(--fluent-radius-md);
+  color: var(--fluent-text-secondary);
+}
+
+.welcome-opened-empty p {
+  margin: 0;
+}
+
+.welcome-opened-empty p + p {
+  margin-top: 6px;
+}
+
+.welcome-opened-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--fluent-radius-md);
+  border: 1px solid var(--fluent-divider);
+  background: var(--fluent-bg-card);
+  overflow: hidden;
+}
+
+.welcome-opened-row {
+  display: flex;
+  align-items: stretch;
+}
+
+.welcome-opened-row + .welcome-opened-row {
+  border-top: 1px solid var(--fluent-divider);
+}
+
+.welcome-opened-row:hover {
+  background: var(--fluent-control-hover);
+}
+
+.welcome-opened-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 4px 8px 14px;
+  border: none;
+  background: transparent;
+  color: var(--fluent-text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* the list clips what is drawn outside a row */
+.welcome-opened-item:focus-visible,
+.welcome-opened-remove:focus-visible {
+  outline-offset: -2px;
+}
+
+.welcome-opened-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.welcome-opened-line > svg {
+  flex-shrink: 0;
+}
+
+.welcome-opened-name,
+.welcome-opened-where {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.welcome-opened-name {
+  font-weight: 600;
+}
+
+.welcome-opened-time {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--fluent-text-secondary);
+}
+
+.welcome-opened-sub {
+  font-size: 12px;
+  color: var(--fluent-text-secondary);
+}
+
+/* the dot itself is the titlebar's; centred under the 15px icon of the line above */
+.welcome-opened-sub .env-dot {
+  flex-shrink: 0;
+  margin: 0 4.5px;
+}
+
+.welcome-opened-sub .env-dot[data-env='dev'] {
+  color: var(--env-dev-color);
+}
+
+.welcome-opened-sub .env-dot[data-env='staging'] {
+  color: var(--env-staging-color);
+}
+
+.welcome-opened-sub .env-dot[data-env='prod'] {
+  color: var(--env-prod-color);
+}
+
+.welcome-opened-remove {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: var(--fluent-text-secondary);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.welcome-opened-row:hover .welcome-opened-remove,
+.welcome-opened-row:focus-within .welcome-opened-remove {
+  opacity: 1;
+}
+
+.welcome-opened-remove:hover {
+  color: var(--fluent-text-primary);
+}
+
+.welcome-footer {
+  /* at the foot of the page, or under the content when that is taller */
+  margin-top: auto;
+  flex-shrink: 0;
+  width: 100%;
+  padding-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.welcome-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 12px;
+  color: var(--fluent-text-secondary);
+}
+
+.welcome-shortcut {
+  padding: 2px 4px;
+  white-space: nowrap;
+}
+
+button.welcome-shortcut {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.welcome-shortcut:hover {
+  color: var(--fluent-text-primary);
+}
+
+.welcome-credit {
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--fluent-text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.welcome-credit:hover {
+  color: var(--fluent-text-primary);
+  text-decoration: underline;
+}

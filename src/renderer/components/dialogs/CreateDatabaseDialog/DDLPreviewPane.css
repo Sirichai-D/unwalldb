@@ -1,0 +1,154 @@
+.ddl-preview-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--fluent-bg-canvas, #1e1e1e);
+  border: 1px solid var(--fluent-border-default, rgba(255, 255, 255, 0.08));
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ddl-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--fluent-bg-window, #252525);
+  border-bottom: 1px solid var(--fluent-border-default, rgba(255, 255, 255, 0.08));
+}
+
+.ddl-preview-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--fluent-text-secondary, #999);
+}
+
+.ddl-preview-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.ddl-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: var(--fluent-font-family, sans-serif);
+  color: var(--fluent-text-primary, #fff);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fluent-border-default, rgba(255, 255, 255, 0.12));
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ddl-action-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--fluent-accent-primary, #60cdff);
+}
+
+.ddl-action-btn.copied {
+  color: #10b981;
+  border-color: #10b981;
+}
+
+.ddl-code-area {
+  flex: 1;
+  display: flex;
+  overflow: auto;
+  font-family: var(--fluent-font-mono, 'Cascadia Code', Consolas, monospace);
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 10px 0;
+  min-height: 180px;
+}
+
+.ddl-line-numbers {
+  padding: 0 10px;
+  text-align: right;
+  color: var(--fluent-text-tertiary, #555);
+  user-select: none;
+  border-right: 1px solid var(--fluent-border-default, rgba(255, 255, 255, 0.08));
+}
+
+.ddl-code-block {
+  margin: 0;
+  padding: 0 12px;
+  white-space: pre;
+  tab-size: 2;
+  flex: 1;
+  background: transparent;
+  color: var(--fluent-text-primary, #e0e0e0);
+}
+
+/* Syntax Highlighting */
+.token-keyword {
+  color: #c586c0;
+  font-weight: 600;
+}
+
+.token-string {
+  color: #ce9178;
+}
+
+.token-identifier {
+  color: #9cdcfe;
+}
+
+.token-comment {
+  color: #6a9955;
+  font-style: italic;
+}
+
+.token-number {
+  color: #b5cea8;
+}
+
+.token-boolean {
+  color: #569cd6;
+}
+
+.token-punctuation {
+  color: #d4d4d4;
+}
+
+/* Validation status bar */
+.ddl-validation-footer {
+  padding: 8px 12px;
+  background: var(--fluent-bg-window, #252525);
+  border-top: 1px solid var(--fluent-border-default, rgba(255, 255, 255, 0.08));
+  font-size: 12px;
+}
+
+.ddl-validation-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.ddl-validation-badge.valid {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+}
+
+.ddl-validation-badge.invalid {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.ddl-validation-message {
+  margin-top: 6px;
+  color: #ef4444;
+  font-size: 11px;
+}
+
+.ddl-validation-message ul {
+  margin: 0;
+  padding-left: 16px;
+}

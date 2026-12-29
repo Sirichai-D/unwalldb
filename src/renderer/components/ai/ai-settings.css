@@ -1,0 +1,177 @@
+.ai-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Focused only to keep the keyboard inside the dialog */
+.ai-settings:focus {
+  outline: none;
+}
+
+/* The global option colour would hide that an option is disabled */
+.ai-settings option:disabled {
+  color: var(--fluent-text-disabled);
+}
+
+.ai-settings section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-settings h3,
+.ai-settings h4 {
+  margin: 0;
+  font-size: var(--fluent-font-size-base);
+  font-weight: 600;
+}
+
+.ai-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ai-settings input:not([type='checkbox']),
+.ai-settings select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  background: var(--fluent-bg-canvas);
+  color: var(--fluent-text-primary);
+  border: 1px solid var(--fluent-border-strong);
+  border-radius: var(--fluent-radius-sm);
+  font: inherit;
+}
+
+.ai-settings input:focus-visible,
+.ai-settings select:focus-visible {
+  outline: 2px solid var(--fluent-accent-primary);
+  outline-offset: -1px;
+}
+
+.ai-settings input:disabled {
+  color: var(--fluent-text-disabled);
+}
+
+.ai-inline,
+.ai-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-inline button {
+  flex-shrink: 0;
+}
+
+/* A long status message wraps, not the button labels */
+.ai-actions > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ai-spacer {
+  flex: 1;
+}
+
+.ai-hint {
+  color: var(--fluent-text-secondary);
+  font-size: var(--fluent-font-size-xs);
+}
+
+.ai-ok {
+  color: var(--toolbar-icon-green);
+}
+
+/* --env-prod-text exists only in the light theme; dark falls back to the brighter colour */
+.ai-error {
+  color: var(--env-prod-text, var(--env-prod-color));
+  overflow-wrap: anywhere;
+}
+
+.ai-banner {
+  padding: 8px 12px;
+  border: 1px solid;
+  border-radius: var(--fluent-radius-sm);
+}
+
+.ai-banner-error {
+  background: var(--env-prod-bg);
+  border-color: var(--env-prod-border);
+}
+
+.ai-banner-warning {
+  background: color-mix(in srgb, var(--toolbar-icon-orange) 16%, transparent);
+  border-color: var(--toolbar-icon-orange);
+}
+
+.ai-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fluent-font-size-sm);
+}
+
+.ai-table th,
+.ai-table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--fluent-border-default);
+}
+
+.ai-url {
+  overflow-wrap: anywhere;
+}
+
+.ai-in-use {
+  white-space: nowrap;
+}
+
+.ai-row-model {
+  min-width: 140px;
+}
+
+/* Looks like the select it turns into once the models are loaded */
+.ai-row-model-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 8px;
+  background: var(--fluent-bg-canvas);
+  color: var(--fluent-text-primary);
+  border: 1px solid var(--fluent-border-strong);
+  border-radius: var(--fluent-radius-sm);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ai-row-model-btn > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-row-model-btn:disabled {
+  color: var(--fluent-text-disabled);
+  cursor: default;
+}
+
+.ai-row-model-btn:focus-visible {
+  outline: 2px solid var(--fluent-accent-primary);
+  outline-offset: -1px;
+}
+
+.ai-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--fluent-border-default);
+  border-radius: var(--fluent-radius-md);
+}

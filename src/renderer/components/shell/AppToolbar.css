@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Windows 11 Fluent Top Application Toolbar (NAV-01)
+   ========================================================================== */
+
+.app-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  background: var(--fluent-bg-card, #252526);
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  font-family: var(--fluent-font-family, 'Segoe UI', sans-serif);
+  font-size: 13px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 50;
+}
+
+.app-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+}
+
+.app-toolbar-sep {
+  width: 1px;
+  height: 44px;
+  background: var(--fluent-divider, #3b3b3b);
+  margin: 0 4px;
+}
+
+.app-toolbar-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 58px;
+  padding: 6px 10px;
+  border-radius: var(--fluent-radius-sm, 4px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fluent-text-primary, #f3f3f3);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.app-toolbar-btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.app-toolbar-btn:hover:not(:disabled) {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.08));
+  border-color: var(--fluent-control-border, rgba(255, 255, 255, 0.1));
+}
+
+.app-toolbar-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.app-toolbar-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 210px;
+  background: var(--fluent-bg-flyout, #2b2b2d);
+  border: 1px solid var(--fluent-border-strong, #454545);
+  border-radius: var(--fluent-radius-md, 6px);
+  box-shadow: var(--fluent-shadow-flyout, 0 8px 20px rgba(0, 0, 0, 0.45));
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 200;
+}
+
+.app-toolbar-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--fluent-radius-sm, 4px);
+  background: transparent;
+  color: var(--fluent-text-primary, #f3f3f3);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-toolbar-menu-item:hover:not(:disabled) {
+  background: var(--fluent-accent-primary, #0078d4);
+  color: #ffffff;
+}
+
+.app-toolbar-menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.app-toolbar-spacer {
+  flex: 1;
+}
+
+/* A narrow window keeps the toolbar on one row: icons only, the name stays for screen readers and in the tooltip */
+@media (max-width: 1160px) {
+  .app-toolbar-btn {
+    min-width: 40px;
+    padding: 6px 7px;
+  }
+  .app-toolbar-btn > span:not(.app-toolbar-btn-label),
+  .app-toolbar-btn-label > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

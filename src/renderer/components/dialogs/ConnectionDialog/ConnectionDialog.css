@@ -1,0 +1,326 @@
+/* Windows 11 Fluent UI Connection Dialog Styles */
+
+.connection-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.connection-dialog-window {
+  width: 580px;
+  max-width: 95vw;
+  max-height: 90vh;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text-primary, #111827);
+  font-family: inherit;
+}
+
+[data-theme='dark'] .connection-dialog-window {
+  background: var(--bg-surface, #1e1e1e);
+  border-color: var(--border-color, #333333);
+  color: var(--text-primary, #f3f4f6);
+}
+
+.connection-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  background: var(--bg-header, rgba(255, 255, 255, 0.7));
+}
+
+[data-theme='dark'] .connection-dialog-header {
+  border-color: var(--border-color, #333333);
+  background: var(--bg-header, rgba(30, 30, 30, 0.7));
+}
+
+.connection-dialog-header h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dialog-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: var(--text-secondary, #6b7280);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+.conn-paste-url-link {
+  align-self: flex-start;
+  margin-bottom: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--fluent-accent-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.conn-paste-url-link:hover {
+  text-decoration: underline;
+}
+
+.dialog-close-btn:hover {
+  background: var(--fluent-control-hover);
+  color: var(--fluent-text-primary);
+}
+
+/* Tabs */
+.connection-form-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  background: var(--bg-tabbar, #f9fafb);
+  padding: 0 12px;
+}
+
+[data-theme='dark'] .connection-form-tabs {
+  border-color: var(--border-color, #333333);
+  background: var(--bg-tabbar, #181818);
+}
+
+.form-tab-btn {
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary, #6b7280);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.form-tab-btn:hover:not(:disabled) {
+  color: var(--text-primary, #111827);
+}
+
+.form-tab-btn.active {
+  color: var(--accent-color, #0078d4);
+  border-bottom-color: var(--accent-color, #0078d4);
+}
+
+.form-tab-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Form body */
+.connection-form-body {
+  padding: 18px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary, #6b7280);
+}
+
+.form-group input[type='text'],
+.form-group input[type='number'],
+.form-group input[type='password'],
+.form-group select {
+  padding: 7px 10px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 4px;
+  font-size: 13px;
+  background: var(--bg-input, #ffffff);
+  color: var(--text-primary, #111827);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+[data-theme='dark'] .form-group input[type='text'],
+[data-theme='dark'] .form-group input[type='number'],
+[data-theme='dark'] .form-group input[type='password'],
+[data-theme='dark'] .form-group select {
+  background: var(--bg-input, #252525);
+  border-color: var(--border-color, #383838);
+  color: var(--text-primary, #f3f4f6);
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--accent-color, #0078d4);
+}
+
+.password-input {
+  position: relative;
+  display: flex;
+}
+
+.form-group .password-input input[type] {
+  flex: 1;
+  min-width: 0;
+  padding-right: 34px;
+}
+
+.password-input button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary, #6b7280);
+  cursor: pointer;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.flex-3 {
+  flex: 3;
+}
+
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-primary, #111827);
+}
+
+/* Result box */
+.test-result-box {
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.test-result-box.success {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #059669;
+}
+
+[data-theme='dark'] .test-result-box.success {
+  color: #34d399;
+}
+
+.test-result-box.error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #dc2626;
+}
+
+[data-theme='dark'] .test-result-box.error {
+  color: #f87171;
+}
+
+/* Footer */
+.connection-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border-color, #e5e7eb);
+  background: var(--bg-footer, #f9fafb);
+}
+
+[data-theme='dark'] .connection-form-footer {
+  border-color: var(--border-color, #333333);
+  background: var(--bg-footer, #1c1c1c);
+}
+
+.footer-right {
+  display: flex;
+  gap: 8px;
+}
+
+button.btn-primary {
+  background: var(--accent-color, #0078d4);
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button.btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+button.btn-secondary {
+  background: transparent;
+  color: var(--text-primary, #111827);
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 4px;
+  padding: 7px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+[data-theme='dark'] button.btn-secondary {
+  border-color: #444;
+  color: #eee;
+}
+
+button.btn-subtle {
+  background: transparent;
+  color: var(--text-secondary, #6b7280);
+  border: none;
+  padding: 7px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

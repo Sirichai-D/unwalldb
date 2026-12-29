@@ -1,0 +1,342 @@
+/* ==========================================================================
+   Phase 5: Import & Export Wizards (Windows 11 Fluent UI)
+   ========================================================================== */
+
+.wiz-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+
+.wiz-modal-dialog {
+  width: 780px;
+  max-width: 95vw;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--fluent-bg-flyout, #252526);
+  color: var(--fluent-text-primary, #f3f3f3);
+  border: 1px solid var(--fluent-border-strong, #454545);
+  border-radius: var(--fluent-radius-lg, 8px);
+  box-shadow: var(--fluent-shadow-dialog, 0 18px 36px rgba(0, 0, 0, 0.45));
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--fluent-font-family, 'Segoe UI', sans-serif);
+}
+
+.wiz-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  padding-bottom: 10px;
+}
+
+.wiz-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.wiz-dialect-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.16));
+  color: var(--fluent-accent-primary, #4ea6ff);
+  border: 1px solid rgba(0, 120, 212, 0.35);
+  text-transform: uppercase;
+}
+
+.wiz-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--fluent-text-secondary, #aaaaaa);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wiz-close-btn:hover {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.08));
+  color: var(--fluent-text-primary, #ffffff);
+}
+
+.wiz-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wiz-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wiz-field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fluent-text-secondary, #cccccc);
+}
+
+.wiz-input,
+.wiz-select,
+.wiz-textarea {
+  background: var(--fluent-control-bg, #1e1e1e);
+  color: var(--fluent-text-primary, #ffffff);
+  border: 1px solid var(--fluent-control-border, #444444);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
+.wiz-textarea {
+  font-family: var(--fluent-font-mono, Consolas, monospace);
+  min-height: 76px;
+  resize: vertical;
+}
+
+.wiz-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.wiz-three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.wiz-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.wiz-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.wiz-section-box {
+  border: 1px solid var(--fluent-divider, #333333);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--fluent-bg-card-secondary, rgba(255, 255, 255, 0.02));
+}
+
+.wiz-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wiz-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wiz-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--fluent-control-border, #444444);
+  background: var(--fluent-control-bg, #2d2d30);
+  color: var(--fluent-text-primary, #ffffff);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.wiz-btn:hover:not(:disabled) {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.1));
+}
+
+.wiz-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wiz-btn-sm {
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+
+.wiz-btn-primary {
+  background: var(--fluent-accent-primary, #0078d4);
+  border-color: var(--fluent-accent-primary, #0078d4);
+  color: #ffffff;
+}
+
+.wiz-btn-primary:hover:not(:disabled) {
+  background: var(--fluent-accent-hover, #1873bf);
+}
+
+.wiz-mapping-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.wiz-mapping-table th,
+.wiz-mapping-table td {
+  border: 1px solid var(--fluent-divider, #333333);
+  padding: 5px 8px;
+  text-align: left;
+}
+
+.wiz-mapping-table th {
+  background: var(--fluent-bg-card-secondary, rgba(255, 255, 255, 0.05));
+  font-weight: 600;
+}
+
+.wiz-mapping-table input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.wiz-result-banner {
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  border: 1px solid transparent;
+}
+
+.wiz-result-banner.success {
+  background: var(--env-dev-bg, rgba(16, 124, 65, 0.16));
+  border-color: rgba(16, 124, 65, 0.45);
+  color: var(--env-dev-text, #6ccb5f);
+}
+
+.wiz-result-banner.error {
+  background: var(--env-prod-bg, rgba(196, 43, 28, 0.16));
+  border-color: rgba(196, 43, 28, 0.45);
+  color: var(--env-prod-text, #ff99a4);
+}
+
+.wiz-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--fluent-divider, #333333);
+  padding-top: 12px;
+}
+
+/* Staged Wizard Stepper & Accessible Controls (Stage 2C) */
+.wiz-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.wiz-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--fluent-bg-card-secondary, var(--fluent-bg-secondary, #2d2d30));
+  color: var(--fluent-text-secondary, #b0b0b0);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.wiz-step-pill.active {
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.18));
+  color: var(--fluent-text-primary, #ffffff);
+  border-color: var(--fluent-accent-primary, var(--fluent-accent, #0078d4));
+}
+
+.wiz-step-pill.completed {
+  color: var(--env-dev-text, #6ccb5f);
+}
+
+.wiz-step-pill:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.wiz-step-panel[data-active='false'] {
+  display: none;
+}
+
+.wiz-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.wiz-input-row .wiz-input {
+  flex: 1;
+}
+
+.wiz-review-card {
+  background: var(--fluent-bg-card-secondary, var(--fluent-bg-secondary, #1e1e1e));
+  border: 1px solid var(--fluent-border-strong, var(--fluent-border-default, #3c3c3c));
+  border-radius: 6px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.wiz-review-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.wiz-hint {
+  font-size: 13px;
+  color: var(--fluent-text-secondary, #a8a8a8);
+  line-height: 1.4;
+}
+
+.wiz-field label,
+.wiz-checkbox-row,
+.wiz-input,
+.wiz-select,
+.wiz-textarea,
+.wiz-btn,
+.wiz-result-banner,
+.wiz-mapping-table {
+  font-size: 13px;
+}

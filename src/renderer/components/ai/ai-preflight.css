@@ -1,0 +1,106 @@
+.ai-pf {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: var(--fluent-font-size-sm);
+}
+
+.ai-pf p,
+.ai-pf h3 {
+  margin: 0;
+}
+
+.ai-pf h3 {
+  font-size: var(--fluent-font-size-sm);
+}
+
+.ai-pf-badges,
+.ai-pf-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-pf-head {
+  justify-content: space-between;
+}
+
+.ai-pf-badge {
+  padding: 1px 8px;
+  border: 1px solid;
+  border-radius: var(--fluent-radius-full);
+  font-size: var(--fluent-font-size-xs);
+  font-weight: 600;
+}
+
+/* The --env-*-text tokens exist only in the light theme */
+.ai-pf-risk-high,
+.ai-pf-env-prod {
+  background: var(--env-prod-bg);
+  border-color: var(--env-prod-border);
+  color: var(--env-prod-text, var(--env-prod-color));
+}
+
+.ai-pf-risk-medium,
+.ai-pf-env-staging {
+  background: var(--env-staging-bg);
+  border-color: var(--env-staging-border);
+  color: var(--env-staging-text, var(--env-staging-color));
+}
+
+.ai-pf-risk-low,
+.ai-pf-env-dev {
+  background: var(--env-dev-bg);
+  border-color: var(--env-dev-border);
+  color: var(--env-dev-text, var(--env-dev-color));
+}
+
+.ai-pf-finding,
+.ai-pf-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-pf-section {
+  align-items: stretch;
+  padding-top: 10px;
+  border-top: 1px solid var(--fluent-border-default);
+}
+
+.ai-pf-section > .ai-btn {
+  align-self: flex-start;
+}
+
+.ai-pf-statement {
+  max-height: 96px;
+}
+
+.ai-pf-advice {
+  padding: 6px 8px;
+  background: var(--env-staging-bg);
+  border: 1px solid var(--env-staging-border);
+  border-radius: var(--fluent-radius-sm);
+}
+
+.ai-pf-backup {
+  font-family: var(--fluent-font-mono);
+  font-size: var(--fluent-font-size-xs);
+}
+
+.ai-pf-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ai-pf-error {
+  color: var(--env-prod-text, var(--env-prod-color));
+  overflow-wrap: anywhere;
+}
+
+.ai-btn.ai-pf-danger,
+.ai-btn.ai-pf-danger:hover:not(:disabled) {
+  background: var(--env-prod-color);
+  border-color: var(--env-prod-color);
+  color: #fff;
+}

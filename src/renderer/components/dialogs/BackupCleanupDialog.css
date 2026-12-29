@@ -1,0 +1,74 @@
+.bkc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.bkc p {
+  margin: 0;
+}
+
+.bkc-muted {
+  color: var(--fluent-text-secondary);
+}
+
+.bkc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bkc-table th,
+.bkc-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--fluent-border-subtle);
+  text-align: left;
+}
+
+.bkc-table th {
+  font-weight: 600;
+  color: var(--fluent-text-secondary);
+}
+
+.bkc-name {
+  font-family: var(--fluent-font-mono, Consolas, monospace);
+  word-break: break-all;
+}
+
+.bkc-num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.bkc-error {
+  color: #d13438;
+}
+
+.bkc-btn {
+  padding: 5px 14px;
+  background: var(--fluent-control-bg);
+  color: var(--fluent-text-primary);
+  border: 1px solid var(--fluent-control-border);
+  border-radius: var(--fluent-radius-sm);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.bkc-btn:hover:not(:disabled) {
+  background: var(--fluent-control-hover);
+}
+
+.bkc-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.bkc-danger {
+  background: #c42b1c;
+  border-color: #c42b1c;
+  color: #fff;
+}
+
+.bkc-danger:hover:not(:disabled) {
+  background: #a52216;
+}

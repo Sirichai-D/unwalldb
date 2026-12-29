@@ -1,0 +1,505 @@
+/* ==========================================================================
+   Windows 11 Fluent Connections & Object Explorer Sidebar + Command Palette
+   (NAV-03, NAV-04, CTX-01, VIS-01)
+   ========================================================================== */
+
+.cs-shell-sidebar-wrap {
+  display: flex;
+  height: 100%;
+  flex-shrink: 0;
+  user-select: none;
+  font-family: var(--fluent-font-family, 'Segoe UI', sans-serif);
+  font-size: 13px;
+}
+
+.cs-explorer-panel {
+  width: 300px;
+  min-width: 200px;
+  max-width: 600px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--fluent-sidebar-bg, #252526);
+  color: var(--fluent-text-primary, #f3f3f3);
+  border-right: 1px solid var(--fluent-divider, #333333);
+  overflow: hidden;
+}
+
+.cs-resize-handle {
+  width: 5px;
+  cursor: col-resize;
+  background: transparent;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.cs-resize-handle:hover,
+.cs-resize-handle.active {
+  background: var(--fluent-accent-primary, #0078d4);
+}
+
+.cs-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background: rgba(0, 0, 0, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs-modal-dialog {
+  width: 100%;
+  max-width: 420px;
+  background: var(--fluent-bg-flyout, #252526);
+  color: var(--fluent-text-primary, #f3f3f3);
+  border: 1px solid var(--fluent-border-strong, #454545);
+  border-radius: var(--fluent-radius-lg, 8px);
+  box-shadow: var(--fluent-shadow-dialog, 0 18px 36px rgba(0, 0, 0, 0.65));
+  padding: 18px 20px;
+  font-family: var(--fluent-font-family, 'Segoe UI', sans-serif);
+}
+
+.cs-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+}
+
+.cs-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cs-header-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--fluent-text-primary, #f3f3f3);
+}
+
+.cs-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cs-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--fluent-radius-sm, 4px);
+  border: 1px solid var(--fluent-control-border, #444444);
+  background: var(--fluent-control-bg, #2d2d30);
+  color: var(--fluent-text-primary, #f3f3f3);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cs-mini-btn:hover {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.1));
+}
+
+.cs-mini-btn.primary {
+  background: var(--fluent-accent-primary, #0078d4);
+  border-color: var(--fluent-accent-primary, #0078d4);
+  color: #ffffff;
+}
+
+.cs-filter-bar {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cs-filter-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--fluent-control-bg, #1e1e1e);
+  color: var(--fluent-text-primary, #ffffff);
+  border: 1px solid var(--fluent-control-border, #444444);
+  border-radius: var(--fluent-radius-sm, 4px);
+  padding: 6px 9px;
+  font-size: 13px;
+}
+
+.cs-filter-scope-badge {
+  font-size: 12px;
+  color: var(--fluent-text-secondary, #a8a8a8);
+}
+
+.cs-tip-strip {
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--fluent-text-secondary, #a8a8a8);
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.cs-error-banner {
+  margin: 6px 10px 0;
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  background: rgba(196, 43, 28, 0.16);
+  border: 1px solid rgba(196, 43, 28, 0.45);
+  color: #ff9494;
+}
+
+.cs-tree-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 6px;
+}
+
+.cs-empty-state {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--fluent-text-secondary, #999999);
+}
+
+.cs-tree-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: var(--fluent-radius-sm, 4px);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--fluent-text-primary, #e5e5e5);
+  border: 1px solid transparent;
+  outline: none;
+}
+
+.cs-tree-row:hover {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.06));
+}
+
+.cs-tree-row.selected {
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.2));
+  border-color: rgba(0, 120, 212, 0.45);
+}
+
+.cs-tree-row:focus-visible {
+  outline: 2px solid var(--fluent-accent-primary, #0078d4);
+  outline-offset: -1px;
+}
+
+.cs-tree-row.level-2 {
+  position: relative;
+  padding-left: 28px;
+  background-image: linear-gradient(rgba(128, 128, 128, 0.28), rgba(128, 128, 128, 0.28));
+  background-size: 1px 100%;
+  background-position: 15px 0;
+  background-repeat: no-repeat;
+}
+
+.cs-tree-row.level-3 {
+  position: relative;
+  padding-left: 48px;
+  background-image:
+    linear-gradient(rgba(128, 128, 128, 0.28), rgba(128, 128, 128, 0.28)),
+    linear-gradient(rgba(128, 128, 128, 0.28), rgba(128, 128, 128, 0.28));
+  background-size: 1px 100%, 1px 100%;
+  background-position: 15px 0, 35px 0;
+  background-repeat: no-repeat;
+}
+
+.cs-tree-row.level-4 {
+  position: relative;
+  padding-left: 70px;
+  background-image:
+    linear-gradient(rgba(128, 128, 128, 0.28), rgba(128, 128, 128, 0.28)),
+    linear-gradient(rgba(128, 128, 128, 0.28), rgba(128, 128, 128, 0.28)),
+    linear-gradient(rgba(128, 128, 128, 0.28), rgba(128, 128, 128, 0.28));
+  background-size: 1px 100%, 1px 100%, 1px 100%;
+  background-position: 15px 0, 35px 0, 55px 0;
+  background-repeat: no-repeat;
+}
+
+.cs-tree-row.level-5 {
+  position: relative;
+  padding-left: 90px;
+  background-image:
+    linear-gradient(rgba(128, 128, 128, 0.28), rgba(128, 128, 128, 0.28)),
+    linear-gradient(rgba(128, 128, 128, 0.28), rgba(128, 128, 128, 0.28)),
+    linear-gradient(rgba(128, 128, 128, 0.28), rgba(128, 128, 128, 0.28)),
+    linear-gradient(rgba(128, 128, 128, 0.28), rgba(128, 128, 128, 0.28));
+  background-size: 1px 100%, 1px 100%, 1px 100%, 1px 100%;
+  background-position: 15px 0, 35px 0, 55px 0, 75px 0;
+  background-repeat: no-repeat;
+}
+
+.cs-chevron-btn {
+  background: transparent;
+  border: none;
+  color: var(--fluent-text-secondary, #aaaaaa);
+  padding: 2px;
+  border-radius: 3px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cs-chevron-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--fluent-text-primary, #ffffff);
+}
+
+.cs-tree-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cs-tree-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-count-badge {
+  font-size: 12px;
+  color: var(--fluent-text-secondary, #999999);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.cs-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #666666;
+}
+
+.cs-status-dot.connected {
+  background: #3fb950;
+}
+
+.cs-dialect-pill {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fluent-text-secondary, #bbbbbb);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.cs-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--fluent-text-secondary, #aaaaaa);
+  padding: 3px 5px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cs-icon-btn:hover {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.12));
+  color: var(--fluent-text-primary, #ffffff);
+}
+
+/* --------------------------------------------------------------------------
+   Floating Context Menu
+   -------------------------------------------------------------------------- */
+.cs-context-menu {
+  position: fixed;
+  z-index: 1300;
+  min-width: 256px;
+  max-width: 310px;
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+  background: var(--fluent-bg-flyout, #252526);
+  color: var(--fluent-text-primary, #f3f3f3);
+  border: 1px solid var(--fluent-border-strong, #454545);
+  border-radius: var(--fluent-radius-md, 6px);
+  box-shadow: var(--fluent-shadow-flyout, 0 8px 24px rgba(0, 0, 0, 0.45));
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cs-context-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fluent-text-secondary, #aaaaaa);
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  margin-bottom: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--fluent-radius-sm, 4px);
+  background: transparent;
+  color: var(--fluent-text-primary, #f3f3f3);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cs-context-menu-item:hover {
+  background: var(--fluent-accent-primary, #0078d4);
+  color: #ffffff;
+}
+
+.cs-context-menu-item.danger {
+  color: #ff9494;
+}
+
+.cs-context-menu-item.danger:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+
+/* A submenu flies out beside its item; fixed, so the parent menu's scrolling does not clip it */
+.cs-context-submenu {
+  min-width: 200px;
+  max-width: 260px;
+}
+
+.cs-context-menu-sep {
+  height: 1px;
+  background: var(--fluent-divider, #333333);
+  margin: 4px 6px;
+}
+
+/* --------------------------------------------------------------------------
+   Command Palette Modal
+   -------------------------------------------------------------------------- */
+.cp-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 72px;
+  z-index: 1200;
+}
+
+.cp-modal {
+  width: 580px;
+  max-width: 92vw;
+  background: var(--fluent-bg-flyout, #252526);
+  color: var(--fluent-text-primary, #f3f3f3);
+  border: 1px solid var(--fluent-border-strong, #454545);
+  border-radius: var(--fluent-radius-lg, 8px);
+  box-shadow: var(--fluent-shadow-dialog, 0 18px 36px rgba(0, 0, 0, 0.45));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cp-input-wrap {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cp-input {
+  flex: 1;
+  box-sizing: border-box;
+  background: var(--fluent-control-bg, #1e1e1e);
+  color: var(--fluent-text-primary, #ffffff);
+  border: 1px solid var(--fluent-accent-primary, #0078d4);
+  border-radius: var(--fluent-radius-sm, 4px);
+  padding: 8px 10px;
+  font-size: 13px;
+  outline: none;
+}
+
+.cp-list {
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--fluent-radius-sm, 4px);
+  border: none;
+  background: transparent;
+  color: var(--fluent-text-primary, #f3f3f3);
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+}
+
+.cp-item:hover:not(:disabled),
+.cp-item.active:not(:disabled) {
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.22));
+}
+
+.cp-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cp-item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cp-item-cat {
+  font-size: 12px;
+  color: var(--fluent-text-secondary, #aaaaaa);
+  margin-right: 6px;
+}
+
+.cp-item-path {
+  font-size: 12px;
+  color: var(--fluent-text-secondary, #999999);
+}
+
+.cp-item-shortcut {
+  font-size: 12px;
+  color: var(--fluent-text-secondary, #aaaaaa);
+  font-family: var(--fluent-font-mono, Consolas, monospace);
+  flex-shrink: 0;
+}

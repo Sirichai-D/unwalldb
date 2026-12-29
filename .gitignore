@@ -1,0 +1,8 @@
+node_modules/
+dist/
+logs/
+tests/fixtures/temp_*_logs/
+.env
+.env.*
+*.log
+.claude/settings.local.json

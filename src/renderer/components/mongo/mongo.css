@@ -1,0 +1,21 @@
+.mongo-view { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; }
+.mongo-bar, .mongo-pages { display: flex; align-items: center; gap: 6px; padding: 4px 12px; font-size: 13px;
+  border-bottom: 1px solid var(--fluent-border-default); }
+.mongo-pages { justify-content: flex-end; border-top: 1px solid var(--fluent-border-default); border-bottom: 0; }
+.mongo-bar input { flex: 2; min-width: 0; font-family: monospace; padding: 4px 6px; color: var(--fluent-text-primary);
+  background: var(--fluent-bg-canvas); border: 1px solid var(--fluent-border-default); border-radius: 4px; }
+.mongo-bar input.mongo-sort { flex: 1; }
+.mongo-list { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px; }
+.mongo-card { border: 1px solid var(--fluent-border-default); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;
+  background: var(--fluent-bg-card); font-family: monospace; font-size: 12.5px; }
+.mongo-card-head { display: flex; align-items: center; gap: 8px; }
+.mongo-id { flex: 1; font-weight: 600; }
+.mongo-field { overflow-wrap: anywhere; }
+.mongo-key { color: var(--fluent-text-secondary); }
+.mongo-toggle { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.mongo-children { padding-left: 18px; }
+.mongo-editor textarea { width: 100%; box-sizing: border-box; font-family: monospace; color: var(--fluent-text-primary);
+  background: var(--fluent-bg-canvas); border: 1px solid var(--fluent-border-default); border-radius: 4px; }
+.mongo-actions { display: flex; gap: 6px; }
+.mongo-hint, .mongo-empty { color: var(--fluent-text-secondary); font-family: inherit; }
+.mongo-error { color: #f87171; padding: 4px 12px; }

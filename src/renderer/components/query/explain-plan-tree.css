@@ -1,0 +1,79 @@
+.explain-tree {
+  overflow-x: auto;
+  padding: 0;
+}
+.explain-tree table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.explain-tree th {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+}
+.explain-tree td {
+  padding: 6px 10px;
+}
+.explain-tree .explain-operation {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.explain-tree .explain-extra {
+  font-family: monospace;
+}
+.explain-toggle {
+  display: inline-block;
+  width: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+span.explain-toggle {
+  cursor: default;
+}
+.explain-tree .explain-full-scan-row {
+  background: var(--env-staging-bg, rgba(216, 59, 1, 0.14));
+  color: var(--env-staging-text, var(--env-staging-color, #ffd080));
+}
+.explain-tree .explain-heaviest-row {
+  box-shadow: inset 3px 0 0 #ffb900;
+}
+.explain-full-scan-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--env-staging-border, rgba(216, 59, 1, 0.35));
+  color: var(--env-staging-text, var(--env-staging-color, #ffb900));
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.explain-share {
+  white-space: nowrap;
+}
+.explain-bar {
+  display: inline-block;
+  width: 80px;
+  height: 8px;
+  margin-right: 6px;
+  background: rgba(128, 128, 128, 0.25);
+}
+.explain-bar > span {
+  display: block;
+  height: 100%;
+  background: #4ea1ff;
+}
+.explain-heaviest-row .explain-bar > span {
+  background: #ffb900;
+}
+.explain-measure-note {
+  margin-left: 10px;
+  font-size: 12px;
+  opacity: 0.75;
+}
+/* the panel scrolls as a whole: without this, a card that scrolls sideways is squashed to fit it */
+.query-explain-panel > * {
+  flex-shrink: 0;
+}

@@ -1,0 +1,1066 @@
+/* ==========================================================================
+   Phase 6: Sync, ER Diagram, Data Dictionary, Profiling & Admin Tools (Fluent UI)
+   ========================================================================== */
+
+.p6-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+
+.p6-floating-window {
+  position: fixed;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  width: 960px;
+  height: 640px;
+  min-width: 680px;
+  min-height: 440px;
+  max-width: 98vw;
+  max-height: 94vh;
+  resize: both;
+  overflow: hidden;
+  background: var(--fluent-bg-flyout, #252526);
+  color: var(--fluent-text-primary, #f3f3f3);
+  border: 1px solid var(--fluent-border-strong, #454545);
+  border-radius: var(--fluent-radius-lg, 8px);
+  box-shadow: var(--fluent-shadow-dialog, 0 18px 36px rgba(0, 0, 0, 0.48));
+  font-family: var(--fluent-font-family, 'Segoe UI', sans-serif);
+}
+
+.p6-floating-window.maximized {
+  left: 8px !important;
+  top: 40px !important;
+  width: calc(100vw - 16px) !important;
+  height: calc(100vh - 72px) !important;
+  resize: none;
+}
+
+.p6-floating-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  cursor: move;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.p6-floating-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.p6-floating-resize-e {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: calc(100% - 14px);
+  cursor: ew-resize;
+}
+
+.p6-floating-resize-s {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(100% - 14px);
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.p6-floating-resize-se {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, var(--fluent-border-strong, #666666) 50%);
+  border-bottom-right-radius: var(--fluent-radius-lg, 8px);
+}
+
+.p6-modal-dialog {
+  width: 900px;
+  max-width: 96vw;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--fluent-bg-flyout, #252526);
+  color: var(--fluent-text-primary, #f3f3f3);
+  border: 1px solid var(--fluent-border-strong, #454545);
+  border-radius: var(--fluent-radius-lg, 8px);
+  box-shadow: var(--fluent-shadow-dialog, 0 18px 36px rgba(0, 0, 0, 0.45));
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--fluent-font-family, 'Segoe UI', sans-serif);
+}
+
+.p6-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  padding-bottom: 10px;
+}
+
+.p6-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.p6-dialect-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.16));
+  color: var(--fluent-accent-primary, #4ea6ff);
+  border: 1px solid rgba(0, 120, 212, 0.35);
+  text-transform: uppercase;
+}
+
+.p6-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--fluent-text-secondary, #aaaaaa);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p6-close-btn:hover {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.08));
+  color: var(--fluent-text-primary, #ffffff);
+}
+
+.p6-tabs-bar {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  padding-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.p6-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fluent-text-secondary, #cccccc);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.p6-tab-btn:hover {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.08));
+  color: var(--fluent-text-primary, #ffffff);
+}
+
+.p6-tab-btn.active {
+  background: var(--fluent-accent-primary, #0078d4);
+  color: #ffffff;
+  border-color: var(--fluent-accent-primary, #0078d4);
+}
+
+/* A tool shown in a workspace tab instead of a dialog */
+.p6-embedded {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+  overflow: auto;
+}
+
+.p6-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.p6-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.p6-form-grid > label,
+.p6-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.p6-form-grid > label,
+.p6-field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fluent-text-secondary, #cccccc);
+}
+
+.p6-input,
+.p6-select,
+.p6-textarea {
+  background: var(--fluent-control-bg, #1e1e1e);
+  color: var(--fluent-text-primary, #ffffff);
+  border: 1px solid var(--fluent-control-border, #444444);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
+.p6-textarea {
+  font-family: var(--fluent-font-mono, Consolas, monospace);
+  min-height: 80px;
+  resize: vertical;
+}
+
+.p6-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.p6-three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+.p6-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.p6-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.p6-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--fluent-control-border, #444444);
+  background: var(--fluent-control-bg, #2d2d30);
+  color: var(--fluent-text-primary, #ffffff);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.p6-btn:hover:not(:disabled) {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.1));
+}
+
+.p6-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.p6-btn-sm {
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+
+.p6-btn-primary {
+  background: var(--fluent-accent-primary, #0078d4);
+  border-color: var(--fluent-accent-primary, #0078d4);
+  color: #ffffff;
+}
+
+.p6-btn-primary:hover:not(:disabled) {
+  background: var(--fluent-accent-hover, #1873bf);
+}
+
+.p6-btn-danger {
+  background: #c42b1c;
+  border-color: #c42b1c;
+  color: #ffffff;
+}
+
+.p6-section-box {
+  border: 1px solid var(--fluent-divider, #333333);
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--fluent-bg-card-secondary, rgba(255, 255, 255, 0.02));
+}
+
+.p6-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.p6-table-wrap {
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--fluent-divider, #333333);
+  border-radius: 4px;
+}
+
+.p6-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.p6-table th,
+.p6-table td {
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  padding: 5px 8px;
+  text-align: left;
+}
+
+.p6-table th {
+  background: var(--fluent-bg-card-secondary, rgba(255, 255, 255, 0.05));
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+
+.p6-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.p6-badge-insert,
+.p6-badge-source_only {
+  background: var(--env-dev-bg, rgba(16, 124, 65, 0.2));
+  color: var(--env-dev-text, #6ccb5f);
+}
+
+.p6-badge-update,
+.p6-badge-modified {
+  background: var(--env-staging-bg, rgba(210, 153, 34, 0.2));
+  color: var(--env-staging-text, #f2cc60);
+}
+
+.p6-badge-delete,
+.p6-badge-target_only {
+  background: var(--env-prod-bg, rgba(196, 43, 28, 0.2));
+  color: var(--env-prod-text, #ff99a4);
+}
+
+.p6-badge-identical {
+  background: var(--fluent-bg-card-secondary, rgba(136, 136, 136, 0.2));
+  color: var(--fluent-text-secondary, #cccccc);
+}
+
+.p6-badge-pk {
+  background: rgba(0, 120, 212, 0.25);
+  color: var(--fluent-pk-text, #6cb8ff);
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.p6-badge-fk {
+  background: rgba(168, 85, 247, 0.25);
+  color: var(--fluent-fk-text, #d8b4fe);
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.p6-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.p6-kpi-card {
+  background: var(--fluent-control-bg, #1e1e1e);
+  border: 1px solid var(--fluent-divider, #333333);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.p6-kpi-label {
+  font-size: 11px;
+  color: var(--fluent-text-secondary, #aaaaaa);
+}
+
+.p6-kpi-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fluent-text-primary, #ffffff);
+}
+
+.p6-histogram {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.p6-hist-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 80px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.p6-hist-bar-track {
+  height: 10px;
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.08));
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.p6-hist-bar-fill {
+  height: 100%;
+  background: var(--fluent-accent-primary, #0078d4);
+  border-radius: 999px;
+}
+
+.p6-er-canvas {
+  position: relative;
+  min-height: 320px;
+  max-height: 440px;
+  overflow: auto;
+  border: 1px solid var(--fluent-divider, #333333);
+  border-radius: 6px;
+  background: var(--fluent-bg-canvas, #161616);
+}
+
+.p6-er-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+/* the diagram and, on its right, the list of relationships */
+.p6-er-main {
+  display: flex;
+  gap: 8px;
+}
+
+.p6-er-main > .p6-er-canvas {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.p6-er-rel-panel {
+  width: 250px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 440px;
+  border: 1px solid var(--fluent-divider, #333333);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.p6-er-rel-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fluent-text-secondary, #aaaaaa);
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+}
+
+.p6-er-rel-panel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fluent-text-secondary);
+  cursor: pointer;
+}
+
+.p6-er-rel-panel-btn:hover {
+  background: var(--fluent-control-hover);
+  color: var(--fluent-text-primary);
+}
+
+/* the folded panel: a thin strip that opens it again */
+.p6-er-rel-strip {
+  width: 34px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 1px solid var(--fluent-divider, #333333);
+  border-radius: 6px;
+}
+
+.p6-er-rel-strip-count {
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: var(--fluent-accent-subtle);
+  color: var(--fluent-text-primary);
+  font-size: 11px;
+  text-align: center;
+}
+
+.p6-er-rel-empty {
+  padding: 10px;
+  font-size: 12px;
+  color: var(--fluent-text-secondary, #aaaaaa);
+}
+
+.p6-er-rel-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.p6-er-rel-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: default;
+  user-select: none;
+}
+
+.p6-er-rel-row:hover {
+  background: var(--fluent-control-hover);
+}
+
+.p6-er-rel-row-selected,
+.p6-er-rel-row-selected:hover {
+  background: var(--fluent-accent-subtle);
+}
+
+.p6-er-rel-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p6-er-rel-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fluent-text-secondary);
+  cursor: pointer;
+}
+
+.p6-er-rel-remove:hover {
+  background: var(--fluent-control-hover);
+  color: var(--fluent-text-primary);
+}
+
+/* a wide, unseen line over each relationship takes the clicks the thin one would miss */
+.p6-er-edge-hit {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.p6-er-edge:hover .p6-er-edge-line,
+.p6-er-edge-line.p6-er-edge-selected {
+  stroke-width: 3px;
+}
+
+.p6-er-node {
+  position: absolute;
+  background: var(--fluent-bg-flyout, #252526);
+  border: 1px solid var(--fluent-border-strong, #454545);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  font-size: 11.5px;
+}
+
+.p6-er-node-header {
+  height: 28px;
+  box-sizing: border-box;
+  background: var(--fluent-accent-primary, #0078d4);
+  color: var(--fluent-accent-text, #ffffff);
+  padding: 5px 8px;
+  font-weight: 600;
+}
+
+.p6-er-node-col {
+  height: 24px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  gap: 6px;
+}
+
+.p6-er-node-col > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tables that follow the mouse until a click places them */
+.p6-er-node.is-placing {
+  outline: 2px dashed var(--fluent-accent-primary, #0078d4);
+  outline-offset: 2px;
+}
+
+.p6-er-placing-hint {
+  position: absolute;
+  transform-origin: 0 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--fluent-accent-primary, #0078d4);
+  color: var(--fluent-accent-text, #ffffff);
+  font-size: 11.5px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ER toolbar: Diagram | Edit | View groups, Export menu on the right */
+.p6-er-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.p6-er-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.p6-er-group + .p6-er-group {
+  border-left: 1px solid var(--fluent-divider, #333333);
+  padding-left: 5px;
+  margin-left: 1px;
+}
+
+.p6-er-toolbar .p6-btn {
+  padding: 5px 5px;
+  gap: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.p6-er-toolbar .p6-er-zoom-label {
+  min-width: 46px;
+  justify-content: center;
+}
+
+.p6-er-menu-anchor {
+  position: relative;
+}
+
+.p6-er-export {
+  margin-left: auto;
+}
+
+.p6-er-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--fluent-bg-flyout, #252526);
+  border: 1px solid var(--fluent-border-strong, #454545);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.p6-er-export .p6-er-menu {
+  left: auto;
+  right: 0;
+}
+
+.p6-er-menu .p6-btn {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* 'all' mode: a definite dialog height, so the ER canvas has leftover space to fill */
+.dialog-shell.p6-er-shell {
+  height: calc(100vh - 32px);
+}
+
+.p6-er-embedded {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 16px;
+}
+
+.p6-er-shell > .dialog-shell-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Model window, ER tab and 'all' mode: the canvas takes the leftover height so the status line always fits */
+.p6-er-shell > .dialog-shell-body > .p6-er-tab,
+.p6-er-embedded > .p6-er-tab,
+.p6-floating-body > .p6-er-tab {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.p6-er-shell > .dialog-shell-body > .p6-er-tab > *,
+.p6-er-embedded > .p6-er-tab > *,
+.p6-floating-body > .p6-er-tab > * {
+  flex-shrink: 0;
+}
+
+.p6-er-shell > .dialog-shell-body > .p6-er-tab > .p6-er-main,
+.p6-er-embedded > .p6-er-tab > .p6-er-main,
+.p6-floating-body > .p6-er-tab > .p6-er-main {
+  flex: 1 1 0;
+  min-height: 160px;
+}
+
+.p6-er-shell > .dialog-shell-body > .p6-er-tab > .p6-er-main > *,
+.p6-er-embedded > .p6-er-tab > .p6-er-main > *,
+.p6-floating-body > .p6-er-tab > .p6-er-main > * {
+  min-height: 0;
+  max-height: none;
+}
+
+.p6-er-shell > .dialog-shell-body > .p6-tabs-bar,
+.p6-er-shell > .dialog-shell-body > .p6-result-banner,
+.p6-er-embedded > .p6-result-banner,
+.p6-floating-body > .p6-result-banner {
+  flex-shrink: 0;
+}
+
+.p6-pre-box {
+  background: var(--fluent-bg-card-secondary, #141414);
+  color: var(--fluent-text-primary, #d4d4d4);
+  border: 1px solid var(--fluent-control-border, #3a3a3a);
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-family: var(--fluent-font-mono, Consolas, monospace);
+  font-size: 12px;
+  max-height: 150px;
+  overflow: auto;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.p6-result-banner {
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  border: 1px solid transparent;
+}
+
+.p6-result-banner.success {
+  background: var(--env-dev-bg, rgba(16, 124, 65, 0.16));
+  border-color: rgba(16, 124, 65, 0.45);
+  color: var(--env-dev-text, #6ccb5f);
+}
+
+.p6-result-banner.info {
+  background: rgba(0, 120, 212, 0.16);
+  border-color: rgba(0, 120, 212, 0.45);
+  color: var(--fluent-text-primary, #d4d4d4);
+}
+
+.p6-result-banner.error {
+  background: var(--env-prod-bg, rgba(196, 43, 28, 0.16));
+  border-color: rgba(196, 43, 28, 0.45);
+  color: var(--env-prod-text, #ff99a4);
+}
+
+.p6-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--fluent-divider, #333333);
+  padding-top: 12px;
+}
+
+/* Stage 2C Accessibility & Typography (>= 13px) */
+.p6-field label,
+.p6-input,
+.p6-select,
+.p6-btn,
+.p6-tab-btn,
+.p6-table,
+.p6-banner,
+.p6-result-banner {
+  font-size: 13px;
+}
+
+.p6-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 6px 0;
+}
+
+.p6-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.p6-checkbox-label,
+.p6-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.p6-checkbox-label input[type='checkbox'],
+.p6-checkbox-row input[type='checkbox'] {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+/* Find in Database result cells */
+.p6-find-cell {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p6-find-null {
+  color: var(--fluent-text-secondary, #888888);
+  font-style: italic;
+}
+
+/* Edit / Remove on a table's header: a 24px target (the header is 28px), not just the 14px icon */
+.p6-er-node-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -3px 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.p6-er-node-btn:hover {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* "… N more columns" / "Show fewer columns" row at the bottom of a table (one column row high) */
+.p6-er-node-more {
+  display: block;
+  width: 100%;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: var(--fluent-accent-primary, #0078d4);
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+.p6-er-node-more:hover {
+  background: var(--fluent-control-bg-hover, rgba(255, 255, 255, 0.06));
+  text-decoration: underline;
+}
+
+/* A toolbar tool that is on (Select / Hand / Zone) */
+.p6-btn.p6-btn-active {
+  border-color: var(--fluent-accent-primary, #0078d4);
+  color: var(--fluent-accent-primary, #0078d4);
+  box-shadow: inset 0 0 0 1px var(--fluent-accent-primary, #0078d4);
+}
+
+/* Zones: coloured areas behind the tables and lines (colours set inline from the zone) */
+.p6-er-zone {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid;
+  border-radius: 2px;
+  cursor: move;
+}
+.p6-er-zone-rounded {
+  border-radius: 16px;
+}
+.p6-er-zone-ellipse {
+  border-radius: 50%;
+}
+.p6-er-zone.is-selected {
+  border-style: dashed;
+  border-width: 2px;
+}
+.p6-er-zone.is-draft {
+  border-style: dashed;
+  pointer-events: none;
+}
+.p6-er-zone-label {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+}
+.p6-er-zone-ellipse .p6-er-zone-label {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.p6-er-zone-resize {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: currentColor;
+  border: 2px solid var(--fluent-bg-canvas, #161616);
+  cursor: nwse-resize;
+}
+.p6-er-zone-menu {
+  gap: 4px;
+  min-width: 180px;
+}
+.p6-er-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 2px;
+}
+.p6-er-swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.p6-er-swatch[aria-pressed='true'] {
+  border-color: var(--fluent-text-primary, #ffffff);
+}
+.p6-er-menu-hint {
+  padding: 2px 4px;
+  font-size: 11px;
+  color: var(--fluent-text-secondary, #aaaaaa);
+}
+.p6-er-zone-bar {
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.p6-er-zone-bar-title {
+  font-size: 12px;
+  color: var(--fluent-text-secondary, #aaaaaa);
+}
+.p6-er-zone-bar .p6-input {
+  width: 160px;
+}
+
+/* A result message with a close button on the right */
+.p6-result-banner.p6-banner-closable {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.p6-result-banner.p6-banner-closable > span {
+  flex: 1;
+  min-width: 0;
+}
+.p6-banner-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: -3px -4px -3px 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.p6-banner-close:hover {
+  background: rgba(127, 127, 127, 0.2);
+}

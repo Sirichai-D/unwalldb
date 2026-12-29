@@ -1,0 +1,40 @@
+.window-controls-container {
+  display: flex;
+  align-items: center;
+  height: var(--fluent-win-btn-height);
+  margin-left: 4px;
+}
+
+.win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--fluent-win-btn-width);
+  height: var(--fluent-win-btn-height);
+  color: var(--fluent-text-primary);
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.win-btn-minimize:hover,
+.win-btn-maximize:hover {
+  background-color: var(--fluent-control-hover);
+}
+
+.win-btn-minimize:active,
+.win-btn-maximize:active {
+  background-color: var(--fluent-control-active);
+}
+
+/* Windows 11 Close Button High-Priority Hover State */
+.win-btn-close:hover {
+  background-color: var(--fluent-win-close-hover) !important;
+  color: var(--fluent-win-close-text) !important;
+}
+
+.win-btn-close:active {
+  background-color: var(--fluent-win-close-active) !important;
+  color: var(--fluent-win-close-text) !important;
+}

@@ -1,0 +1,86 @@
+.tab-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  background-color: transparent;
+  border-right: 1px solid var(--fluent-border-subtle);
+  color: var(--fluent-text-secondary);
+  font-size: var(--fluent-font-size-sm);
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  transition: all 0.12s ease-in-out;
+  outline: none;
+  max-width: 200px;
+  min-width: 100px;
+}
+
+.tab-item:hover {
+  background-color: var(--fluent-control-hover);
+  color: var(--fluent-text-primary);
+}
+
+.tab-item-active {
+  background-color: var(--fluent-bg-canvas) !important;
+  color: var(--fluent-text-primary) !important;
+  font-weight: 500;
+  border-bottom: 2px solid var(--fluent-accent-primary);
+}
+
+.tab-env-badge {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--fluent-radius-full);
+  flex-shrink: 0;
+}
+
+.tab-icon-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tab-type-icon {
+  color: var(--fluent-text-secondary);
+}
+
+.tab-title {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.tab-dirty-indicator {
+  color: var(--fluent-accent-primary);
+  font-size: 8px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.tab-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--fluent-radius-xs);
+  color: var(--fluent-text-secondary);
+  opacity: 0.7;
+  transition: all 0.1s ease;
+  flex-shrink: 0;
+}
+
+.tab-close-btn:hover {
+  background-color: var(--fluent-control-hover);
+  color: var(--fluent-text-primary);
+  opacity: 1;
+}
+
+.tab-close-btn:active {
+  background-color: var(--fluent-control-active);
+}

@@ -1,0 +1,146 @@
+/* ==========================================================================
+   Windows 11 Fluent Database Object Browser (NAV-03)
+   ========================================================================== */
+
+.object-browser {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  background: var(--fluent-bg-canvas, #1e1e1e);
+  color: var(--fluent-text-primary, #f3f3f3);
+  font-family: var(--fluent-font-family, 'Segoe UI', sans-serif);
+  font-size: 13px;
+}
+
+.ob-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  background: var(--fluent-bg-card, #252526);
+  flex-wrap: wrap;
+}
+
+.ob-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ob-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--fluent-radius-sm, 4px);
+  border: 1px solid var(--fluent-control-border, #444444);
+  background: var(--fluent-control-bg, #2d2d30);
+  color: var(--fluent-text-primary, #f3f3f3);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ob-btn:hover:not(:disabled) {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.1));
+}
+
+.ob-btn.primary {
+  background: var(--fluent-accent-primary, #0078d4);
+  border-color: var(--fluent-accent-primary, #0078d4);
+  color: #ffffff;
+}
+
+.ob-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ob-search {
+  min-width: 220px;
+  background: var(--fluent-control-bg, #1e1e1e);
+  color: var(--fluent-text-primary, #ffffff);
+  border: 1px solid var(--fluent-control-border, #444444);
+  border-radius: var(--fluent-radius-sm, 4px);
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+/* a list like Explorer's: each column fills top to bottom, then the next starts on the right */
+.ob-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 26px);
+  grid-auto-columns: 220px;
+  justify-content: start;
+  gap: 2px 4px;
+  padding: 8px 14px;
+}
+
+.ob-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: var(--fluent-radius-sm, 4px);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ob-item svg {
+  flex-shrink: 0;
+  transition: transform 0.12s ease-out;
+}
+
+/* the table under the mouse: its icon grows a little instead of a tooltip popping up */
+.ob-item:hover svg {
+  transform: scale(1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-item svg {
+    transition: none;
+  }
+}
+
+.ob-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ob-item:hover {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.05));
+}
+
+.ob-item[aria-pressed='true'] {
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.2));
+  border-color: var(--fluent-accent-primary, #0078d4);
+}
+
+.ob-item:focus-visible {
+  outline: 2px solid var(--fluent-accent-primary, #0078d4);
+  outline-offset: -2px;
+}
+
+.ob-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--fluent-text-secondary, #aaaaaa);
+}

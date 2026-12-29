@@ -1,0 +1,159 @@
+.custom-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--fluent-titlebar-height);
+  background-color: var(--fluent-titlebar-bg);
+  border-bottom: 1px solid var(--fluent-border-subtle);
+  padding: 0 0 0 12px;
+  position: relative;
+  z-index: 1000;
+  box-sizing: border-box;
+}
+
+.titlebar-section-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fluent-text-primary);
+  font-weight: 600;
+  font-size: var(--fluent-font-size-base);
+  letter-spacing: -0.2px;
+}
+
+.titlebar-logo-icon {
+  color: var(--fluent-accent-primary);
+}
+
+.titlebar-env-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  font-size: var(--fluent-font-size-xs);
+  font-weight: 600;
+  border-radius: var(--fluent-radius-full);
+  line-height: 1;
+}
+
+.titlebar-env-badge[data-env='dev'] {
+  color: var(--env-dev-color);
+  background-color: var(--env-dev-bg);
+  border: 1px solid var(--env-dev-border);
+}
+
+.titlebar-env-badge[data-env='staging'] {
+  color: var(--env-staging-color);
+  background-color: var(--env-staging-bg);
+  border: 1px solid var(--env-staging-border);
+}
+
+.titlebar-env-badge[data-env='prod'] {
+  color: var(--env-prod-color);
+  background-color: var(--env-prod-bg);
+  border: 1px solid var(--env-prod-border);
+}
+
+.env-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--fluent-radius-full);
+  background-color: currentColor;
+}
+
+.titlebar-section-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  max-width: 480px;
+  padding: 0 16px;
+}
+
+.titlebar-search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  background-color: var(--fluent-control-bg);
+  border: 1px solid var(--fluent-control-border);
+  border-radius: var(--fluent-radius-sm);
+  color: var(--fluent-text-secondary);
+  font-size: var(--fluent-font-size-sm);
+  transition: all 0.15s ease-in-out;
+}
+
+.titlebar-search-trigger:hover {
+  background-color: var(--fluent-control-hover);
+  border-color: var(--fluent-border-strong);
+  color: var(--fluent-text-primary);
+}
+
+.search-text {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  font-family: var(--fluent-font-mono);
+  font-size: 10px;
+  background-color: var(--fluent-bg-canvas);
+  border: 1px solid var(--fluent-border-default);
+  border-radius: var(--fluent-radius-xs);
+  color: var(--fluent-text-secondary);
+}
+
+.titlebar-section-right {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.titlebar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 6px;
+  border-radius: var(--fluent-radius-sm);
+  color: var(--fluent-text-secondary);
+  transition: all 0.15s ease;
+}
+
+.titlebar-icon-btn:hover {
+  background-color: var(--fluent-control-hover);
+  color: var(--fluent-text-primary);
+}
+
+/* where toolbar commands go, beside the brand, so the toolbar keeps one row */
+.titlebar-target-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.14));
+  border: 1px solid rgba(0, 120, 212, 0.35);
+  color: var(--fluent-text-primary, #f3f3f3);
+  font-size: 12px;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

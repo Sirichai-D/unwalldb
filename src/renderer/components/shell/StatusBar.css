@@ -1,0 +1,163 @@
+.fluent-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--fluent-statusbar-height);
+  padding: 0 10px;
+  background-color: var(--fluent-statusbar-bg);
+  border-top: 1px solid var(--fluent-border-subtle);
+  font-size: var(--fluent-font-size-xs);
+  color: var(--fluent-text-secondary);
+  flex: 0 0 auto;
+  user-select: none;
+}
+
+.status-bar-left,
+.status-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1;
+}
+
+.status-dialect-badge {
+  font-weight: 500;
+  color: var(--fluent-text-primary);
+}
+
+.status-connection {
+  color: var(--fluent-text-primary);
+}
+
+.status-env-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--fluent-radius-full);
+}
+
+.status-connection-error {
+  color: #d13438;
+}
+
+.status-message {
+  color: var(--fluent-text-secondary);
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-latency,
+.status-row-stats {
+  font-family: var(--fluent-font-mono);
+  font-size: 11px;
+}
+
+.status-pagination-select {
+  background-color: var(--fluent-bg-canvas);
+  border: 1px solid var(--fluent-border-default);
+  border-radius: var(--fluent-radius-xs);
+  color: var(--fluent-text-primary);
+  font-size: 11px;
+  padding: 1px 4px;
+  outline: none;
+  cursor: pointer;
+}
+
+.status-pagination-select:focus {
+  border-color: var(--fluent-accent-primary);
+}
+
+.status-spinner {
+  animation: status-spin 0.9s linear infinite;
+  color: var(--fluent-accent-primary, #4ea6ff);
+  flex-shrink: 0;
+}
+
+@keyframes status-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.status-export-pill {
+  padding: 1px 3px 1px 8px;
+  /* orange, as the toolbar's icons: work going on, not the accent of a selection */
+  background: color-mix(in srgb, var(--toolbar-icon-orange) 16%, transparent);
+  border: 1px solid var(--toolbar-icon-orange);
+  border-radius: var(--fluent-radius-full);
+  color: var(--fluent-text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.status-export-pill .status-spinner {
+  color: var(--toolbar-icon-orange);
+}
+
+.status-job-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.status-job-label {
+  font-size: 11px;
+  color: var(--fluent-text-secondary, #cccccc);
+  white-space: nowrap;
+}
+
+.status-job-bar-track {
+  width: 80px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.status-job-bar-fill {
+  height: 100%;
+  background: var(--fluent-accent-primary, #0078d4);
+  transition: width 0.15s ease;
+}
+
+.status-job-percent {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fluent-text-primary, #f3f3f3);
+}
+
+.status-version-btn {
+  padding: 2px 6px;
+  background: transparent;
+  border: none;
+  border-radius: var(--fluent-radius-sm);
+  color: var(--fluent-text-secondary);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.status-update-link {
+  color: var(--fluent-accent-primary);
+}
+
+.status-version-btn:hover {
+  background: var(--fluent-control-hover);
+  color: var(--fluent-text-primary);
+}
+
+.status-version-btn:focus-visible {
+  outline: 1px solid var(--fluent-accent-primary);
+}

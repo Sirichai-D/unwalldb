@@ -1,0 +1,576 @@
+/* ==========================================================================
+   Phase 4: Dump/Execute SQL & Data Transfer Wizards (Windows 11 Fluent UI)
+   ========================================================================== */
+
+.dt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+
+.dt-modal-dialog {
+  width: 560px;
+  max-width: 94vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--fluent-bg-flyout, #252526);
+  color: var(--fluent-text-primary, #f3f3f3);
+  border: 1px solid var(--fluent-border-strong, #454545);
+  border-radius: var(--fluent-radius-lg, 8px);
+  box-shadow: var(--fluent-shadow-dialog, 0 18px 36px rgba(0, 0, 0, 0.45));
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--fluent-font-family, 'Segoe UI', sans-serif);
+}
+
+.dt-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  padding-bottom: 10px;
+}
+
+.dt-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dt-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--fluent-text-secondary, #aaaaaa);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.dt-close-btn:hover {
+  background: var(--fluent-control-hover, rgba(255, 255, 255, 0.08));
+  color: var(--fluent-text-primary, #ffffff);
+}
+
+.dt-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dt-field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fluent-text-secondary, #cccccc);
+}
+
+.dt-input,
+.dt-select,
+.dt-textarea {
+  background: var(--fluent-control-bg, #1e1e1e);
+  color: var(--fluent-text-primary, #ffffff);
+  border: 1px solid var(--fluent-control-border, #444444);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
+.dt-textarea {
+  font-family: var(--fluent-font-mono, Consolas, monospace);
+  min-height: 96px;
+  resize: vertical;
+}
+
+.dt-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.dt-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.dt-result-banner {
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  border: 1px solid transparent;
+}
+
+.dt-result-banner.success {
+  background: var(--env-dev-bg, rgba(16, 124, 65, 0.16));
+  border-color: var(--env-dev-border, rgba(16, 124, 65, 0.45));
+  color: var(--env-dev-color, #10b981);
+}
+
+.dt-result-banner.error {
+  background: var(--env-prod-bg, rgba(196, 43, 28, 0.16));
+  border-color: var(--env-prod-border, rgba(196, 43, 28, 0.45));
+  color: var(--env-prod-color, #ef4444);
+}
+
+.dt-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--fluent-divider, #333333);
+  padding-top: 12px;
+}
+
+.dt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--fluent-control-border, #444444);
+  background: var(--fluent-control-bg, #2d2d30);
+  color: var(--fluent-text-primary, #ffffff);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dt-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dt-btn-primary {
+  background: var(--fluent-accent-primary, #0078d4);
+  border-color: var(--fluent-accent-primary, #0078d4);
+  color: #ffffff;
+}
+
+.dt-btn-danger {
+  background: #c42b1c;
+  border-color: #c42b1c;
+  color: #ffffff;
+}
+
+
+/* Data Transfer Side-by-Side & Mapping Preview */
+.dt-side-by-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.dt-route-card {
+  border: 1px solid var(--fluent-control-border, #444444);
+  border-radius: 6px;
+  padding: 10px;
+  background: var(--fluent-bg-card-secondary, #2c2c2c);
+  color: var(--fluent-text-primary, #f3f3f3);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dt-route-card-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--fluent-accent-primary, #4ea6ff);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.dt-route-summary {
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.14));
+  border: 1px solid rgba(0, 120, 212, 0.35);
+  color: var(--fluent-text-primary, #f3f3f3);
+}
+
+.dt-mapping-box {
+  border: 1px solid var(--fluent-control-border, #444444);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--fluent-bg-card-secondary, #2c2c2c);
+  color: var(--fluent-text-primary, #f3f3f3);
+}
+
+.dt-mapping-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dt-mapping-list {
+  max-height: 150px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dt-mapping-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-family: var(--fluent-font-mono, Consolas, monospace);
+  cursor: pointer;
+}
+
+.dt-db-banner {
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.14));
+  border: 1px solid rgba(0, 120, 212, 0.35);
+  color: var(--fluent-text-primary, #f3f3f3);
+}
+
+/* Staged Wizard Stepper & Accessible Controls (Stage 2C) */
+.dt-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--fluent-divider, #333333);
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.dt-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--fluent-bg-card-secondary, #2d2d30);
+  color: var(--fluent-text-secondary, #b0b0b0);
+  border: 1px solid var(--fluent-border-default, transparent);
+  cursor: pointer;
+}
+
+.dt-step-pill.active {
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.18));
+  color: var(--fluent-text-primary, #ffffff);
+  border-color: var(--fluent-accent-primary, #0078d4);
+}
+
+.dt-step-pill.completed {
+  color: #6ccb5f;
+}
+
+.dt-step-pill:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dt-step-panel[data-active='false'] {
+  display: none;
+}
+
+.dt-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dt-input-row .dt-input {
+  flex: 1;
+}
+
+.dt-review-card {
+  background: var(--fluent-bg-card-secondary, var(--fluent-bg-card));
+  color: var(--fluent-text-primary);
+  border: 1px solid var(--fluent-border-strong, var(--fluent-border-default));
+  border-radius: 6px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.dt-review-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--fluent-text-primary);
+}
+
+.dt-review-label {
+  color: var(--fluent-text-secondary, #a0a0a0);
+}
+
+.dt-hint {
+  font-size: 13px;
+  color: var(--fluent-text-secondary, #a8a8a8);
+  line-height: 1.4;
+}
+
+.dt-field label,
+.dt-checkbox-row,
+.dt-input,
+.dt-select,
+.dt-textarea,
+.dt-btn,
+.dt-result-banner,
+.dt-mapping-row {
+  font-size: 13px;
+}
+
+
+/* Step 4: Live Progress & Operation Log Console */
+.dt-progress-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dt-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dt-progress-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fluent-text-primary, #f3f3f3);
+}
+
+.dt-progress-percent {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.16));
+  color: var(--fluent-accent-primary, #4ea6ff);
+  border: 1px solid rgba(0, 120, 212, 0.35);
+}
+
+.dt-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--fluent-control-bg, rgba(128, 128, 128, 0.22));
+  border: 1px solid var(--fluent-border-default, #3c3c3c);
+  overflow: hidden;
+}
+
+.dt-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.dt-progress-fill.running {
+  background: var(--fluent-accent-primary, #0078d4);
+}
+
+.dt-progress-fill.success {
+  background: #10b981;
+}
+
+.dt-progress-fill.error {
+  background: #ef4444;
+}
+
+.dt-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dt-stat-card {
+  background: var(--fluent-bg-card-secondary, var(--fluent-bg-card));
+  border: 1px solid var(--fluent-border-default, #3c3c3c);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dt-stat-label {
+  font-size: 11.5px;
+  color: var(--fluent-text-secondary, #a0a0a0);
+}
+
+.dt-stat-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fluent-text-primary, #f3f3f3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dt-log-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--fluent-border-default, #3c3c3c);
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: var(--fluent-bg-card-secondary, var(--fluent-bg-card));
+  color: var(--fluent-text-primary);
+}
+
+.dt-log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dt-log-console {
+  max-height: 180px;
+  min-height: 110px;
+  overflow-y: auto;
+  background: var(--fluent-bg-canvas, #141414);
+  color: var(--fluent-text-primary, #d4d4d4);
+  border: 1px solid var(--fluent-border-default, #333333);
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-family: var(--fluent-font-mono, Consolas, monospace);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.dt-log-line {
+  margin-bottom: 2px;
+}
+
+/* Data Transfer: rarely used options, folded away */
+.dt-advanced {
+  border: 1px solid var(--fluent-control-border, #444444);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.dt-advanced > summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Data Transfer: destination table list beside the source list */
+.dt-mapping-list-tall {
+  max-height: 182px;
+}
+
+.dt-mapping-row-muted {
+  opacity: 0.55;
+}
+
+.dt-tag {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-family: var(--fluent-font-ui, 'Segoe UI', sans-serif);
+  border: 1px solid var(--fluent-control-border, #888888);
+}
+
+.dt-tag.ok {
+  color: #107c10;
+  border-color: #107c10;
+}
+
+.dt-tag.info {
+  color: #0067c0;
+  border-color: #0067c0;
+}
+
+.dt-tag.danger {
+  color: #c42b1c;
+  border-color: #c42b1c;
+}
+
+.dt-search-input {
+  width: 150px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.dt-mapping-header {
+  gap: 8px;
+}
+
+.dt-mapping-header > div {
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.dt-mapping-header .dt-btn {
+  white-space: nowrap;
+}
+
+.dt-mapping-header .dt-search-input {
+  width: 120px;
+  height: 28px;
+  box-sizing: border-box;
+}
+
+/* Borderless round icon button (table filter) */
+.dt-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fluent-text-secondary, #8a8a8a);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.dt-icon-btn:hover:not(:disabled) {
+  background: var(--fluent-accent-subtle, rgba(0, 120, 212, 0.12));
+  color: var(--fluent-accent-primary, #0078d4);
+}
+
+.dt-icon-btn:focus-visible {
+  outline: 2px solid var(--fluent-accent-primary, #0078d4);
+  outline-offset: 1px;
+}
+
+.dt-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

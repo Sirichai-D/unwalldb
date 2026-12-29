@@ -1,0 +1,51 @@
+.multi-tab-bar {
+  display: flex;
+  align-items: center;
+  height: 33px;
+  background-color: var(--fluent-titlebar-bg);
+  border-bottom: 1px solid var(--fluent-border-default);
+  padding: 0 4px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.multi-tab-container {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: calc(100% - 32px);
+  scrollbar-width: none;
+}
+
+.multi-tab-container::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  border-radius: var(--fluent-radius-sm);
+  color: var(--fluent-text-secondary);
+  transition: all 0.12s ease;
+  flex-shrink: 0;
+}
+
+.tab-add-btn:hover {
+  background-color: var(--fluent-control-hover);
+  color: var(--fluent-text-primary);
+}
+
+.tab-add-btn:active {
+  background-color: var(--fluent-control-active);
+}
+
+.tab-context-menu .menu-item:disabled {
+  background: transparent;
+  color: var(--fluent-text-disabled);
+  cursor: default;
+}
