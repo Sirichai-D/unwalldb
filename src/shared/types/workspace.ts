@@ -1,5 +1,5 @@
 /**
- * Craftdb Multi-Tab Workspace & Status Bar Type Definitions
+ * Unwalldb Multi-Tab Workspace & Status Bar Type Definitions
  */
 
 export type TabType = 'query' | 'table' | 'designer' | 'connection' | 'browser' | 'find' | 'er' | 'monitor' | 'history';

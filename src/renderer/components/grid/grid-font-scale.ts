@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
-const KEY = 'craftdb:grid-font-scale';
-const EVENT = 'craftdb:grid-font-scale-changed';
+const KEY = 'unwalldb:grid-font-scale';
+const EVENT = 'unwalldb:grid-font-scale-changed';
 export const GRID_FONT_MIN = 80;
 export const GRID_FONT_MAX = 120;
 export const GRID_FONT_STEP = 10;

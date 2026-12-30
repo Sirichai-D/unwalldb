@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { ImportSamplePreview } from './ImportSamplePreview';
 import { Eye, FolderOpen, Download } from 'lucide-react';
 import type { DatabaseDialect } from '../../../shared/types/connection';
 import type { TableColumnDefinition } from '../../../shared/types/designer';
@@ -174,8 +175,8 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
   }, [isOpen, initialTable]);
 
   useEffect(() => {
-    if (!isOpen || !window.craftdbApi?.onJobProgress) return;
-    return window.craftdbApi.onJobProgress((ev) => {
+    if (!isOpen || !window.unwalldbApi?.onJobProgress) return;
+    return window.unwalldbApi.onJobProgress((ev) => {
       if (ev.kind === 'import') {
         setProgressPercent(ev.percent);
         if (ev.message) setProgressMessage(ev.message);
@@ -184,14 +185,14 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen || !sessionId || !database || !window.craftdbApi?.table?.listObjects) {
+    if (!isOpen || !sessionId || !database || !window.unwalldbApi?.table?.listObjects) {
       setTablesLoaded(true);
       return;
     }
     let cancelled = false;
     setTablesLoaded(false);
     setTablesError(null);
-    void window.craftdbApi.table
+    void window.unwalldbApi.table
       .listObjects(sessionId, database)
       .then((objs) => {
         if (cancelled) return;
@@ -216,14 +217,34 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
     setColumnsTable('');
     setColumnsError(null);
     if (!isOpen || !sessionId || !isExistingTable) return;
-    if (!window.craftdbApi?.designer?.getTableSchema) return;
+    if (!window.unwalldbApi?.designer?.getTableSchema) return;
     let cancelled = false;
     const table = targetTable.trim();
-    void window.craftdbApi.designer
-      .getTableSchema(sessionId, database || '', table)
-      .then((schema) => {
+    // A collection has no schema to read: its fields are those of its newest documents
+    const readColumns = async (): Promise<TableColumnDefinition[]> => {
+      if (dialect !== 'mongodb') {
+        const schema = await window.unwalldbApi.designer.getTableSchema(sessionId, database || '', table);
+        return schema?.columns ?? [];
+      }
+      const res = await window.unwalldbApi.table.queryTableData({
+        sessionId,
+        database: database || '',
+        table,
+        limit: 50,
+        skipCount: true,
+        orderBy: [{ column: '_id', direction: 'DESC' }],
+      });
+      return res.columns.map((c) => ({
+        name: c.name,
+        type: c.type,
+        notNull: !c.nullable,
+        primaryKey: Boolean(c.isPrimaryKey),
+      }));
+    };
+    void readColumns()
+      .then((columns) => {
         if (cancelled) return;
-        setTargetColumns(schema?.columns ?? []);
+        setTargetColumns(columns);
         setColumnsTable(table);
       })
       .catch((err: any) => {
@@ -232,11 +253,11 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, sessionId, database, targetTable, isExistingTable]);
+  }, [isOpen, sessionId, database, targetTable, isExistingTable, dialect]);
 
   const handleBrowseFile = async () => {
-    if (isBusy || !window.craftdbApi?.dialog?.pickOpenFile) return;
-    const picked = await window.craftdbApi.dialog.pickOpenFile({
+    if (isBusy || !window.unwalldbApi?.dialog?.pickOpenFile) return;
+    const picked = await window.unwalldbApi.dialog.pickOpenFile({
       title: 'Select Import File',
       filters: [
         { name: 'Supported Data Files', extensions: ['csv', 'txt', 'xlsx', 'xls', 'json', 'xml'] },
@@ -262,7 +283,7 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
     format: WizardImportFormat;
     sheetName: string;
   }): Promise<boolean> => {
-    if (isBusy || !window.craftdbApi?.wizards?.previewImport) return false;
+    if (isBusy || !window.unwalldbApi?.wizards?.previewImport) return false;
     setIsBusy(true);
     setPreviewError(null);
     setResult(null);
@@ -273,7 +294,7 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
       sheetName: over?.sheetName ?? sheetName,
     };
     try {
-      const res = await window.craftdbApi.wizards.previewImport({
+      const res = await window.unwalldbApi.wizards.previewImport({
         filePath: source.filePath.trim() || undefined,
         rawContent: rawContent || undefined,
         format: source.format,
@@ -440,7 +461,7 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
 
   const handleImport = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (isBusy || startBlocker !== null || !window.craftdbApi?.wizards?.importData) return;
+    if (isBusy || startBlocker !== null || !window.unwalldbApi?.wizards?.importData) return;
 
     setIsBusy(true);
     setIsCancelling(false);
@@ -450,7 +471,7 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
     setResult(null);
     setView('progress');
     try {
-      const res = await window.craftdbApi.wizards.importData({
+      const res = await window.unwalldbApi.wizards.importData({
         sessionId,
         database: database || undefined,
         targetTable: targetTable.trim(),
@@ -496,7 +517,7 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
 
   const handleCancel = async () => {
     setIsCancelling(true);
-    const res = await window.craftdbApi?.dumpTransfer?.controlJob('import', 'cancel');
+    const res = await window.unwalldbApi?.dumpTransfer?.controlJob('import', 'cancel');
     // nothing was running yet: the button can be used again
     if (!res?.applied) setIsCancelling(false);
   };
@@ -803,28 +824,18 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
           {previewError && <div className="wiz-result-banner error">{previewError}</div>}
 
           {previewInfo?.success && previewInfo.sampleRows.length > 0 && (
-            <div className="wiz-mapping-wrapper" style={{ overflowX: 'auto' }} data-testid="imp-wiz-sample-rows">
-              <table className="wiz-mapping-table wiz-sample-table">
-                <thead>
-                  <tr>
-                    {previewInfo.sourceFields.map((f) => (
-                      <th key={f}>{f}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {previewInfo.sampleRows.slice(0, 5).map((row, i) => (
-                    <tr key={i}>
-                      {previewInfo.sourceFields.map((f) => (
-                        <td key={f} title={String(row[f] ?? 'NULL')}>
-                          {row[f] === null || row[f] === undefined ? 'NULL' : String(row[f])}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ImportSamplePreview
+              sessionId={sessionId}
+              database={database || ''}
+              dialect={dialect}
+              table={columnsTable && columnsTable === targetTable.trim() ? columnsTable : ''}
+              targetColumns={targetColumns}
+              sourceFor={sourceFor}
+              sourceFields={sourceFields}
+              sampleRows={previewInfo.sampleRows}
+              refreshKey={result}
+              paused={view !== 'settings' || isImporting}
+            />
           )}
 
           {needsDateOrder && (
@@ -905,7 +916,7 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
                           </span>
                         ) : (
                         <select
-                          className="wiz-select"
+                          className={`wiz-select${hasPreview && !sourceFor[c.name] ? ' wiz-select-unmapped' : ''}`}
                           data-testid={`imp-wiz-map-source-${idx}`}
                           value={sourceFor[c.name] ?? ''}
                           disabled={isBusy || !hasPreview}

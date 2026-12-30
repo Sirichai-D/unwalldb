@@ -18,7 +18,7 @@ describe('managePrivilege: password logging and MySQL quoting', () => {
   });
 
   function setup(dialect: 'mysql' | 'postgres') {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-priv-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-priv-'));
     const connectionManager = new ConnectionManager();
     const logger = new HistoryLogger({ customPath: path.join(tempDir, 'LogHistory.txt') });
     const logSpy = vi.spyOn(logger, 'log');

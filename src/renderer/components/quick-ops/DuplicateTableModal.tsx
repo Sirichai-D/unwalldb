@@ -74,11 +74,11 @@ export const DuplicateTableModal: React.FC<DuplicateTableModalProps> = ({
     setError(null);
 
     try {
-      if (!window.craftdbApi?.quickOps) {
+      if (!window.unwalldbApi?.quickOps) {
         throw new Error('QuickOps API is not available in environment.');
       }
 
-      const res = await window.craftdbApi.quickOps.duplicateTable({
+      const res = await window.unwalldbApi.quickOps.duplicateTable({
         sourceSessionId,
         sourceDatabase,
         sourceTable,

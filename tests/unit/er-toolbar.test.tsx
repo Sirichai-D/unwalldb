@@ -29,8 +29,8 @@ beforeEach(() => {
   window.confirm = confirm;
   writeText = vi.fn(async () => {});
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-  const api = (window as any).craftdbApi;
-  (window as any).craftdbApi = {
+  const api = (window as any).unwalldbApi;
+  (window as any).unwalldbApi = {
     ...api,
     table: { ...api.table, listObjects: vi.fn(async () => nodes.map((n) => ({ name: n.tableName, kind: 'table' }))) },
     phase6: {
@@ -270,7 +270,7 @@ describe('ER toolbar', () => {
     click('btn-er-undo');
     generateSql();
     const sql = preview()!.textContent;
-    const phase6 = (window as any).craftdbApi.phase6;
+    const phase6 = (window as any).unwalldbApi.phase6;
     phase6.buildERDiagram.mockResolvedValueOnce({ success: false, error: 'connection lost', nodes: [], edges: [] });
 
     await openDatabase();
@@ -325,7 +325,7 @@ describe('ER toolbar', () => {
 
   it('Export > Data Dictionary reveals the format and Export button', async () => {
     await open();
-    const exportDataDictionary = vi.spyOn((window as any).craftdbApi.phase6, 'exportDataDictionary');
+    const exportDataDictionary = vi.spyOn((window as any).unwalldbApi.phase6, 'exportDataDictionary');
     expect(screen.queryByTestId('select-dict-format')).not.toBeInTheDocument();
     click('btn-er-export-menu');
     click('btn-er-export-dictionary-menu');
@@ -345,7 +345,7 @@ describe('ER toolbar', () => {
 
   it.each(['load', 'add'])('the rows of the table picker have no tooltip (%s)', async (mode) => {
     await open();
-    (window as any).craftdbApi.table.listObjects = async () => ['t0', 't1', 'late'].map((name) => ({ name, kind: 'table' }));
+    (window as any).unwalldbApi.table.listObjects = async () => ['t0', 't1', 'late'].map((name) => ({ name, kind: 'table' }));
     if (mode === 'load') await openDatabase();
     else await act(async () => click('btn-er-add-table'));
     const row = within(screen.getByTestId('er-load-tables-dialog')).getByText('late').closest('label')!;

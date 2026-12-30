@@ -14,7 +14,7 @@ const NEWER: UpdateCheckResult = {
 };
 
 const answers = (result: UpdateCheckResult) =>
-  vi.mocked(window.craftdbApi.app.checkForUpdates).mockResolvedValue(result);
+  vi.mocked(window.unwalldbApi.app.checkForUpdates).mockResolvedValue(result);
 const start = () =>
   act(async () => {
     render(
@@ -41,13 +41,13 @@ describe('Startup check', () => {
     answers(NEWER);
     await start();
     await wait(2999);
-    expect(window.craftdbApi.app.checkForUpdates).not.toHaveBeenCalled();
+    expect(window.unwalldbApi.app.checkForUpdates).not.toHaveBeenCalled();
     await wait(1);
     expect(pill()).toHaveTextContent('Update available: v0.2.0');
     await click('status-update-btn');
-    expect(window.craftdbApi.app.openReleasePage).toHaveBeenCalledWith(URL_020);
+    expect(window.unwalldbApi.app.openReleasePage).toHaveBeenCalledWith(URL_020);
     await wait(60_000);
-    expect(window.craftdbApi.app.checkForUpdates).toHaveBeenCalledTimes(1);
+    expect(window.unwalldbApi.app.checkForUpdates).toHaveBeenCalledTimes(1);
   });
 
   it.each<UpdateCheckResult>([
@@ -93,7 +93,7 @@ describe('Check for Updates in About', () => {
     await open();
     expect(status()).toHaveTextContent('UnwallDB v0.2.0 is available');
     await click('about-download-btn');
-    expect(window.craftdbApi.app.openReleasePage).toHaveBeenCalledWith(URL_020);
+    expect(window.unwalldbApi.app.openReleasePage).toHaveBeenCalledWith(URL_020);
   });
 
   it('says the app is up to date', async () => {

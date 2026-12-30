@@ -86,7 +86,7 @@ export const TriggersDesigner: React.FC<TriggersDesignerProps> = ({
   const [ddlPreview, setDdlPreview] = useState('');
 
   const loadTriggers = useCallback(async () => {
-    if (!sessionId || !tableName || !window.craftdbApi?.query?.execute) {
+    if (!sessionId || !tableName || !window.unwalldbApi?.query?.execute) {
       setTriggers([]);
       return;
     }
@@ -114,7 +114,7 @@ export const TriggersDesigner: React.FC<TriggersDesignerProps> = ({
         sql = `SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = '${safeTable}';`;
       }
 
-      const res = await window.craftdbApi.query.execute({
+      const res = await window.unwalldbApi.query.execute({
         sessionId,
         database: database || undefined,
         sql,
@@ -178,14 +178,14 @@ export const TriggersDesigner: React.FC<TriggersDesignerProps> = ({
       setStatus({ text: 'Trigger name is required.', type: 'error' });
       return;
     }
-    if (!window.craftdbApi?.objects?.generateTriggerDDL) {
+    if (!window.unwalldbApi?.objects?.generateTriggerDDL) {
       setStatus({ text: 'Objects DDL API is not available.', type: 'error' });
       return;
     }
     setIsBusy(true);
     setStatus(null);
     try {
-      const res = await window.craftdbApi.objects.generateTriggerDDL(dialect, buildDefinition());
+      const res = await window.unwalldbApi.objects.generateTriggerDDL(dialect, buildDefinition());
       if (res.success) {
         setDdlPreview(res.sql);
       } else {
@@ -203,7 +203,7 @@ export const TriggersDesigner: React.FC<TriggersDesignerProps> = ({
       setStatus({ text: 'Trigger name is required.', type: 'error' });
       return;
     }
-    if (!window.craftdbApi?.objects?.applyTrigger) {
+    if (!window.unwalldbApi?.objects?.applyTrigger) {
       setStatus({ text: 'Objects Apply API is not available.', type: 'error' });
       return;
     }
@@ -211,7 +211,7 @@ export const TriggersDesigner: React.FC<TriggersDesignerProps> = ({
     setStatus(null);
     const applied = form.draft;
     try {
-      const res = await window.craftdbApi.objects.applyTrigger(sessionId, buildDefinition());
+      const res = await window.unwalldbApi.objects.applyTrigger(sessionId, buildDefinition());
       if (res.success) {
         onFormChange((f) => ({ ...f, saved: applied }));
         setDdlPreview(res.sqlExecuted);
@@ -228,14 +228,14 @@ export const TriggersDesigner: React.FC<TriggersDesignerProps> = ({
   };
 
   const handleConfirmDelete = async (name: string) => {
-    if (!window.craftdbApi?.objects?.dropObject) {
+    if (!window.unwalldbApi?.objects?.dropObject) {
       setStatus({ text: 'Objects Drop API is not available.', type: 'error' });
       return;
     }
     setIsBusy(true);
     setStatus(null);
     try {
-      const res = await window.craftdbApi.objects.dropObject(
+      const res = await window.unwalldbApi.objects.dropObject(
         sessionId,
         'trigger',
         name,

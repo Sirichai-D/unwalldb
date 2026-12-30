@@ -85,7 +85,7 @@ describe('Unit: ServerObjectsService & QueryExecutor Extensions', () => {
   beforeEach(async () => {
     tempDir = path.join(
       os.tmpdir(),
-      `craftdb-objects-test-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      `unwalldb-objects-test-${Date.now()}-${Math.random().toString(36).slice(2)}`
     );
     fs.mkdirSync(tempDir, { recursive: true });
     vi.clearAllMocks();

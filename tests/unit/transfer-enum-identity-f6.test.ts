@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * F6: a transfer keeps enum and identity columns usable. Needs throwaway servers in
- * CRAFTDB_TEST_PG_URL and CRAFTDB_TEST_MYSQL_URL; creates and drops only `craftdb_r5_f6*` databases.
+ * UNWALLDB_TEST_PG_URL and UNWALLDB_TEST_MYSQL_URL; creates and drops only `unwalldb_r5_f6*` databases.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs';
@@ -16,11 +16,11 @@ import { DataTransferService } from '../../src/main/services/transfer/data-trans
 import { SqlBatchExecutor } from '../../src/main/services/dump/sql-batch-executor';
 import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 
-const pgUrl = process.env.CRAFTDB_TEST_PG_URL;
-const mysqlUrl = process.env.CRAFTDB_TEST_MYSQL_URL;
-const SRC = 'craftdb_r5_f6_src';
-const COPY = 'craftdb_r5_f6_copy';
-const MY = 'craftdb_r5_f6';
+const pgUrl = process.env.UNWALLDB_TEST_PG_URL;
+const mysqlUrl = process.env.UNWALLDB_TEST_MYSQL_URL;
+const SRC = 'unwalldb_r5_f6_src';
+const COPY = 'unwalldb_r5_f6_copy';
+const MY = 'unwalldb_r5_f6';
 
 /** A quote, a comma and a backslash: what a careless label list breaks on */
 const ODD = ["it's", 'a,b', 'c\\d'];
@@ -53,13 +53,13 @@ describe.skipIf(!pgUrl || !mysqlUrl)('transfer keeps enum and identity columns',
     Number((await run('copy', `INSERT INTO ${table} ${values} RETURNING ${column}`))[0][column]);
 
   beforeEach(async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-f6-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-f6-'));
     manager = new ConnectionManager();
     const logger = new HistoryLogger(path.join(dir, 'logs'));
     transfer = new DataTransferService(manager, new TableManager(manager, logger), logger);
     batch = new SqlBatchExecutor(manager, logger);
-    await open('admin', 'postgres', pgUrl!, 'craftdb_stress_tmp');
-    await open('myAdmin', 'mysql', mysqlUrl!, 'craftdb_stress_tmp');
+    await open('admin', 'postgres', pgUrl!, 'unwalldb_stress_tmp');
+    await open('myAdmin', 'mysql', mysqlUrl!, 'unwalldb_stress_tmp');
     await dropAll();
     for (const db of [SRC, COPY]) await run('admin', `CREATE DATABASE ${db}`);
     await run('myAdmin', `CREATE DATABASE ${MY}`);

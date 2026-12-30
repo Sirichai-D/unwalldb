@@ -18,7 +18,7 @@ describe('AI schema context on SQLite', () => {
   let schemaSpy: any;
 
   beforeEach(async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-aictx-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-aictx-'));
     const profile = { id: 'p', name: 'lite', dialect: 'sqlite' as const, filePath: path.join(dir, 'a.db') };
     adapter = new SQLiteAdapter();
     await adapter.connect(profile);

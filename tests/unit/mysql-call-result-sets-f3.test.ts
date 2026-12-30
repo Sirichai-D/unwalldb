@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * F3: a MySQL CALL that SELECTs more than once returns every result set, not just the first.
- * Needs a throwaway server in CRAFTDB_TEST_MYSQL_URL; creates and drops the procedure
- * `craftdb_r5_two_sets` in craftdb_stress_tmp.
+ * Needs a throwaway server in UNWALLDB_TEST_MYSQL_URL; creates and drops the procedure
+ * `unwalldb_r5_two_sets` in unwalldb_stress_tmp.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -14,9 +14,9 @@ import { QueryExecutor } from '../../src/main/services/query/query-executor';
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
-const URL_ = process.env.CRAFTDB_TEST_MYSQL_URL;
-const DB = 'craftdb_stress_tmp';
-const P = 'craftdb_r5_two_sets';
+const URL_ = process.env.UNWALLDB_TEST_MYSQL_URL;
+const DB = 'unwalldb_stress_tmp';
+const P = 'unwalldb_r5_two_sets';
 
 describe.skipIf(!URL_)('MySQL CALL with several result sets', () => {
   let manager: ConnectionManager;
@@ -26,7 +26,7 @@ describe.skipIf(!URL_)('MySQL CALL with several result sets', () => {
   const run = (sql: string) => manager.getSession(sessionId)!.adapter.query<any>(sql);
 
   beforeAll(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-f3-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-f3-'));
     manager = new ConnectionManager();
     logger = new HistoryLogger({ logDirectory: tempDir, logFileName: 'LogHistory.txt' });
     const u = new URL(URL_!);

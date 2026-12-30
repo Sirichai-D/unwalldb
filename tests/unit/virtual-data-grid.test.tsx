@@ -479,7 +479,7 @@ describe('Unit: VirtualDataGrid Component Suite', () => {
     });
 
     it('switches to All Rows (limit: 0) via pagination-show-all-btn and renders dialect/no-PK badges in bottom bar', async () => {
-      const querySpy = vi.spyOn(window.craftdbApi.table, 'queryTableData').mockResolvedValue({
+      const querySpy = vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockResolvedValue({
         rows: mockRows,
         columns: mockColumns.map((c) => ({ ...c, isPrimaryKey: false })),
         primaryKeys: [],
@@ -528,7 +528,7 @@ describe('Unit: VirtualDataGrid Component Suite', () => {
     };
 
     it('keeps the edits and shows why when the server saves nothing', async () => {
-      const apply = vi.spyOn(window.craftdbApi.table, 'applyTableChanges').mockResolvedValue({
+      const apply = vi.spyOn(window.unwalldbApi.table, 'applyTableChanges').mockResolvedValue({
         success: false,
         appliedCount: 0,
         failedIndex: 1,
@@ -552,7 +552,7 @@ describe('Unit: VirtualDataGrid Component Suite', () => {
     });
 
     it('sends a new row as one INSERT of the cells the user filled in', async () => {
-      const apply = vi.spyOn(window.craftdbApi.table, 'applyTableChanges').mockResolvedValue({
+      const apply = vi.spyOn(window.unwalldbApi.table, 'applyTableChanges').mockResolvedValue({
         success: true,
         appliedCount: 1,
         statements: [],

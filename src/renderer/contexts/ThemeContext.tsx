@@ -10,7 +10,7 @@ export interface ThemeContextValue {
   toggleTheme: () => void;
 }
 
-const THEME_STORAGE_KEY = 'craftdb_theme_preference';
+const THEME_STORAGE_KEY = 'unwalldb_theme_preference';
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
@@ -72,14 +72,14 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
         picked = window.localStorage?.getItem(THEME_STORAGE_KEY) ?? null;
       } catch (_) {}
       if (picked === 'dark' || picked === 'light' || picked === 'system') {
-        window.craftdbApi?.theme?.setTheme?.(picked)?.catch((err) => {
+        window.unwalldbApi?.theme?.setTheme?.(picked)?.catch((err) => {
           console.warn('[ThemeContext] Failed to set theme via IPC:', err);
         });
         return;
       }
-      if (window.craftdbApi?.theme?.getTheme) {
+      if (window.unwalldbApi?.theme?.getTheme) {
         try {
-          const osTheme = await window.craftdbApi.theme.getTheme();
+          const osTheme = await window.unwalldbApi.theme.getTheme();
           if (isMounted && osTheme) {
             setThemeState(osTheme);
           }
@@ -100,8 +100,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   useEffect(() => {
     let unsubscribeIpc: (() => void) | undefined;
 
-    if (window.craftdbApi?.theme?.onSystemThemeChange) {
-      unsubscribeIpc = window.craftdbApi.theme.onSystemThemeChange((isDark: boolean) => {
+    if (window.unwalldbApi?.theme?.onSystemThemeChange) {
+      unsubscribeIpc = window.unwalldbApi.theme.onSystemThemeChange((isDark: boolean) => {
         setSystemIsDark(isDark);
       });
     }
@@ -135,8 +135,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       }
     } catch (_) {}
 
-    if (window.craftdbApi?.theme?.setTheme) {
-      window.craftdbApi.theme.setTheme(newTheme).catch((err) => {
+    if (window.unwalldbApi?.theme?.setTheme) {
+      window.unwalldbApi.theme.setTheme(newTheme).catch((err) => {
         console.warn('[ThemeContext] Failed to set theme via IPC:', err);
       });
     }

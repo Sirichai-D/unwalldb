@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * A6: a backup restored into an empty database gives the same structure and the same rows, and a
- * failed restore says what it changed. Needs throwaway servers in CRAFTDB_TEST_MYSQL_URL /
- * CRAFTDB_TEST_PG_URL / CRAFTDB_TEST_MONGO_URL; creates and drops only names starting `craftdb_r3_a6`.
+ * failed restore says what it changed. Needs throwaway servers in UNWALLDB_TEST_MYSQL_URL /
+ * UNWALLDB_TEST_PG_URL / UNWALLDB_TEST_MONGO_URL; creates and drops only names starting `unwalldb_r3_a6`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -20,9 +20,9 @@ import { ExportWizardService } from '../../src/main/services/wizard/export-wizar
 vi.mock('electron', () => ({ dialog: {}, BrowserWindow: class {} }));
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
-const SHARED = 'craftdb_stress_tmp';
-const SRC = 'craftdb_r3_a6';
-const COPY = 'craftdb_r3_a6_copy';
+const SHARED = 'unwalldb_stress_tmp';
+const SRC = 'unwalldb_r3_a6';
+const COPY = 'unwalldb_r3_a6_copy';
 
 let dir: string;
 let manager: ConnectionManager;
@@ -31,7 +31,7 @@ let admin: AdminDiagnosticsService;
 let file: string;
 
 function setUp() {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-a6-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-a6-'));
   file = path.join(dir, 'backup.dbbak');
   manager = new ConnectionManager();
   logger = new HistoryLogger(path.join(dir, 'logs'));
@@ -76,7 +76,7 @@ function spoil(table: string) {
   fs.writeFileSync(file, zlib.gzipSync(Buffer.from(JSON.stringify(payload))));
 }
 
-const mysqlUrl = process.env.CRAFTDB_TEST_MYSQL_URL;
+const mysqlUrl = process.env.UNWALLDB_TEST_MYSQL_URL;
 
 describe.skipIf(!mysqlUrl)('MySQL backup and restore', () => {
   let id: string;
@@ -137,7 +137,7 @@ describe.skipIf(!mysqlUrl)('MySQL backup and restore', () => {
   });
 });
 
-const pgUrl = process.env.CRAFTDB_TEST_PG_URL;
+const pgUrl = process.env.UNWALLDB_TEST_PG_URL;
 
 describe.skipIf(!pgUrl)('PostgreSQL backup and restore', () => {
   let id: string;
@@ -269,7 +269,7 @@ describe('SQLite backup and restore', () => {
   });
 });
 
-const mongoUrl = process.env.CRAFTDB_TEST_MONGO_URL;
+const mongoUrl = process.env.UNWALLDB_TEST_MONGO_URL;
 
 describe.skipIf(!mongoUrl)('MongoDB backup, restore and export', () => {
   let source: string;

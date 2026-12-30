@@ -76,8 +76,8 @@ export function useStructureSyncScreen({ isOpen, sessionId, database, initialTab
   }, [isOpen, sessionId, database, initialTab]);
 
   useEffect(() => {
-    if (!isOpen || !window.craftdbApi?.onJobProgress) return;
-    return window.craftdbApi.onJobProgress((ev) => {
+    if (!isOpen || !window.unwalldbApi?.onJobProgress) return;
+    return window.unwalldbApi.onJobProgress((ev) => {
       // the other sync screen reports on the same channel
       if (ev.kind === 'sync' && !['sync-data', 'exec-data-sync'].includes(ev.jobId)) {
         setSyncProgressPercent(ev.percent);
@@ -87,9 +87,9 @@ export function useStructureSyncScreen({ isOpen, sessionId, database, initialTab
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen || !structSourceSessionId || !window.craftdbApi?.connection?.listDatabases) return;
+    if (!isOpen || !structSourceSessionId || !window.unwalldbApi?.connection?.listDatabases) return;
     let cancelled = false;
-    void window.craftdbApi.connection
+    void window.unwalldbApi.connection
       .listDatabases(structSourceSessionId)
       .then((dbs) => {
         if (!cancelled) setStructSourceDbs(dbs);
@@ -101,9 +101,9 @@ export function useStructureSyncScreen({ isOpen, sessionId, database, initialTab
   }, [isOpen, structSourceSessionId]);
 
   useEffect(() => {
-    if (!isOpen || !structTargetSessionId || !window.craftdbApi?.connection?.listDatabases) return;
+    if (!isOpen || !structTargetSessionId || !window.unwalldbApi?.connection?.listDatabases) return;
     let cancelled = false;
-    void window.craftdbApi.connection
+    void window.unwalldbApi.connection
       .listDatabases(structTargetSessionId)
       .then((dbs) => {
         if (!cancelled) setStructTargetDbs(dbs);
@@ -115,12 +115,12 @@ export function useStructureSyncScreen({ isOpen, sessionId, database, initialTab
   }, [isOpen, structTargetSessionId]);
 
   useEffect(() => {
-    if (!isOpen || !structSourceSessionId || !structSourceDb || !window.craftdbApi?.table?.listObjects) {
+    if (!isOpen || !structSourceSessionId || !structSourceDb || !window.unwalldbApi?.table?.listObjects) {
       setStructTables([]);
       return;
     }
     let cancelled = false;
-    void window.craftdbApi.table
+    void window.unwalldbApi.table
       .listObjects(structSourceSessionId, structSourceDb)
       .then((objs) => {
         if (cancelled) return;
@@ -136,7 +136,7 @@ export function useStructureSyncScreen({ isOpen, sessionId, database, initialTab
     };
   }, [isOpen, structSourceSessionId, structSourceDb]);
 
-  const phase6Api = window.craftdbApi?.phase6;
+  const phase6Api = window.unwalldbApi?.phase6;
 
   // Structure Sync handlers
   const handleCompareStructure = async () => {

@@ -1,7 +1,7 @@
 import React, { useEffect, useReducer } from 'react';
 import { Terminal, FileCode2, Plus, FolderOpen, Zap, Database, Table2, X, Bot } from 'lucide-react';
 import type { ConnectionProfile } from '../../../shared/types/connection';
-import { CraftDbLogo } from '../common/CraftDbLogo';
+import { UnwallDbLogo } from '../common/UnwallDbLogo';
 import { toWorkspaceEnv } from './ConnectionSidebar';
 import {
   clearRecentObjects,
@@ -16,6 +16,9 @@ const MAX_OPENED = 8;
 
 const isInMemory = (profile: ConnectionProfile) =>
   profile.dialect === 'sqlite' && (profile.filePath || profile.database) === ':memory:';
+
+/** "Shop (localhost:3307)" reads "Shop" in the list; the full name stays in the tooltip */
+const shortName = (name: string) => name.replace(/\s*\([^()]*:\d+\)\s*$/, '') || name;
 
 export interface WelcomeViewProps {
   profiles: ConnectionProfile[];
@@ -61,8 +64,8 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({
     .slice(0, MAX_OPENED);
 
   const handlePickSqlite = async () => {
-    if (!window.craftdbApi?.dialog?.pickOpenFile) return;
-    const res = await window.craftdbApi.dialog.pickOpenFile({
+    if (!window.unwalldbApi?.dialog?.pickOpenFile) return;
+    const res = await window.unwalldbApi.dialog.pickOpenFile({
       title: 'Open SQLite Database File',
       filters: [
         { name: 'SQLite Database', extensions: ['db', 'sqlite', 'sqlite3'] },
@@ -79,7 +82,7 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({
       <div className="welcome-container">
         <div className="welcome-hero">
           <div className="welcome-hero-header">
-            <CraftDbLogo size={32} className="welcome-logo" />
+            <UnwallDbLogo size={32} className="welcome-logo" />
             <h1 className="welcome-title">UnwallDB</h1>
           </div>
           <p className="welcome-subtitle">MySQL · PostgreSQL · SQLite · MongoDB</p>
@@ -190,14 +193,15 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({
                       <span className="welcome-opened-line">
                         <Icon size={15} />
                         <span className="welcome-opened-name">{item.table ?? item.database}</span>
-                        <span className="welcome-opened-time">{timeAgo(item.time)}</span>
-                      </span>
-                      <span className="welcome-opened-line welcome-opened-sub">
                         <span className="env-dot" data-env={environment} title={`Environment: ${environment}`} />
-                        <span className="welcome-opened-where">
-                          {profile.name}
+                        <span
+                          className="welcome-opened-where"
+                          title={item.table ? `${profile.name} › ${item.database}` : profile.name}
+                        >
+                          {shortName(profile.name)}
                           {item.table && ` › ${item.database}`}
                         </span>
+                        <span className="welcome-opened-time">{timeAgo(item.time)}</span>
                       </span>
                     </button>
                     <button

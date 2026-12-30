@@ -2,7 +2,7 @@
  * Stress test: the main process must not run out of heap
  * when a query or an "All rows" export touches ~4 million rows.
  *
- * Skipped unless CRAFTDB_STRESS_MYSQL_URL and/or CRAFTDB_STRESS_PG_URL point at a
+ * Skipped unless UNWALLDB_STRESS_MYSQL_URL and/or UNWALLDB_STRESS_PG_URL point at a
  * throwaway database that already holds a `big_rows` table (id bigint PK, ~4M rows).
  * Run: npx vitest run tests/stress --testTimeout=900000
  */
@@ -20,8 +20,8 @@ const HEAP_BUDGET_BYTES = 1.5 * 1024 ** 3;
 
 type Target = { dialect: 'mysql' | 'postgres'; url?: string };
 const targets: Target[] = [
-  { dialect: 'mysql', url: process.env.CRAFTDB_STRESS_MYSQL_URL },
-  { dialect: 'postgres', url: process.env.CRAFTDB_STRESS_PG_URL },
+  { dialect: 'mysql', url: process.env.UNWALLDB_STRESS_MYSQL_URL },
+  { dialect: 'postgres', url: process.env.UNWALLDB_STRESS_PG_URL },
 ];
 
 function profileFromUrl(dialect: Target['dialect'], raw: string): { profile: ConnectionProfile; password: string } {
@@ -102,7 +102,7 @@ for (const target of targets) {
     let qe: QueryExecutor;
     let sessionId: string;
     let totalRows: number;
-    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-stress-'));
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-stress-'));
 
     beforeAll(async () => {
       const { profile, password } = profileFromUrl(target.dialect, target.url!);

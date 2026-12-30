@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Which SQL tabs hold an open transaction, as the server says. MySQL and PostgreSQL need throwaway
- * servers in CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL; creates and drops only `craftdb_r8_tx`.
+ * servers in UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL; creates and drops only `unwalldb_r8_tx`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -13,7 +13,7 @@ import { QueryExecutor } from '../../src/main/services/query/query-executor';
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
-const DB = 'craftdb_r8_tx';
+const DB = 'unwalldb_r8_tx';
 let tempDir: string;
 let manager: ConnectionManager;
 let logger: HistoryLogger;
@@ -33,7 +33,7 @@ const run = (sql: string, editorId = 'tab1') => executor.execute({ sessionId, ed
 const open = () => manager.openTransactions(sessionId);
 
 beforeEach(() => {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-tx-'));
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-tx-'));
 });
 afterEach(async () => {
   await manager.disconnectAll();
@@ -41,8 +41,8 @@ afterEach(async () => {
 });
 
 for (const [dialect, url, sleep] of [
-  ['mysql', process.env.CRAFTDB_TEST_MYSQL_URL, 'SELECT SLEEP(3)'],
-  ['postgres', process.env.CRAFTDB_TEST_PG_URL, 'SELECT pg_sleep(3)'],
+  ['mysql', process.env.UNWALLDB_TEST_MYSQL_URL, 'SELECT SLEEP(3)'],
+  ['postgres', process.env.UNWALLDB_TEST_PG_URL, 'SELECT pg_sleep(3)'],
 ] as const) {
   describe.skipIf(!url)(`open transactions (${dialect})`, () => {
     const at = (database: string, extra = {}) => {

@@ -1,5 +1,5 @@
 /**
- * Windows 11 Fluent Design System Tokens for craftdb
+ * Windows 11 Fluent Design System Tokens for unwalldb
  * Supports Light, Dark, and System modes with Mica & Acrylic surfaces.
  */
 
@@ -1432,6 +1432,27 @@
   min-width: 0;
   font-size: var(--fluent-font-size-xs);
   color: var(--fluent-text-secondary);
+}
+
+/* The dots after "loading" appear one by one */
+.grid-loading-dots {
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+}
+
+.grid-loading-dots::after {
+  content: '.';
+  animation: grid-loading-dots 1.2s infinite;
+}
+
+@keyframes grid-loading-dots {
+  33% {
+    content: '..';
+  }
+  66% {
+    content: '...';
+  }
 }
 
 .pagination-controls {

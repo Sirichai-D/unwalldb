@@ -58,8 +58,8 @@ function place(name = 'extra') {
 }
 
 beforeEach(() => {
-  const api = (window as any).craftdbApi;
-  (window as any).craftdbApi = {
+  const api = (window as any).unwalldbApi;
+  (window as any).unwalldbApi = {
     ...api,
     table: { ...api.table, listObjects: async () => [{ name: 'start', kind: 'table' }] },
     phase6: {

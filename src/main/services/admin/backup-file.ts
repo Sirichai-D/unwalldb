@@ -1,7 +1,7 @@
 /**
  * Backup format 2: gzip of one JSON object per line, so neither writing nor restoring holds more than
  * a batch of rows:
- *   {"craftdbBackup":2, ...header, "tables":[names]}
+ *   {"unwalldbBackup":2, ...header, "tables":[names]}
  *   for each table: {"table":{...}}, {"r":row}..., {"end":name,"rows":n}
  *   {"done":true,"tables":n,"rows":total}
  * Format 1, one JSON object for the whole file, is still restored.
@@ -11,7 +11,7 @@ import * as zlib from 'node:zlib';
 import { once } from 'node:events';
 import { pipeline } from 'node:stream/promises';
 
-const MAGIC = '{"craftdbBackup":2';
+const MAGIC = '{"unwalldbBackup":2';
 type Row = Record<string, any>;
 
 export interface BackupWriter {
@@ -37,7 +37,7 @@ export async function writeBackup(
   let tables = 0;
   let total = 0;
   try {
-    await write(line({ craftdbBackup: 2, ...header }));
+    await write(line({ unwalldbBackup: 2, ...header }));
     await body({
       async table(entry, read) {
         let rows = 0;

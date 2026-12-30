@@ -12,11 +12,11 @@ import {
   createMockSQLiteProfile,
   createMockMongoProfile,
 } from '../fixtures/database-fixtures';
-import { createElectronMock, CraftdbApi } from '../mocks/electron-mock';
+import { createElectronMock, UnwalldbApi } from '../mocks/electron-mock';
 
 describe('E2E Root Runner: Multi-DBMS Connection Lifecycle Acceptance', () => {
   let harness: DatabaseFixtureHarness;
-  let mockApi: CraftdbApi & { _mockState: any };
+  let mockApi: UnwalldbApi & { _mockState: any };
 
   beforeEach(() => {
     harness = createDatabaseFixtureHarness();

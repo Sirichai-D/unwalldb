@@ -42,7 +42,7 @@ beforeAll(() => {
 });
 beforeEach(() => {
   window.localStorage.clear();
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['main']);
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['main']);
   crash.table = '';
   crashShell.on = false;
 });
@@ -94,8 +94,8 @@ describe('A1: grid cell editing', () => {
   let apply: ReturnType<typeof vi.spyOn>;
 
   beforeEach(async () => {
-    vi.spyOn(window.craftdbApi.table, 'queryTableData').mockResolvedValue(result([row], columns));
-    apply = vi.spyOn(window.craftdbApi.table, 'applyTableChanges').mockResolvedValue({ success: true, appliedCount: 1, statements: [] });
+    vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockResolvedValue(result([row], columns));
+    apply = vi.spyOn(window.unwalldbApi.table, 'applyTableChanges').mockResolvedValue({ success: true, appliedCount: 1, statements: [] });
     await renderGrid();
   });
 
@@ -151,7 +151,7 @@ describe('A10: grid filter and sort', () => {
   const last = () => (query.mock.calls.at(-1) as any)[0];
 
   beforeEach(async () => {
-    query = vi.spyOn(window.craftdbApi.table, 'queryTableData').mockImplementation(async (o) =>
+    query = vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockImplementation(async (o) =>
       result([{ id: 1, name: `p${o.page}` }], columns, { totalRowCount: 5000, page: o.page })
     );
     await renderGrid();
@@ -253,7 +253,7 @@ describe('A10: grid filter and sort', () => {
 describe('B4: confirmations', () => {
   it('Drop View asks first', async () => {
     const dropObject = vi.fn(async () => ({ success: true, executionTimeMs: 1 }));
-    (window as any).craftdbApi = { ...window.craftdbApi, objects: { ...window.craftdbApi.objects, dropObject } };
+    (window as any).unwalldbApi = { ...window.unwalldbApi, objects: { ...window.unwalldbApi.objects, dropObject } };
     render(<ServerObjectsModal isOpen sessionId="s1" database="app_db" dialect="mysql" onClose={vi.fn()} />);
     fireEvent.change(screen.getByTestId('obj-view-name-input'), { target: { value: 'v_users' } });
     await click('obj-view-drop-btn');
@@ -271,7 +271,7 @@ describe('B4: confirmations', () => {
       executeDataSync: vi.fn(async () => ({ success: true, appliedStatements: 1, affectedRows: 1, errors: [], executionTimeMs: 1 })),
       ...overrides,
     };
-    (window as any).craftdbApi = { ...window.craftdbApi, phase6: api };
+    (window as any).unwalldbApi = { ...window.unwalldbApi, phase6: api };
     return api;
   };
 
@@ -319,7 +319,7 @@ describe('B4: confirmations', () => {
         executionTimeMs: 1,
       })),
     });
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([{ name: 'users', kind: 'table' }] as any);
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([{ name: 'users', kind: 'table' }] as any);
     render(<SyncAndModelingModal isOpen sessionId="s1" database="shop" dialect="mysql" initialTab="data" onClose={vi.fn()} />);
     await act(async () => {});
     await click('btn-compare-data');
@@ -337,16 +337,16 @@ describe('App: delete confirmation, error boundary, connection errors', () => {
   let remove: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+    vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
       { id: 'p1', name: 'Local', dialect: 'sqlite', filePath: ':memory:', database: 'main', environment: 'prod' },
     ] as any);
-    connect = vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
-    remove = vi.spyOn(window.craftdbApi.connection, 'deleteProfile');
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([
+    connect = vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
+    remove = vi.spyOn(window.unwalldbApi.connection, 'deleteProfile');
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([
       { name: 'alpha', kind: 'table' },
       { name: 'beta', kind: 'table' },
     ] as any);
-    vi.spyOn(window.craftdbApi.table, 'queryTableData').mockImplementation(async (o) =>
+    vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockImplementation(async (o) =>
       result([{ id: 1, name: `${o.table}-row` }], [col('id', 'INTEGER', true), col('name', 'TEXT')])
     );
   });
@@ -376,10 +376,10 @@ describe('App: delete confirmation, error boundary, connection errors', () => {
   });
 
   it('shows why a connection from the Welcome page or the toolbar failed', async () => {
-    vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+    vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
       { id: 'p1', name: 'Local', dialect: 'sqlite', filePath: 'a.db', database: 'main' },
     ] as any);
-    window.localStorage.setItem('craftdb:recent-objects', '[{"profileId":"p1","database":"main","time":0}]');
+    window.localStorage.setItem('unwalldb:recent-objects', '[{"profileId":"p1","database":"main","time":0}]');
     connect.mockRejectedValue(new Error('Access denied for user'));
     await renderApp();
     await click('welcome-opened-p1/main');

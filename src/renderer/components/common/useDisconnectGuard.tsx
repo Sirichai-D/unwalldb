@@ -12,7 +12,7 @@ const tabsWith = (count: number, what: string) => `${count} ${count === 1 ? 'tab
 /** The transactions that ending a session would roll back, in words; null if there are none or it cannot be known */
 async function openTransactionsText(sessionId: string, tabs: WorkspaceTab[], ending: string): Promise<string | null> {
   try {
-    const open = await window.craftdbApi.connection.openTransactions(sessionId);
+    const open = await window.unwalldbApi.connection.openTransactions(sessionId);
     const names = titlesOf(tabs, open.editorIds);
     return rollbackText(names.length === 0 && open.shared ? ['This connection'] : names, ending);
   } catch {

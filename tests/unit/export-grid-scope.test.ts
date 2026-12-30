@@ -22,7 +22,7 @@ describe('Export with the grid filter (Filtered Rows)', () => {
   let sessionId: string;
 
   beforeEach(async () => {
-    tempDir = path.join(os.tmpdir(), `craftdb-exp-scope-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    tempDir = path.join(os.tmpdir(), `unwalldb-exp-scope-${Date.now()}-${Math.random().toString(36).slice(2)}`);
     fs.mkdirSync(tempDir, { recursive: true });
     connectionManager = new ConnectionManager();
     const historyLogger = new HistoryLogger({ customPath: path.join(tempDir, 'LogHistory.txt') });

@@ -14,8 +14,8 @@ describe('Export wizard on one page', () => {
       errors: [],
       elapsedMs: 1,
     }));
-    (window as any).craftdbApi = { ...(window as any).craftdbApi, wizards: { exportData } };
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue(
+    (window as any).unwalldbApi = { ...(window as any).unwalldbApi, wizards: { exportData } };
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue(
       ['customers', 'orders'].map((name) => ({ name, kind: 'table' }) as any)
     );
   });

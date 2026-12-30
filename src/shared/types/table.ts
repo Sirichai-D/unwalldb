@@ -1,5 +1,5 @@
 /**
- * Table Data Viewer & Virtual Grid Interfaces for CraftDB (Milestone 5)
+ * Table Data Viewer & Virtual Grid Interfaces for UnwallDB (Milestone 5)
  */
 
 export interface TableColumnMeta {
@@ -55,6 +55,8 @@ export interface TableQueryOptions {
   filters?: TableFilterRule[];
   searchQuery?: string;
   exactCount?: boolean;
+  /** For reads that do not show a total: the rows are not counted */
+  skipCount?: boolean;
   /** Lets QueryApi.cancel stop the load */
   queryId?: string;
 }

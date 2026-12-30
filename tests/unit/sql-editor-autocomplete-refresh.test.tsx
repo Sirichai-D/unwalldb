@@ -23,10 +23,10 @@ describe('SQLEditorPane autocomplete after a database change or a query run', ()
   // listObjects stays pending until the test resolves it, per database
   const deferListObjects = () => {
     const pending: Record<string, (objs: any[]) => void> = {};
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockImplementation(
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockImplementation(
       (_sessionId, database) => new Promise((resolve) => (pending[database] = resolve))
     );
-    vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['db_a', 'db_b']);
+    vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['db_a', 'db_b']);
     return pending;
   };
 
@@ -66,7 +66,7 @@ describe('SQLEditorPane autocomplete after a database change or a query run', ()
     ['Ctrl+Enter', () => press({ key: 'Enter', ctrlKey: true }, screen.getByTestId('sql-code-editor'))],
     ['the Run button', () => fireEvent.click(screen.getByTitle('Run Statement / Selection (Ctrl+Enter)'))],
   ])('closes the Suggestions box when a query runs via %s', async (_name, run) => {
-    const execute = vi.spyOn(window.craftdbApi.query, 'execute');
+    const execute = vi.spyOn(window.unwalldbApi.query, 'execute');
     render(<SQLEditorPane tab={tab} initialSql="" />);
     typeSql('SELECT COU', screen.getByTestId('sql-code-editor'));
     await openList();

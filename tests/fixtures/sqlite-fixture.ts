@@ -52,7 +52,7 @@ export class SQLiteFixture {
       }
     } else {
       const uniqueId = crypto.randomUUID();
-      this.filePath = path.join(os.tmpdir(), `craftdb-test-${uniqueId}.db`);
+      this.filePath = path.join(os.tmpdir(), `unwalldb-test-${uniqueId}.db`);
     }
 
     this.db = new DatabaseSync(this.filePath);

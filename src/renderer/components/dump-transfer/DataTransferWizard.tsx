@@ -56,9 +56,9 @@ async function discoverTables(
   dialect?: string
 ): Promise<string[]> {
   if (!sessionId) return [];
-  if (window.craftdbApi?.table?.listObjects && database) {
+  if (window.unwalldbApi?.table?.listObjects && database) {
     try {
-      const objs = await window.craftdbApi.table.listObjects(sessionId, database);
+      const objs = await window.unwalldbApi.table.listObjects(sessionId, database);
       return objs
         .filter((o) => o.kind === 'table' || o.kind === 'collection')
         .map((o) => o.name);
@@ -66,7 +66,7 @@ async function discoverTables(
       // Fallback below
     }
   }
-  if (!window.craftdbApi?.query?.execute) return [];
+  if (!window.unwalldbApi?.query?.execute) return [];
   let sql = '';
   if (dialect === 'sqlite') {
     sql = `SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;`;
@@ -79,7 +79,7 @@ async function discoverTables(
   }
 
   try {
-    const res = await window.craftdbApi.query.execute({
+    const res = await window.unwalldbApi.query.execute({
       sessionId,
       database: database || undefined,
       sql,
@@ -306,8 +306,8 @@ export const DataTransferWizard: React.FC<DataTransferWizardProps> = ({
   }, [isOpen, activeSourceSessionId, activeSourceDatabase, sourceSessionId, sourceDatabase, availableTables, connectionCtx]);
 
   useEffect(() => {
-    if (!isOpen || !window.craftdbApi?.dumpTransfer?.onTransferProgress) return;
-    const unsubscribe = window.craftdbApi.dumpTransfer.onTransferProgress((progress) => {
+    if (!isOpen || !window.unwalldbApi?.dumpTransfer?.onTransferProgress) return;
+    const unsubscribe = window.unwalldbApi.dumpTransfer.onTransferProgress((progress) => {
       if (!activeJobIdRef.current || progress.jobId !== activeJobIdRef.current) return;
       setProgressState(progress);
       if (progress.logLine) {
@@ -371,8 +371,8 @@ export const DataTransferWizard: React.FC<DataTransferWizardProps> = ({
   };
 
   const handleBrowseSaveFile = async () => {
-    if (isRunning || !window.craftdbApi?.dialog?.pickSaveFile) return;
-    const picked = await window.craftdbApi.dialog.pickSaveFile({
+    if (isRunning || !window.unwalldbApi?.dialog?.pickSaveFile) return;
+    const picked = await window.unwalldbApi.dialog.pickSaveFile({
       title: 'Save Transfer SQL Script',
       defaultPath: `${activeSourceDatabase || 'transfer'}_migration.sql`,
       filters: [
@@ -386,8 +386,8 @@ export const DataTransferWizard: React.FC<DataTransferWizardProps> = ({
   };
 
   const handleBrowseLogFile = async () => {
-    if (isRunning || !window.craftdbApi?.dialog?.pickSaveFile) return;
-    const picked = await window.craftdbApi.dialog.pickSaveFile({
+    if (isRunning || !window.unwalldbApi?.dialog?.pickSaveFile) return;
+    const picked = await window.unwalldbApi.dialog.pickSaveFile({
       title: 'Save Operation Log',
       defaultPath: `${activeSourceDatabase || 'transfer'}_operation_${formatLogFileTimestamp()}.log`,
       filters: [
@@ -403,9 +403,9 @@ export const DataTransferWizard: React.FC<DataTransferWizardProps> = ({
   const handleSaveLogAs = async () => {
     const displayedLogs =
       result?.logs && result.logs.length > 0 ? result.logs : liveLogs;
-    if (displayedLogs.length === 0 || !window.craftdbApi?.dialog?.pickSaveFile) return;
+    if (displayedLogs.length === 0 || !window.unwalldbApi?.dialog?.pickSaveFile) return;
     const now = new Date();
-    const picked = await window.craftdbApi.dialog.pickSaveFile({
+    const picked = await window.unwalldbApi.dialog.pickSaveFile({
       title: 'Save Operation Log',
       defaultPath: `data-transfer_${formatLogFileTimestamp(now)}.log`,
       filters: [
@@ -416,8 +416,8 @@ export const DataTransferWizard: React.FC<DataTransferWizardProps> = ({
     if (picked.canceled || !picked.filePath) return;
     const datedPath = appendLogTimestamp(picked.filePath, now);
     const logText = `${displayedLogs.join('\n')}\n\nSaved at: ${formatFullDateTime(now)}\n`;
-    if (window.craftdbApi?.query?.saveSqlFile) {
-      const saveRes = await window.craftdbApi.query.saveSqlFile({
+    if (window.unwalldbApi?.query?.saveSqlFile) {
+      const saveRes = await window.unwalldbApi.query.saveSqlFile({
         filePath: datedPath,
         content: logText,
       });
@@ -513,7 +513,7 @@ export const DataTransferWizard: React.FC<DataTransferWizardProps> = ({
 
   const handleStart = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!canStart || !window.craftdbApi?.dumpTransfer?.transferData) return;
+    if (!canStart || !window.unwalldbApi?.dumpTransfer?.transferData) return;
 
     const jobId = `xfer_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     activeJobIdRef.current = jobId;
@@ -540,7 +540,7 @@ export const DataTransferWizard: React.FC<DataTransferWizardProps> = ({
     setView('progress');
 
     try {
-      const res = await window.craftdbApi.dumpTransfer.transferData({
+      const res = await window.unwalldbApi.dumpTransfer.transferData({
         jobId,
         sourceSessionId: activeSourceSessionId,
         sourceDatabase: activeSourceDatabase || undefined,
@@ -591,8 +591,8 @@ export const DataTransferWizard: React.FC<DataTransferWizardProps> = ({
 
   const handleCancelJob = async () => {
     const jobId = activeJobIdRef.current;
-    if (!jobId || !window.craftdbApi?.dumpTransfer?.controlJob) return;
-    const ctrl = await window.craftdbApi.dumpTransfer.controlJob(jobId, 'cancel');
+    if (!jobId || !window.unwalldbApi?.dumpTransfer?.controlJob) return;
+    const ctrl = await window.unwalldbApi.dumpTransfer.controlJob(jobId, 'cancel');
     setControlMessage(
       ctrl.applied
         ? 'Cancellation requested. Already-committed tables or files remain untouched.'
@@ -1294,12 +1294,12 @@ export const DataTransferWizard: React.FC<DataTransferWizardProps> = ({
                 <div className="dt-log-header">
                   <span>Operation Log</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    {savedLogPath && window.craftdbApi?.dialog?.revealFile && (
+                    {savedLogPath && window.unwalldbApi?.dialog?.revealFile && (
                       <button
                         type="button"
                         className="dt-btn"
                         style={{ padding: '3px 8px', fontSize: 12 }}
-                        onClick={() => void window.craftdbApi.dialog?.revealFile(savedLogPath)}
+                        onClick={() => void window.unwalldbApi.dialog?.revealFile(savedLogPath)}
                       >
                         <ExternalLink size={12} /> Reveal
                       </button>

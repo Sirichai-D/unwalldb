@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * A13: an all-or-nothing Transfer to PostgreSQL that fails or is cancelled leaves the target as it
- * was. Needs a throwaway server in CRAFTDB_TEST_PG_URL; creates and drops only `craftdb_r4_a13*`.
+ * was. Needs a throwaway server in UNWALLDB_TEST_PG_URL; creates and drops only `unwalldb_r4_a13*`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -15,10 +15,10 @@ import { DataTransferService } from '../../src/main/services/transfer/data-trans
 vi.mock('electron', () => ({ dialog: {}, BrowserWindow: class {} }));
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
-const SHARED = 'craftdb_stress_tmp';
-const SRC = 'craftdb_r4_a13';
-const COPY = 'craftdb_r4_a13_copy';
-const pgUrl = process.env.CRAFTDB_TEST_PG_URL;
+const SHARED = 'unwalldb_stress_tmp';
+const SRC = 'unwalldb_r4_a13';
+const COPY = 'unwalldb_r4_a13_copy';
+const pgUrl = process.env.UNWALLDB_TEST_PG_URL;
 
 describe.skipIf(!pgUrl)('All-or-nothing Transfer to PostgreSQL', () => {
   let dir: string;
@@ -65,7 +65,7 @@ describe.skipIf(!pgUrl)('All-or-nothing Transfer to PostgreSQL', () => {
   };
 
   beforeEach(async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-a13-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-a13-'));
     manager = new ConnectionManager();
     const logger = new HistoryLogger(path.join(dir, 'logs'));
     transfer = new DataTransferService(manager, new TableManager(manager, logger), logger);

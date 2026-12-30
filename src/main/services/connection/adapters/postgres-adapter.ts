@@ -376,10 +376,10 @@ export class PostgresAdapter extends BaseAdapter {
         try {
           // never COMMIT a transaction the user opened: inside one, a savepoint stands in
           const open = () =>
-            client.query('SAVEPOINT craftdb_export').then(
+            client.query('SAVEPOINT unwalldb_export').then(
               () => ({
-                commit: 'RELEASE SAVEPOINT craftdb_export',
-                rollback: 'ROLLBACK TO SAVEPOINT craftdb_export; RELEASE SAVEPOINT craftdb_export',
+                commit: 'RELEASE SAVEPOINT unwalldb_export',
+                rollback: 'ROLLBACK TO SAVEPOINT unwalldb_export; RELEASE SAVEPOINT unwalldb_export',
               }),
               async (err) => {
                 // only "no transaction is open"; a cancel here must not end the user's transaction
@@ -477,9 +477,9 @@ export class PostgresAdapter extends BaseAdapter {
       // Cursors only accept row-returning queries; SHOW / EXPLAIN run directly
       if (/^[\s(]*(SELECT|WITH|VALUES|TABLE)\b/i.test(sql)) {
         block = await open();
-        await client.query(`DECLARE craftdb_stream NO SCROLL CURSOR FOR\n${sql}`, options.params);
-        while ((await read(`FETCH FORWARD ${batchSize} FROM craftdb_stream`)) === batchSize);
-        await client.query('CLOSE craftdb_stream');
+        await client.query(`DECLARE unwalldb_stream NO SCROLL CURSOR FOR\n${sql}`, options.params);
+        while ((await read(`FETCH FORWARD ${batchSize} FROM unwalldb_stream`)) === batchSize);
+        await client.query('CLOSE unwalldb_stream');
         await client.query(block.commit);
         block = undefined;
       } else {

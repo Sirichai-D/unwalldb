@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * A7: "Replace all rows" is one transaction on a connection of its own. SQLite uses a real temp
- * database; MySQL / PostgreSQL need throwaway servers in CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL
- * and only create and drop tables prefixed `craftdb_r2_` in craftdb_stress_tmp.
+ * database; MySQL / PostgreSQL need throwaway servers in UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL
+ * and only create and drop tables prefixed `unwalldb_r2_` in unwalldb_stress_tmp.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -14,11 +14,11 @@ import { ImportWizardService } from '../../src/main/services/wizard/import-wizar
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
-const T = 'craftdb_r2_replace';
-const CHILD = 'craftdb_r2_child';
+const T = 'unwalldb_r2_replace';
+const CHILD = 'unwalldb_r2_child';
 const URLS = {
-  mysql: process.env.CRAFTDB_TEST_MYSQL_URL,
-  postgres: process.env.CRAFTDB_TEST_PG_URL,
+  mysql: process.env.UNWALLDB_TEST_MYSQL_URL,
+  postgres: process.env.UNWALLDB_TEST_PG_URL,
   sqlite: 'file',
 } as const;
 const FK_SETTING = {
@@ -52,7 +52,7 @@ for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
     const rows = async () => (await shared(`SELECT id, name FROM ${T} ORDER BY id`)).rows.map((r) => ({ ...r }));
 
     beforeEach(async () => {
-      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-replace-'));
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-replace-'));
       manager = new ConnectionManager();
       logger = new HistoryLogger({ logDirectory: tempDir, logFileName: 'LogHistory.txt' });
       const file = path.join(tempDir, 'replace.sqlite');
@@ -67,7 +67,7 @@ for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
               port: Number(u.port),
               username: decodeURIComponent(u.username),
               password: decodeURIComponent(u.password),
-              database: 'craftdb_stress_tmp',
+              database: 'unwalldb_stress_tmp',
             }
           : { database: file, filePath: file }),
       } as any);
@@ -96,7 +96,7 @@ for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
       fs.writeFileSync(file, csv);
       return new ImportWizardService(manager, logger).importData({
         sessionId,
-        database: dialect === 'sqlite' ? 'main' : 'craftdb_stress_tmp',
+        database: dialect === 'sqlite' ? 'main' : 'unwalldb_stress_tmp',
         format: 'csv',
         ...(fromFile ? { filePath: file } : { rawContent: csv }),
         targetTable: T,
@@ -178,11 +178,11 @@ for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
       it('imports into a table of an attached database', async () => {
         const other = path.join(tempDir, 'other.sqlite').replace(/'/g, "''");
         await shared(`ATTACH DATABASE '${other}' AS "other db"`);
-        await shared('CREATE TABLE "other db".craftdb_r2_attached (id INT PRIMARY KEY, name TEXT)');
-        await shared(`INSERT INTO "other db".craftdb_r2_attached VALUES (9, 'old')`);
-        const res = await importCsv('id,name\n7,g\n', { targetTable: 'craftdb_r2_attached' });
+        await shared('CREATE TABLE "other db".unwalldb_r2_attached (id INT PRIMARY KEY, name TEXT)');
+        await shared(`INSERT INTO "other db".unwalldb_r2_attached VALUES (9, 'old')`);
+        const res = await importCsv('id,name\n7,g\n', { targetTable: 'unwalldb_r2_attached' });
         expect(res.errorMessages).toEqual([]);
-        expect((await shared('SELECT id FROM "other db".craftdb_r2_attached')).rows.map((r) => r.id)).toEqual([7]);
+        expect((await shared('SELECT id FROM "other db".unwalldb_r2_attached')).rows.map((r) => r.id)).toEqual([7]);
       });
     }
 

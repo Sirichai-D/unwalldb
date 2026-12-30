@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { createElectronMock, CraftdbApi } from '../../mocks/electron-mock';
+import { createElectronMock, UnwalldbApi } from '../../mocks/electron-mock';
 import {
   createMockMySQLProfile,
   validateDropConfirmation,
@@ -12,7 +12,7 @@ import {
 } from '../../fixtures/database-fixtures';
 
 describe('Tier 4 Scenario 4: Safe Database Drop Protocol & Audit Logging', () => {
-  let mockApi: CraftdbApi & { _mockState: any };
+  let mockApi: UnwalldbApi & { _mockState: any };
   const logDir = path.resolve(process.cwd(), 'logs');
   const logFilePath = path.join(logDir, 'LogHistory.txt');
 

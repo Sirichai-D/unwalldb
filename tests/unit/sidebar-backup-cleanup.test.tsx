@@ -8,12 +8,12 @@ const click = (testId: string) => act(async () => void fireEvent.click(screen.ge
 
 beforeEach(() => {
   window.localStorage.clear();
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
     { id: 'p1', name: 'Local', dialect: 'sqlite', filePath: 'a.db', database: 'main' },
   ] as any);
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1', serverInfo: { dialect: 'sqlite' } } as any);
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['main']);
-  vi.spyOn(window.craftdbApi.table!, 'listObjects').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1', serverInfo: { dialect: 'sqlite' } } as any);
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['main']);
+  vi.spyOn(window.unwalldbApi.table!, 'listObjects').mockResolvedValue([
     { name: 'alpha', kind: 'table' },
     { name: 'alpha_bak_20261228_121945', kind: 'table' },
   ] as any);
@@ -34,13 +34,13 @@ describe('Sidebar: Clean up Backups', () => {
     await click('ctx-db-cleanup-backups');
     expect(await screen.findByTestId('backup-cleanup-row')).toHaveTextContent('alpha_bak_20261228_121945');
 
-    const execute = vi.spyOn(window.craftdbApi.query, 'execute');
-    const listed = vi.mocked(window.craftdbApi.table!.listObjects!).mock.calls.length;
+    const execute = vi.spyOn(window.unwalldbApi.query, 'execute');
+    const listed = vi.mocked(window.unwalldbApi.table!.listObjects!).mock.calls.length;
     await click('backup-cleanup-all');
     await click('backup-cleanup-drop');
     await click('backup-cleanup-confirm-btn');
     expect(execute).toHaveBeenCalledWith(expect.objectContaining({ sessionId: 's1', database: 'main', sql: 'DROP TABLE "alpha_bak_20261228_121945";' }));
     // the dialog reloads its list, and the sidebar its objects
-    expect(vi.mocked(window.craftdbApi.table!.listObjects!).mock.calls.length).toBeGreaterThanOrEqual(listed + 2);
+    expect(vi.mocked(window.unwalldbApi.table!.listObjects!).mock.calls.length).toBeGreaterThanOrEqual(listed + 2);
   });
 });

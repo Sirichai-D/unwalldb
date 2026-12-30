@@ -11,7 +11,7 @@ import type { ConnectionManager } from '../../src/main/services/connection/conne
 let dir: string;
 beforeEach(() => {
   HistoryLogger.resetInstance();
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-logs-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-logs-'));
 });
 afterEach(() => {
   HistoryLogger.resetInstance();

@@ -32,13 +32,13 @@ const diff = {
 };
 let compareData: ReturnType<typeof vi.fn>;
 let executeDataSync: ReturnType<typeof vi.fn>;
-const originalApi = (window as any).craftdbApi;
+const originalApi = (window as any).unwalldbApi;
 
 beforeEach(() => {
   compareData = vi.fn(async () => diff);
   executeDataSync = vi.fn(async () => ({ success: true, appliedStatements: 1, affectedRows: 1, errors: [], executionTimeMs: 1 }));
-  const api = window.craftdbApi as any;
-  (window as any).craftdbApi = {
+  const api = window.unwalldbApi as any;
+  (window as any).unwalldbApi = {
     ...api,
     connection: { ...api.connection, listDatabases: async (sid: string) => databases[sid] },
     table: { ...api.table, listObjects: async (sid: string, db: string) => (tables[`${sid}/${db}`] ?? []).map((name) => ({ name, kind: 'table' })) },
@@ -46,7 +46,7 @@ beforeEach(() => {
   };
 });
 afterEach(() => {
-  (window as any).craftdbApi = originalApi;
+  (window as any).unwalldbApi = originalApi;
 });
 
 const open = async () => {

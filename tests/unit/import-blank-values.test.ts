@@ -23,7 +23,7 @@ const KEEPS_BLANK = { mysql: ['varchar', 'text', 'enum', 'point'], postgres: ['t
 
 describe("Import of blank cells with 'Treat Empty Strings as NULL' off", () => {
   let dir: string;
-  beforeEach(() => (dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-import-blank-'))));
+  beforeEach(() => (dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-import-blank-'))));
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
   /** Import against a stub session whose columns are c0, c1, ...; returns the writes. No database is involved. */

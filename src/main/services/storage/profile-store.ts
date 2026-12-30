@@ -64,36 +64,19 @@ export class ProfileStore {
     if (options.storageDir) {
       this.storageDir = options.storageDir;
     } else if (process.env.VITEST || process.env.NODE_ENV === 'test') {
-      this.storageDir = path.join(os.tmpdir(), `craftdb-vitest-profiles-${process.pid}`);
+      this.storageDir = path.join(os.tmpdir(), `unwalldb-vitest-profiles-${process.pid}`);
       // PIDs get reused across test runs: drop a stale folder left by an earlier process once per module load
       if (!vitestDirReset) {
         fs.rmSync(this.storageDir, { recursive: true, force: true });
         vitestDirReset = true;
       }
     } else {
-      const legacyDir = path.join(os.homedir(), '.craftdb');
+      // outside Electron there is no userData folder
+      const homeDir = path.join(os.homedir(), '.unwalldb');
       try {
-        const userDataDir = app?.getPath ? app.getPath('userData') : undefined;
-        if (userDataDir) {
-          this.storageDir = userDataDir;
-          // Preserve existing profiles/vault from ~/.craftdb if userDataDir doesn't have profiles.json yet.
-          // Installed app only: a run from source must not pull them into its own data
-          const userDataProfiles = path.join(userDataDir, 'profiles.json');
-          const legacyProfiles = path.join(legacyDir, 'profiles.json');
-          if (app.isPackaged && !fs.existsSync(userDataProfiles) && fs.existsSync(legacyProfiles)) {
-            fs.mkdirSync(userDataDir, { recursive: true });
-            fs.copyFileSync(legacyProfiles, userDataProfiles);
-            const legacyVault = path.join(legacyDir, 'vault.enc');
-            const userDataVault = path.join(userDataDir, 'vault.enc');
-            if (fs.existsSync(legacyVault) && !fs.existsSync(userDataVault)) {
-              fs.copyFileSync(legacyVault, userDataVault);
-            }
-          }
-        } else {
-          this.storageDir = legacyDir;
-        }
+        this.storageDir = app?.getPath ? app.getPath('userData') : homeDir;
       } catch {
-        this.storageDir = legacyDir;
+        this.storageDir = homeDir;
       }
     }
 
@@ -104,7 +87,7 @@ export class ProfileStore {
     if (options.fallbackKey) {
       this.fallbackKey = options.fallbackKey;
     } else {
-      const machineId = `${os.hostname()}-${os.platform()}-${os.arch()}-craftdb-salt`;
+      const machineId = `${os.hostname()}-${os.platform()}-${os.arch()}-unwalldb-salt`;
       this.fallbackKey = crypto.createHash('sha256').update(machineId).digest();
     }
 

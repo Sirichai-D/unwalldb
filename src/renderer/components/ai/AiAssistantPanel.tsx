@@ -40,8 +40,8 @@ export interface AiAssistantPanelProps {
 }
 
 const MAX_TABLES = 10;
-const CONFIG_EVENT = 'craftdb:ai-config-changed';
-const WIDTH_KEY = 'craftdb:ai-panel-width';
+const CONFIG_EVENT = 'unwalldb:ai-config-changed';
+const WIDTH_KEY = 'unwalldb:ai-panel-width';
 const WIDTH_DEFAULT = 360;
 const WIDTH_MIN = 280;
 const WIDTH_MAX = 900;
@@ -148,7 +148,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = (props) => {
   const refreshConfig = useCallback(async () => {
     const call = ++configCall.current;
     try {
-      const next = await window.craftdbApi.ai.getConfig();
+      const next = await window.unwalldbApi.ai.getConfig();
       if (call !== configCall.current) return;
       setConfig(next);
       setConfigError('');
@@ -182,7 +182,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = (props) => {
   const toggleThink = async (providerId: string, off: boolean) => {
     setThinkError('');
     try {
-      const res = await window.craftdbApi.ai.setProviderThinking({ providerId, thinking: off ? 'default' : 'off' });
+      const res = await window.unwalldbApi.ai.setProviderThinking({ providerId, thinking: off ? 'default' : 'off' });
       if (!res.ok) return setThinkError(res.error);
       setConfig(res.config);
       window.dispatchEvent(new Event(CONFIG_EVENT));
@@ -230,7 +230,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = (props) => {
     setHeaderModels({ providerId, loading: true });
     let next: HeaderModels;
     try {
-      const res = await window.craftdbApi.ai.fetchModels(providerId);
+      const res = await window.unwalldbApi.ai.fetchModels(providerId);
       next = !res.ok
         ? { providerId, loading: false, error: res.error || 'Could not fetch models' }
         : res.models.length === 0
@@ -260,7 +260,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = (props) => {
   const switchModel = async (providerId: string, model: string) => {
     setModelError('');
     try {
-      const res = await window.craftdbApi.ai.setActive({ providerId, model });
+      const res = await window.unwalldbApi.ai.setActive({ providerId, model });
       if (!res.ok) return setModelError(res.error);
       setConfig(res.config);
       window.dispatchEvent(new Event(CONFIG_EVENT));
@@ -281,7 +281,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = (props) => {
     setAck(null);
     setBusy(false);
     updateCard(job.requestId, { status: 'stopped' });
-    void window.craftdbApi.ai.cancelRequest(job.requestId).catch(() => {});
+    void window.unwalldbApi.ai.cancelRequest(job.requestId).catch(() => {});
   }, []);
 
   const dropPreview = useCallback(() => {
@@ -446,14 +446,14 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = (props) => {
     const text = prompt.trim();
     const target = editorTarget();
     try {
-      const fresh = await window.craftdbApi.ai.getConfig();
+      const fresh = await window.unwalldbApi.ai.getConfig();
       if (call !== previewCall.current) return;
       setConfig(fresh);
       const conv = convRef.current;
       // turns written under other settings are not sent, so not previewed either
       const current = conv.version === fresh.settings.version;
       const history = current ? historyOf(conv) : undefined;
-      const result = await window.craftdbApi.ai.previewPayload({
+      const result = await window.unwalldbApi.ai.previewPayload({
         ...target,
         ...(history ? { history } : {}),
         mode: 'text-to-sql',

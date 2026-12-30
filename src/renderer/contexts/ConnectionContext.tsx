@@ -55,10 +55,10 @@ export const ConnectionProvider: React.FC<ConnectionProviderProps> = ({
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const loadProfiles = useCallback(async () => {
-    if (!window.craftdbApi?.connection) return;
+    if (!window.unwalldbApi?.connection) return;
     setIsLoading(true);
     try {
-      const list = await window.craftdbApi.connection.listProfiles();
+      const list = await window.unwalldbApi.connection.listProfiles();
       setProfiles(list);
     } catch (err) {
       console.error('[ConnectionContext] Failed to load profiles:', err);
@@ -69,10 +69,10 @@ export const ConnectionProvider: React.FC<ConnectionProviderProps> = ({
 
   const saveProfile = useCallback(
     async (profile: ConnectionProfile, password?: string): Promise<string> => {
-      if (!window.craftdbApi?.connection) {
+      if (!window.unwalldbApi?.connection) {
         throw new Error('UnwallDB connection API not available');
       }
-      const id = await window.craftdbApi.connection.saveProfile(profile, password);
+      const id = await window.unwalldbApi.connection.saveProfile(profile, password);
       await loadProfiles();
       return id;
     },
@@ -81,10 +81,10 @@ export const ConnectionProvider: React.FC<ConnectionProviderProps> = ({
 
   const deleteProfile = useCallback(
     async (id: string): Promise<void> => {
-      if (!window.craftdbApi?.connection) {
+      if (!window.unwalldbApi?.connection) {
         throw new Error('UnwallDB connection API not available');
       }
-      await window.craftdbApi.connection.deleteProfile(id);
+      await window.unwalldbApi.connection.deleteProfile(id);
       await loadProfiles();
     },
     [loadProfiles]
@@ -92,20 +92,20 @@ export const ConnectionProvider: React.FC<ConnectionProviderProps> = ({
 
   const testConnection = useCallback(
     async (profile: ConnectionProfile, password?: string): Promise<ConnectionTestResult> => {
-      if (!window.craftdbApi?.connection) {
+      if (!window.unwalldbApi?.connection) {
         throw new Error('UnwallDB connection API not available');
       }
-      return window.craftdbApi.connection.testConnection(profile, password);
+      return window.unwalldbApi.connection.testConnection(profile, password);
     },
     []
   );
 
   const connect = useCallback(
     async (profileId: string, password?: string): Promise<{ sessionId: string; serverInfo: ServerInfo }> => {
-      if (!window.craftdbApi?.connection) {
+      if (!window.unwalldbApi?.connection) {
         throw new Error('UnwallDB connection API not available');
       }
-      const result = await window.craftdbApi.connection.connect(profileId, password);
+      const result = await window.unwalldbApi.connection.connect(profileId, password);
       setActiveSessions((prev) => {
         const next = new Map(prev);
         next.set(result.sessionId, {
@@ -124,8 +124,8 @@ export const ConnectionProvider: React.FC<ConnectionProviderProps> = ({
 
   const disconnect = useCallback(
     async (sessionId: string): Promise<void> => {
-      if (!window.craftdbApi?.connection) return;
-      await window.craftdbApi.connection.disconnect(sessionId);
+      if (!window.unwalldbApi?.connection) return;
+      await window.unwalldbApi.connection.disconnect(sessionId);
       setActiveSessions((prev) => {
         const next = new Map(prev);
         next.delete(sessionId);
@@ -138,17 +138,17 @@ export const ConnectionProvider: React.FC<ConnectionProviderProps> = ({
 
   const listDatabases = useCallback(
     async (sessionId: string): Promise<string[]> => {
-      if (!window.craftdbApi?.connection) return [];
-      return window.craftdbApi.connection.listDatabases(sessionId);
+      if (!window.unwalldbApi?.connection) return [];
+      return window.unwalldbApi.connection.listDatabases(sessionId);
     },
     []
   );
 
   // Subscribe to background / main process connection status events
   useEffect(() => {
-    if (!window.craftdbApi?.connection?.onStatusChange) return;
+    if (!window.unwalldbApi?.connection?.onStatusChange) return;
 
-    const unsub = window.craftdbApi.connection.onStatusChange((event: ConnectionStatusEvent) => {
+    const unsub = window.unwalldbApi.connection.onStatusChange((event: ConnectionStatusEvent) => {
       if (event.sessionId) {
         setActiveSessions((prev) => {
           const next = new Map(prev);

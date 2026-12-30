@@ -27,9 +27,9 @@ const isFront = (testId: string) => !screen.getByTestId(testId).hasAttribute('in
 
 beforeEach(() => {
   window.localStorage.clear();
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['main']);
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
-  vi.spyOn(window.craftdbApi.designer, 'getTableSchema').mockImplementation(
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['main']);
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
+  vi.spyOn(window.unwalldbApi.designer, 'getTableSchema').mockImplementation(
     async (_s, _d, table) =>
       ({
         database: 'main',
@@ -43,13 +43,13 @@ beforeEach(() => {
       }) as any
   );
   apply = vi
-    .spyOn(window.craftdbApi.designer, 'applySchemaDiff')
+    .spyOn(window.unwalldbApi.designer, 'applySchemaDiff')
     .mockResolvedValue({ success: true, executedCount: 1 } as any);
 });
 afterEach(() => vi.restoreAllMocks());
 
 async function openApp(profile: object) {
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([{ id: 'p1', name: 'Local', ...profile }] as any);
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([{ id: 'p1', name: 'Local', ...profile }] as any);
   await act(async () => {
     render(
       <ThemeProvider>
@@ -61,7 +61,7 @@ async function openApp(profile: object) {
 
 describe('Renamed from the designer', () => {
   beforeEach(async () => {
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([
       { name: 'alpha', kind: 'table' },
       { name: 'gamma', kind: 'table' },
     ] as any);
@@ -147,16 +147,16 @@ describe('Renamed from the sidebar', () => {
     ['a table of another schema', 'sales.orders', 'sales.renamed'],
     ['a public table with a dot in its name', 'a.b', 'renamed'],
   ])('takes the tabs along: %s', async (_label, name, to) => {
-    vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({
       sessionId: 's1',
       serverInfo: { dialect: 'postgres' },
     } as any);
-    vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['shop']);
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([
+    vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['shop']);
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([
       { name: 'a.b', kind: 'table', schema: 'public' },
       { name: 'sales.orders', kind: 'table', schema: 'sales' },
     ] as any);
-    vi.spyOn(window.craftdbApi.query, 'execute').mockResolvedValue({ success: true, results: [] } as any);
+    vi.spyOn(window.unwalldbApi.query, 'execute').mockResolvedValue({ success: true, results: [] } as any);
     await openApp(profile);
     await act(async () => void fireEvent.doubleClick(screen.getByTestId('sidebar-conn-p1')));
     if (!screen.queryByTestId('sidebar-table-shop-a.b')) {

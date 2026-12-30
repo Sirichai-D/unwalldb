@@ -41,7 +41,7 @@ describe('Data Grid after an import: where the new rows start', () => {
 
   // 30 rows in all; the import added the last 5 (ids 26..30)
   const setup = async (total = 30, estimated = false) => {
-    const query = vi.spyOn(window.craftdbApi.table, 'queryTableData').mockImplementation(async (req: any) => {
+    const query = vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockImplementation(async (req: any) => {
       const start = (req.page - 1) * req.limit;
       const n = Math.max(0, Math.min(req.limit, total - start));
       return {
@@ -110,8 +110,8 @@ describe('Data Grid after an import: where the new rows start', () => {
 
   it('asks for the exact count first when the total is an estimate', async () => {
     const { query, imported } = await setup(250, true);
-    await imported({ ...target, added: 10, deleted: 0 });
     query.mockClear();
+    await imported({ ...target, added: 10, deleted: 0 });
     await act(async () => fireEvent.click(screen.getByTestId('grid-import-jump-btn')));
     expect(query.mock.calls.some(([req]: any[]) => req.exactCount)).toBe(true);
     expect((query.mock.calls.at(-1)![0] as any).page).toBe(3);

@@ -9,20 +9,20 @@ import { WorkspaceProvider, useWorkspace } from '@/contexts/WorkspaceContext';
 import type { WorkspaceTab } from '@shared/types/workspace';
 
 describe('Empirical Edge-Cases & Resilience Challenge Suite', () => {
-  const originalCraftdbApi = (window as any).craftdbApi;
+  const originalUnwalldbApi = (window as any).unwalldbApi;
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   afterEach(() => {
-    (window as any).craftdbApi = originalCraftdbApi;
+    (window as any).unwalldbApi = originalUnwalldbApi;
   });
 
   describe('Dimension 1: IPC Disconnection & Partial Mock Resilience', () => {
-    it('gracefully renders WindowControls when window.craftdbApi is undefined', () => {
-      delete (window as any).craftdbApi;
-      expect((window as any).craftdbApi).toBeUndefined();
+    it('gracefully renders WindowControls when window.unwalldbApi is undefined', () => {
+      delete (window as any).unwalldbApi;
+      expect((window as any).unwalldbApi).toBeUndefined();
 
       let unmountFn: () => void = () => {};
       expect(() => {
@@ -39,12 +39,12 @@ describe('Empirical Edge-Cases & Resilience Challenge Suite', () => {
       expect(() => fireEvent.click(maxBtn)).not.toThrow();
       expect(() => fireEvent.click(closeBtn)).not.toThrow();
 
-      // Ensure unmount does not throw when craftdbApi is missing
+      // Ensure unmount does not throw when unwalldbApi is missing
       expect(() => unmountFn()).not.toThrow();
     });
 
-    it('gracefully renders ThemeProvider when window.craftdbApi is undefined', () => {
-      delete (window as any).craftdbApi;
+    it('gracefully renders ThemeProvider when window.unwalldbApi is undefined', () => {
+      delete (window as any).unwalldbApi;
 
       const ThemeConsumer = () => {
         const { theme, resolvedTheme, toggleTheme, setTheme } = useTheme();
@@ -76,8 +76,8 @@ describe('Empirical Edge-Cases & Resilience Challenge Suite', () => {
       expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     });
 
-    it('gracefully mounts full App shell when window.craftdbApi is completely undefined', () => {
-      delete (window as any).craftdbApi;
+    it('gracefully mounts full App shell when window.unwalldbApi is completely undefined', () => {
+      delete (window as any).unwalldbApi;
 
       expect(() => {
         render(
@@ -93,8 +93,8 @@ describe('Empirical Edge-Cases & Resilience Challenge Suite', () => {
       expect(screen.getByTestId('status-bar')).toBeInTheDocument();
     });
 
-    it('handles partially mocked craftdbApi gracefully (empty objects or missing sub-properties)', () => {
-      (window as any).craftdbApi = {}; // completely empty object
+    it('handles partially mocked unwalldbApi gracefully (empty objects or missing sub-properties)', () => {
+      (window as any).unwalldbApi = {}; // completely empty object
 
       const view1 = render(
         <ThemeProvider>
@@ -108,7 +108,7 @@ describe('Empirical Edge-Cases & Resilience Challenge Suite', () => {
       view1.unmount();
 
       // Partially mocked with window object having undefined methods
-      (window as any).craftdbApi = {
+      (window as any).unwalldbApi = {
         window: {
           minimize: undefined,
           maximize: undefined,
@@ -129,7 +129,7 @@ describe('Empirical Edge-Cases & Resilience Challenge Suite', () => {
     it('handles rejected promises from IPC without crashing components', async () => {
       const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-      (window as any).craftdbApi = {
+      (window as any).unwalldbApi = {
         window: {
           isMaximized: vi.fn().mockRejectedValue(new Error('IPC window disconnected')),
           onMaximizeChange: vi.fn().mockReturnValue(() => {}),

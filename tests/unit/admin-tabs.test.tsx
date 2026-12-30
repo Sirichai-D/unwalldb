@@ -26,7 +26,7 @@ let history: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   window.localStorage.clear();
   let sessions = 0;
-  const { connection, table, phase6 } = window.craftdbApi;
+  const { connection, table, phase6 } = window.unwalldbApi;
   vi.spyOn(connection, 'listProfiles').mockResolvedValue(
     ['p1', 'p2'].map((id) => ({ id, name: `Conn ${id}`, dialect: 'mysql', host: 'h', port: 3306, database: 'main' })) as any
   );

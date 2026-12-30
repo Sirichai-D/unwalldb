@@ -26,12 +26,12 @@ const columns: Record<string, string[]> = {
   'stage_a.accounts': ['acc_id'],
 };
 let profileColumn: ReturnType<typeof vi.fn>;
-const originalApi = (window as any).craftdbApi;
+const originalApi = (window as any).unwalldbApi;
 
 beforeEach(() => {
   profileColumn = vi.fn(async () => ({ success: false, error: 'stop here' }));
-  const api = window.craftdbApi as any;
-  (window as any).craftdbApi = {
+  const api = window.unwalldbApi as any;
+  (window as any).unwalldbApi = {
     ...api,
     connection: { ...api.connection, listDatabases: async (sid: string) => databases[sid] },
     table: { ...api.table, listObjects: async (sid: string, db: string) => (tables[`${sid}/${db}`] ?? []).map((name) => ({ name, kind: 'table' })) },
@@ -40,7 +40,7 @@ beforeEach(() => {
   };
 });
 afterEach(() => {
-  (window as any).craftdbApi = originalApi;
+  (window as any).unwalldbApi = originalApi;
 });
 
 const settle = () => act(async () => {});

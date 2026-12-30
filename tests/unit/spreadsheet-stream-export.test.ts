@@ -12,7 +12,7 @@ import { readZip, sheetXml } from './spreadsheet-helpers';
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-sheet-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-sheet-'));
 });
 afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });

@@ -9,8 +9,8 @@ describe('D7: the wizards can cancel a running job', () => {
 
   beforeEach(() => {
     controlJob = vi.fn(async () => ({ applied: true }));
-    const api = (window as any).craftdbApi;
-    (window as any).craftdbApi = {
+    const api = (window as any).unwalldbApi;
+    (window as any).unwalldbApi = {
       ...api,
       dumpTransfer: { ...api.dumpTransfer, controlJob },
       wizards: {
@@ -25,8 +25,8 @@ describe('D7: the wizards can cancel a running job', () => {
         })),
       },
     };
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([{ name: 'users', kind: 'table' }] as any);
-    vi.spyOn(window.craftdbApi.designer, 'getTableSchema').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([{ name: 'users', kind: 'table' }] as any);
+    vi.spyOn(window.unwalldbApi.designer, 'getTableSchema').mockResolvedValue({
       columns: [{ name: 'id', type: 'int', primaryKey: true }],
     } as any);
   });

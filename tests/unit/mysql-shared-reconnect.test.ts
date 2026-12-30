@@ -1,9 +1,9 @@
 // @vitest-environment node
 /**
  * C6: a lost shared MySQL connection must not be replaced behind an open transaction, and a backup
- * restore runs on a connection of its own. Needs throwaway servers in CRAFTDB_TEST_MYSQL_URL /
- * CRAFTDB_TEST_PG_URL; creates and drops the MySQL database `craftdb_r3_shared` and the PostgreSQL
- * tables `craftdb_r3_*`.
+ * restore runs on a connection of its own. Needs throwaway servers in UNWALLDB_TEST_MYSQL_URL /
+ * UNWALLDB_TEST_PG_URL; creates and drops the MySQL database `unwalldb_r3_shared` and the PostgreSQL
+ * tables `unwalldb_r3_*`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -18,8 +18,8 @@ import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
-const URLS = { mysql: process.env.CRAFTDB_TEST_MYSQL_URL, postgres: process.env.CRAFTDB_TEST_PG_URL };
-const DB = 'craftdb_r3_shared';
+const URLS = { mysql: process.env.UNWALLDB_TEST_MYSQL_URL, postgres: process.env.UNWALLDB_TEST_PG_URL };
+const DB = 'unwalldb_r3_shared';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const LOST = /connection to the server was lost/i;
 
@@ -37,7 +37,7 @@ async function open(dialect: 'mysql' | 'postgres') {
     database: u.pathname.slice(1),
   });
   const { sessionId } = await manager.connect(`r3-${dialect}`);
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-r3-'));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-r3-'));
   const logger = new HistoryLogger({ logDirectory: tempDir });
   const admin = new AdminDiagnosticsService(manager, new TableManager(manager, logger), logger);
   const adapter = manager.getSession(sessionId)!.adapter as any;
@@ -210,8 +210,8 @@ for (const dialect of ['mysql', 'postgres'] as const) {
   describe.skipIf(!URLS[dialect])(`backup restore on its own connection (${dialect})`, () => {
     let ctx: Awaited<ReturnType<typeof open>>;
     const schema = dialect === 'mysql' ? `${DB}.` : '';
-    const table = `${schema}craftdb_r3_restore`;
-    const database = dialect === 'mysql' ? DB : 'craftdb_stress_tmp';
+    const table = `${schema}unwalldb_r3_restore`;
+    const database = dialect === 'mysql' ? DB : 'unwalldb_stress_tmp';
     const create = `CREATE TABLE ${table} (id INT PRIMARY KEY, at TIMESTAMP${dialect === 'postgres' ? 'TZ' : ' NULL'})`;
 
     const writeSnapshot = (extra: Record<string, unknown>, tables: unknown[]) => {
@@ -237,7 +237,7 @@ for (const dialect of ['mysql', 'postgres'] as const) {
 
     it('sends nothing but reads over the shared connection', async () => {
       const file = writeSnapshot({ timeZone: '+05:00' }, [
-        { name: 'craftdb_r3_restore', ddl: create.replace(schema, ''), rows: [{ id: 1, at: '2024-01-05 03:00:00' }] },
+        { name: 'unwalldb_r3_restore', ddl: create.replace(schema, ''), rows: [{ id: 1, at: '2024-01-05 03:00:00' }] },
       ]);
       const shared: string[] = [];
       // PostgreSQL's query() does not go through queryWithCancelToken(), so both are watched
@@ -268,7 +268,7 @@ for (const dialect of ['mysql', 'postgres'] as const) {
       await ctx.run(`INSERT INTO ${table} (id) VALUES (7)`);
       // 100 rows per INSERT: the first batch succeeds, the second one hits a duplicate key
       const rows = [...Array.from({ length: 100 }, (_, i) => ({ id: 100 + i })), { id: 100 }];
-      const file = writeSnapshot({}, [{ name: 'craftdb_r3_restore', ddl: '', rows }]);
+      const file = writeSnapshot({}, [{ name: 'unwalldb_r3_restore', ddl: '', rows }]);
       const result = await ctx.admin.restoreBackup({ sessionId: ctx.sessionId, database, filePath: file });
       expect(result.success).toBe(false);
       expect((await ctx.run(`SELECT id FROM ${table}`)).rows.map((r) => r.id)).toEqual([7]);
@@ -277,7 +277,7 @@ for (const dialect of ['mysql', 'postgres'] as const) {
     it('reads a file without a time zone into a table the restore itself creates', async () => {
       const instant = '2024-01-05T03:00:00.000Z';
       const file = writeSnapshot({}, [
-        { name: 'craftdb_r3_restore', ddl: create.replace(schema, ''), rows: [{ id: 1, at: instant }] },
+        { name: 'unwalldb_r3_restore', ddl: create.replace(schema, ''), rows: [{ id: 1, at: instant }] },
       ]);
       expect((await restore(file)).error).toBeUndefined();
       const at = (await ctx.run(`SELECT at FROM ${table}`)).rows[0].at;

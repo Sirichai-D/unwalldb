@@ -34,7 +34,7 @@ function mockCount(answer: Partial<QueryExecutionResponse['results'][number]>) {
       { statementIndex: 0, sql: o.sql, columns: [], rows: [], executionTimeMs: 1, ...answer },
     ],
   }));
-  window.craftdbApi.query.execute = execute as any;
+  window.unwalldbApi.query.execute = execute as any;
   return execute;
 }
 
@@ -53,7 +53,7 @@ function renderPane(sql: string, dialect: DatabaseDialect = 'mysql', extra = {})
 
 describe('Query result: Count all rows', () => {
   it('counts a truncated SELECT on the tab connection and shows the real total', async () => {
-    const execute = mockCount({ rows: [{ craftdb_total: '48213' }] });
+    const execute = mockCount({ rows: [{ unwalldb_total: '48213' }] });
     const onRowsCounted = vi.fn();
     renderPane('SELECT * FROM events -- recent;', 'postgres', { onRowsCounted });
 
@@ -72,7 +72,7 @@ describe('Query result: Count all rows', () => {
         editorId: 'tab1',
         database: 'shop',
         // the line comment must not swallow the closing parenthesis
-        sql: 'SELECT COUNT(*) AS craftdb_total FROM (\nSELECT * FROM events -- recent\n) craftdb_count',
+        sql: 'SELECT COUNT(*) AS unwalldb_total FROM (\nSELECT * FROM events -- recent\n) unwalldb_count',
       })
     );
     expect(onRowsCounted).toHaveBeenCalledWith(0, 48213);
@@ -114,7 +114,7 @@ describe('Query result: Count all rows', () => {
 
 describe('Query result: automatic count', () => {
   it('counts a truncated result by itself when auto count is on', async () => {
-    const execute = mockCount({ rows: [{ craftdb_total: 300000 }] });
+    const execute = mockCount({ rows: [{ unwalldb_total: 300000 }] });
     renderPane('SELECT * FROM events', 'mysql', { autoCount: true });
 
     await waitFor(() =>
@@ -127,7 +127,7 @@ describe('Query result: automatic count', () => {
   });
 
   it('leaves it to the button when auto count is off', async () => {
-    const execute = mockCount({ rows: [{ craftdb_total: 5 }] });
+    const execute = mockCount({ rows: [{ unwalldb_total: 5 }] });
     renderPane('SELECT * FROM events', 'mysql', { autoCount: false });
     await act(async () => {});
     expect(execute).not.toHaveBeenCalled();
@@ -150,9 +150,9 @@ describe('Query result: automatic count', () => {
     vi.useFakeTimers();
     try {
       const execute = vi.fn(() => new Promise<QueryExecutionResponse>(() => {}));
-      window.craftdbApi.query.execute = execute as any;
+      window.unwalldbApi.query.execute = execute as any;
       const cancel = vi.fn(async (id: string) => ({ queryId: id, cancelled: true }));
-      window.craftdbApi.query.cancel = cancel as any;
+      window.unwalldbApi.query.cancel = cancel as any;
       renderPane('SELECT * FROM events', 'mysql', { autoCount: true });
       await act(async () => {});
       expect(execute).toHaveBeenCalledTimes(1);
@@ -171,9 +171,9 @@ describe('Query result: automatic count', () => {
 
   it('cancels a count still running when a new result arrives', async () => {
     const execute = vi.fn(() => new Promise<QueryExecutionResponse>(() => {}));
-    window.craftdbApi.query.execute = execute as any;
+    window.unwalldbApi.query.execute = execute as any;
     const cancel = vi.fn(async (id: string) => ({ queryId: id, cancelled: true }));
-    window.craftdbApi.query.cancel = cancel as any;
+    window.unwalldbApi.query.cancel = cancel as any;
     const view = renderPane('SELECT * FROM events', 'mysql', { autoCount: true });
     await act(async () => {});
     const countId = (execute.mock.calls[0] as any)[0].queryId;
@@ -215,7 +215,7 @@ describe('SQLEditorPane: Auto rows switch', () => {
 });
 
 describe('Query result: count when the result has two columns of one name', () => {
-  const wrap = (inner: string) => `SELECT COUNT(*) AS craftdb_total FROM (\n${inner}\n) craftdb_count`;
+  const wrap = (inner: string) => `SELECT COUNT(*) AS unwalldb_total FROM (\n${inner}\n) unwalldb_count`;
 
   it('replaces the top-level select list with 1 and drops the top-level ORDER BY', () => {
     expect(countRowsFallbackSql('SELECT *\nFROM `a`\nJOIN `b` ON `a`.`CARDID` = `b`.`ID`;', 'mysql')).toBe(
@@ -250,10 +250,10 @@ describe('Query result: count when the result has two columns of one name', () =
       results: [
         o.sql.includes('SELECT *')
           ? { statementIndex: 0, sql: o.sql, columns: [], rows: [], executionTimeMs: 1, error: "Duplicate column name 'ID'" }
-          : { statementIndex: 0, sql: o.sql, columns: [], rows: [{ craftdb_total: 5321 }], executionTimeMs: 1 },
+          : { statementIndex: 0, sql: o.sql, columns: [], rows: [{ unwalldb_total: 5321 }], executionTimeMs: 1 },
       ],
     }));
-    window.craftdbApi.query.execute = execute as any;
+    window.unwalldbApi.query.execute = execute as any;
     renderPane(sql);
     await act(async () => {
       fireEvent.click(screen.getByTestId('query-count-rows-btn'));

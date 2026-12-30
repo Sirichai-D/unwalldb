@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createElectronMock, CraftdbApi } from '../../mocks/electron-mock';
+import { createElectronMock, UnwalldbApi } from '../../mocks/electron-mock';
 
 describe('Tier 1: Shell & Workspace Feature Coverage', () => {
-  let mockApi: CraftdbApi & { _mockState: any };
+  let mockApi: UnwalldbApi & { _mockState: any };
 
   beforeEach(() => {
     mockApi = createElectronMock();
@@ -38,11 +38,11 @@ describe('Tier 1: Shell & Workspace Feature Coverage', () => {
     it('1.2 should display application branding logo and window title', async () => {
       const version = await mockApi.app.getVersion();
       const platform = await mockApi.app.getPlatform();
-      const windowTitle = `craftdb v${version} - Desktop Database Manager`;
+      const windowTitle = `unwalldb v${version} - Desktop Database Manager`;
 
       expect(version).toBe('0.1.0');
       expect(platform).toBe('win32');
-      expect(windowTitle).toBe('craftdb v0.1.0 - Desktop Database Manager');
+      expect(windowTitle).toBe('unwalldb v0.1.0 - Desktop Database Manager');
     });
 
     it('1.3 should reflect connection environment badges (dev, staging, prod)', () => {

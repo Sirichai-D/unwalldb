@@ -4,7 +4,7 @@
 // "Database creation module generates syntactically valid dialect-specific DDL preview and execution statements for MySQL, PostgreSQL, and SQLite."
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createElectronMock, CraftdbApi } from '../mocks/electron-mock';
+import { createElectronMock, UnwalldbApi } from '../mocks/electron-mock';
 import {
   createDatabaseFixtureHarness,
   DatabaseFixtureHarness,
@@ -13,7 +13,7 @@ import {
 } from '../fixtures/database-fixtures';
 
 describe('E2E Root Runner: Dialect-Specific DDL Preview & Management Acceptance', () => {
-  let mockApi: CraftdbApi & { _mockState: any };
+  let mockApi: UnwalldbApi & { _mockState: any };
   let harness: DatabaseFixtureHarness;
 
   beforeEach(() => {
@@ -67,9 +67,9 @@ describe('E2E Root Runner: Dialect-Specific DDL Preview & Management Acceptance'
     // 3. SQLite DDL preview & attach
     const sqlitePreview = await mockApi.database.generateCreateDDL('sqlite', {
       name: 'main_db',
-      filePath: 'D:/data/craftdb.sqlite',
+      filePath: 'D:/data/unwalldb.sqlite',
     });
     expect(sqlitePreview.isValid).toBe(true);
-    expect(sqlitePreview.sql).toBe("ATTACH DATABASE 'D:/data/craftdb.sqlite' AS \"main_db\";");
+    expect(sqlitePreview.sql).toBe("ATTACH DATABASE 'D:/data/unwalldb.sqlite' AS \"main_db\";");
   });
 });

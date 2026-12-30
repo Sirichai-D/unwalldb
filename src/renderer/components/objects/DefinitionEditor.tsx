@@ -41,7 +41,7 @@ export const DefinitionEditor: React.FC<DefinitionEditorProps> = ({ sessionId, d
   const sql = drafts[index] ?? current?.ddl ?? '';
 
   const load = async (show: number) => {
-    const res = await window.craftdbApi.objects.getObjectDefinitions(sessionId, kind, name, database || undefined);
+    const res = await window.unwalldbApi.objects.getObjectDefinitions(sessionId, kind, name, database || undefined);
     if (!res.success) {
       setMessage({ type: 'error', text: res.error || 'The code could not be read.' });
       return;
@@ -63,13 +63,13 @@ export const DefinitionEditor: React.FC<DefinitionEditorProps> = ({ sessionId, d
     setBusy(true);
     setMessage(null);
     try {
-      const res = await window.craftdbApi.objects.saveObjectDefinition(sessionId, current, sql, confirmed);
+      const res = await window.unwalldbApi.objects.saveObjectDefinition(sessionId, current, sql, confirmed);
       if (res.confirmNeeded) {
         setConfirm({ text: res.confirmNeeded, confirmed: true });
       } else if (res.success) {
         setMessage({ type: 'success', text: `Saved in ${res.executionTimeMs}ms.` });
         // shows what the server kept
-        const after = await window.craftdbApi.objects.getObjectDefinitions(sessionId, kind, name, database || undefined);
+        const after = await window.unwalldbApi.objects.getObjectDefinitions(sessionId, kind, name, database || undefined);
         if (after.success) {
           const at = index < after.definitions.length ? index : 0;
           if (after.definitions.length > definitions.length) {

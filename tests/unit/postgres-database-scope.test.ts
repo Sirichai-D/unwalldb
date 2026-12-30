@@ -11,8 +11,8 @@ import { DataTransferService } from '../../src/main/services/transfer/data-trans
 import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 import { ExportWizardService } from '../../src/main/services/wizard/export-wizard-service';
 
-const url = process.env.CRAFTDB_TEST_PG_URL;
-const OTHER = 'craftdb_scope_tmp';
+const url = process.env.UNWALLDB_TEST_PG_URL;
+const OTHER = 'unwalldb_scope_tmp';
 
 describe.skipIf(!url)('PostgreSQL work aimed at another database of the server', () => {
   let manager: ConnectionManager;
@@ -26,7 +26,7 @@ describe.skipIf(!url)('PostgreSQL work aimed at another database of the server',
   const inOther = (sql: string, p?: any[]) => manager.getSessionFor(sessionId, OTHER)!.adapter.query<any>(sql, p);
 
   beforeAll(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-pg-scope-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-pg-scope-'));
     manager = new ConnectionManager();
     const u = new URL(url!);
     home = u.pathname.slice(1) || 'postgres';
@@ -152,11 +152,11 @@ describe.skipIf(!url)('PostgreSQL work aimed at another database of the server',
   it('closes its connection to a database before dropping it', async () => {
     const { DatabaseManager } = await import('../../src/main/services/database/database-manager');
     const dbm = new DatabaseManager(manager, logger);
-    await inHome('DROP DATABASE IF EXISTS craftdb_scope_drop');
-    await inHome('CREATE DATABASE craftdb_scope_drop');
+    await inHome('DROP DATABASE IF EXISTS unwalldb_scope_drop');
+    await inHome('CREATE DATABASE unwalldb_scope_drop');
     await manager.listDatabases(sessionId);
-    await manager.getSessionFor(sessionId, 'craftdb_scope_drop')!.adapter.query('SELECT 1');
-    const res = await dbm.dropDatabase(sessionId, 'craftdb_scope_drop');
+    await manager.getSessionFor(sessionId, 'unwalldb_scope_drop')!.adapter.query('SELECT 1');
+    const res = await dbm.dropDatabase(sessionId, 'unwalldb_scope_drop');
     expect(res.error).toBeUndefined();
     expect(res.success).toBe(true);
   });

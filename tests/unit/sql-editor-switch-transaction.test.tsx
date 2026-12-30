@@ -16,7 +16,7 @@ const Pane = () => {
 };
 
 let openTransactions: ReturnType<typeof vi.fn>;
-const released = () => vi.mocked((window.craftdbApi.query as any).releaseEditor);
+const released = () => vi.mocked((window.unwalldbApi.query as any).releaseEditor);
 const value = (testId: string) => (screen.getByTestId(testId) as HTMLSelectElement).value;
 const select = (testId: string, next: string) =>
   act(async () => void fireEvent.change(screen.getByTestId(testId), { target: { value: next } }));
@@ -24,7 +24,7 @@ const click = (testId: string) => act(async () => void fireEvent.click(screen.ge
 const dialog = () => screen.queryByTestId('confirm-dialog');
 
 async function start(dialect: string) {
-  const { connection: api, table } = window.craftdbApi;
+  const { connection: api, table } = window.unwalldbApi;
   vi.spyOn(api, 'listProfiles').mockResolvedValue(
     ['one', 'two'].map((id) => ({ id, name: id, dialect, host: 'h', port: 1, database: 'main' })) as any
   );

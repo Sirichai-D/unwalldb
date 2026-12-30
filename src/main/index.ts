@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, session, shell } from 'electron';
+import { createFolderMemory, rememberDialogFolder, rememberDownloadFolder } from './dialog-folder';
 import { createMainWindow } from './window';
 import { readThemeMode, windowBackground, writeThemeMode } from './theme-state';
 import { attachCloseGuard, transactionsOfAllSessions } from './services/window/close-guard';
@@ -91,6 +92,8 @@ function openMainWindow() {
 }
 useUserData(app);
 installProcessGuards(path.join(app.getPath('userData'), 'logs', 'main-errors.log'));
+const dialogFolder = createFolderMemory(path.join(app.getPath('userData'), 'dialog-folder.json'));
+rememberDialogFolder(dialog, dialogFolder);
 
 const profileStore = new ProfileStore();
 // AI settings: the key is decrypted and sent only here, never handed to the renderer
@@ -953,6 +956,7 @@ if (!gotTheLock) {
 
   app.whenReady().then(() => {
     registerIpcHandlers();
+    rememberDownloadFolder(session.defaultSession, dialogFolder);
     openMainWindow();
 
     const loadError = profileStore.getLoadError();

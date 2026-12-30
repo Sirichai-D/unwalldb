@@ -19,7 +19,7 @@ describe('Unit: import date order', () => {
   let sessionId: string;
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-date-order-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-date-order-'));
     connectionManager = new ConnectionManager();
     service = new ImportWizardService(connectionManager);
     await connectionManager.profileStore.saveProfile({

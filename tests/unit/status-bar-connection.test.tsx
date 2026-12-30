@@ -14,7 +14,7 @@ let status: (event: any) => void;
 
 beforeEach(() => {
   window.localStorage.clear();
-  const { connection, table } = window.craftdbApi;
+  const { connection, table } = window.unwalldbApi;
   vi.spyOn(connection, 'listProfiles').mockResolvedValue([
     { id: 'my', name: 'TEST MySQL', dialect: 'mysql', host: 'h', database: 'shop' },
     { id: 'pg', name: 'TEST PG', dialect: 'postgres', host: 'h', database: 'shop', environment: 'production' },
@@ -73,7 +73,7 @@ describe('Status Bar connection of the active tab', () => {
 
   it('shows the connection of a table opened from the Welcome page', async () => {
     window.localStorage.setItem(
-      'craftdb:recent-objects',
+      'unwalldb:recent-objects',
       JSON.stringify([{ profileId: 'my', database: 'shop', table: 't1', time: Date.now() }])
     );
     await start();

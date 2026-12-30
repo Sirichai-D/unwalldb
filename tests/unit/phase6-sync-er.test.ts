@@ -36,7 +36,7 @@ describe('Unit: Phase 6 Structure/Data Sync, ER Diagram, Data Dictionary & Colum
   beforeEach(async () => {
     tempDir = path.join(
       os.tmpdir(),
-      `craftdb-phase6-sync-er-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      `unwalldb-phase6-sync-er-${Date.now()}-${Math.random().toString(36).slice(2)}`
     );
     fs.mkdirSync(tempDir, { recursive: true });
     vi.clearAllMocks();

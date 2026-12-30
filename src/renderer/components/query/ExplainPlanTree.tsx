@@ -25,7 +25,7 @@ export function useMeasuredPlan(explainPlan: QueryExplainResponse | null | undef
   const current = state.of === explainPlan ? state : {};
 
   const stop = () => {
-    if (running.current) void window.craftdbApi?.query?.cancel(running.current);
+    if (running.current) void window.unwalldbApi?.query?.cancel(running.current);
   };
   useEffect(
     () => () => {
@@ -43,7 +43,7 @@ export function useMeasuredPlan(explainPlan: QueryExplainResponse | null | undef
     setState({ of: explainPlan, plan: current.plan, busy: true });
     let next: { plan?: QueryExplainResponse; error?: string };
     try {
-      const res = await window.craftdbApi.query.explain({
+      const res = await window.unwalldbApi.query.explain({
         sessionId,
         editorId,
         database,

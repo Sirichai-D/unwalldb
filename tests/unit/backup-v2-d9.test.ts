@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * D9: backups are written and restored row by row. SQLite always runs; the MySQL and PostgreSQL cases
- * need throwaway servers in CRAFTDB_TEST_*_URL and create and drop only `craftdb_r4_d9b`.
+ * need throwaway servers in UNWALLDB_TEST_*_URL and create and drop only `unwalldb_r4_d9b`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -17,12 +17,12 @@ import { backupLines, readBackup } from '../fixtures/read-backup';
 vi.mock('electron', () => ({ dialog: {}, BrowserWindow: class {} }));
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
-const DB = 'craftdb_r4_d9b';
-const SHARED = 'craftdb_stress_tmp';
+const DB = 'unwalldb_r4_d9b';
+const SHARED = 'unwalldb_stress_tmp';
 const servers = [
   ['sqlite', 'sqlite:'],
-  ['mysql', process.env.CRAFTDB_TEST_MYSQL_URL],
-  ['postgres', process.env.CRAFTDB_TEST_PG_URL],
+  ['mysql', process.env.UNWALLDB_TEST_MYSQL_URL],
+  ['postgres', process.env.UNWALLDB_TEST_PG_URL],
 ] as const;
 
 for (const [dialect, url] of servers) {
@@ -57,7 +57,7 @@ for (const [dialect, url] of servers) {
       fs.writeFileSync(file, zlib.gzipSync(lines.map((l) => `${JSON.stringify(l)}\n`).join('')));
 
     beforeEach(async () => {
-      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-d9b-'));
+      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-d9b-'));
       file = path.join(dir, 'b.dbbak');
       manager = new ConnectionManager();
       const logger = new HistoryLogger(path.join(dir, 'logs'));
@@ -93,7 +93,7 @@ for (const [dialect, url] of servers) {
       expect(await backup()).toMatchObject({ success: true, tableCount: 2, totalRows: 1200 });
       expect(query.mock.calls.filter(([sql]) => /^SELECT .* FROM .*big/.test(sql))).toEqual([]);
       const lines = backupLines(file);
-      expect(lines[0]).toMatchObject({ craftdbBackup: 2, tables: ['big', 'empty_one'] });
+      expect(lines[0]).toMatchObject({ unwalldbBackup: 2, tables: ['big', 'empty_one'] });
       expect(lines).toHaveLength(1 + 2 * 2 + 1200 + 1);
       expect(lines.at(-1)).toEqual({ done: true, tables: 2, rows: 1200 });
 

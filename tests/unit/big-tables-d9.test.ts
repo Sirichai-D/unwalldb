@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * D9: heavy work on big tables. SQLite always runs; the MySQL and PostgreSQL cases need throwaway
- * servers in CRAFTDB_TEST_*_URL and create and drop only `craftdb_r4_d9*`.
+ * servers in UNWALLDB_TEST_*_URL and create and drop only `unwalldb_r4_d9*`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -21,12 +21,12 @@ import { StructureDataSyncService } from '../../src/main/services/sync/structure
 vi.mock('electron', () => ({ dialog: {}, BrowserWindow: class {} }));
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
-const DB = 'craftdb_r4_d9';
-const SHARED = 'craftdb_stress_tmp';
+const DB = 'unwalldb_r4_d9';
+const SHARED = 'unwalldb_stress_tmp';
 const servers = [
   ['sqlite', 'sqlite:'],
-  ['mysql', process.env.CRAFTDB_TEST_MYSQL_URL],
-  ['postgres', process.env.CRAFTDB_TEST_PG_URL],
+  ['mysql', process.env.UNWALLDB_TEST_MYSQL_URL],
+  ['postgres', process.env.UNWALLDB_TEST_PG_URL],
 ] as const;
 
 /** One column per kind of value the drivers convert */
@@ -81,7 +81,7 @@ for (const [dialect, url] of servers) {
     const drop = () => run(admin, `DROP DATABASE IF EXISTS ${DB}${dialect === 'postgres' ? ' WITH (FORCE)' : ''}`);
 
     beforeEach(async () => {
-      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-d9-'));
+      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-d9-'));
       manager = new ConnectionManager();
       if (dialect === 'sqlite') {
         db = await open('d9', path.join(dir, 'data.db'));
@@ -328,28 +328,28 @@ for (const [dialect, url] of servers) {
   });
 }
 
-describe.skipIf(!process.env.CRAFTDB_TEST_PG_URL)('D9: column stats of types without MIN or DISTINCT', () => {
+describe.skipIf(!process.env.UNWALLDB_TEST_PG_URL)('D9: column stats of types without MIN or DISTINCT', () => {
   let manager: ConnectionManager;
   let sessionId: string;
   const run = (sql: string) => manager.getSession(sessionId)!.adapter.query(sql);
-  const stats = () => new TableManager(manager).getTableStats(sessionId, SHARED, 'craftdb_r4_d9_types');
+  const stats = () => new TableManager(manager).getTableStats(sessionId, SHARED, 'unwalldb_r4_d9_types');
 
   beforeEach(async () => {
     manager = new ConnectionManager();
-    const u = new URL(process.env.CRAFTDB_TEST_PG_URL!);
+    const u = new URL(process.env.UNWALLDB_TEST_PG_URL!);
     await manager.saveProfile({
       id: 'd9-types', name: 'd9-types', dialect: 'postgres', database: SHARED, host: u.hostname, port: Number(u.port),
       username: u.username, password: u.password,
     } as any);
     sessionId = (await manager.connect('d9-types')).sessionId;
-    await run('DROP TABLE IF EXISTS craftdb_r4_d9_types');
-    await run(`CREATE TABLE craftdb_r4_d9_types (id INT, b BOOLEAN, u UUID, j JSON, p POINT, iv INTERVAL)`);
-    await run(`INSERT INTO craftdb_r4_d9_types VALUES (1, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '{}', '(1,2)', '1 day'), (2, NULL, NULL, NULL, NULL, NULL)`);
+    await run('DROP TABLE IF EXISTS unwalldb_r4_d9_types');
+    await run(`CREATE TABLE unwalldb_r4_d9_types (id INT, b BOOLEAN, u UUID, j JSON, p POINT, iv INTERVAL)`);
+    await run(`INSERT INTO unwalldb_r4_d9_types VALUES (1, true, 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', '{}', '(1,2)', '1 day'), (2, NULL, NULL, NULL, NULL, NULL)`);
   });
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    await run('DROP TABLE IF EXISTS craftdb_r4_d9_types');
+    await run('DROP TABLE IF EXISTS unwalldb_r4_d9_types');
     await manager.disconnectAll();
   });
 

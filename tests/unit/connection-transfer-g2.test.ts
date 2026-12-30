@@ -29,7 +29,7 @@ let dir: string;
 let file: string;
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-g2-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-g2-'));
   file = path.join(dir, 'connections.json');
 });
 afterEach(() => {
@@ -73,7 +73,7 @@ const mongo = {
 
 const read = () => JSON.parse(fs.readFileSync(file, 'utf8'));
 const write = (connections: unknown[], extra = {}) =>
-  fs.writeFileSync(file, JSON.stringify({ format: 'craftdb-connections', version: 1, connections, ...extra }));
+  fs.writeFileSync(file, JSON.stringify({ format: 'unwalldb-connections', version: 1, connections, ...extra }));
 
 describe('export', () => {
   it.each([true, false])('holds no secret (save password: %s)', async (savePassword) => {
@@ -101,7 +101,7 @@ describe('export', () => {
       host: 'mongodb://a.example.com:27017,b.example.com:27018/app?replicaSet=rs0&authSource=admin',
       savePassword,
     });
-    expect(read()).toMatchObject({ format: 'craftdb-connections', version: 1 });
+    expect(read()).toMatchObject({ format: 'unwalldb-connections', version: 1 });
   });
 
   it('takes only the picked connections', async () => {
@@ -197,7 +197,7 @@ describe('import', () => {
   it.each([
     ['not JSON', '{"format":'],
     ['another format', JSON.stringify({ format: 'x', version: 1, connections: [good] })],
-    ['an unknown version', JSON.stringify({ format: 'craftdb-connections', version: 2, connections: [good] })],
+    ['an unknown version', JSON.stringify({ format: 'unwalldb-connections', version: 2, connections: [good] })],
     ...[
       { name: 5, dialect: 'sqlite', filePath: 'g' },
       { name: 'B', dialect: 'oracle', host: 'h' },
@@ -207,7 +207,7 @@ describe('import', () => {
       { name: 'B', dialect: 'mysql', host: 'h', readOnly: 'false' },
     ].map((bad) => [
       `one bad entry ${JSON.stringify(bad)}`,
-      JSON.stringify({ format: 'craftdb-connections', version: 1, connections: [good, bad] }),
+      JSON.stringify({ format: 'unwalldb-connections', version: 1, connections: [good, bad] }),
     ]),
   ])('imports nothing from %s', async (_label, text) => {
     const a = open('a');

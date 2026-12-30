@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { RuntimeInfo, UpdateCheckResult } from '@shared/types/electron';
-import { CraftDbLogo, DialogShell } from '../common';
+import { UnwallDbLogo, DialogShell } from '../common';
 import './AboutDialog.css';
 
 /** Windows 11 still reports itself as 10.0; only the build number tells them apart */
@@ -41,7 +41,7 @@ export interface AboutDialogProps {
 export const AboutDialog: React.FC<AboutDialogProps> = ({ version, onClose }) => {
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [update, setUpdate] = useState<UpdateCheckResult | 'checking' | null>(null);
-  const text = aboutText(version, window.craftdbApi.app.runtime);
+  const text = aboutText(version, window.unwalldbApi.app.runtime);
   const [[name, tagline], ...blocks] = text.split('\n\n').map((block) => block.split('\n'));
 
   const handleCopy = async () => {
@@ -57,7 +57,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ version, onClose }) =>
   const handleCheck = async () => {
     setUpdate('checking');
     try {
-      setUpdate(await window.craftdbApi.app.checkForUpdates());
+      setUpdate(await window.unwalldbApi.app.checkForUpdates());
     } catch {
       setUpdate({ status: 'error', message: 'Could not check for updates.' });
     }
@@ -107,7 +107,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ version, onClose }) =>
       }
     >
       <div className="about-header">
-        <CraftDbLogo size={64} />
+        <UnwallDbLogo size={64} />
         <div>
           <div className="about-name">{name}</div>
           <div className="about-tagline">{tagline}</div>
@@ -129,7 +129,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ version, onClose }) =>
             type="button"
             className="about-copy-btn"
             data-testid="about-download-btn"
-            onClick={() => void window.craftdbApi.app.openReleasePage(update.releaseUrl)}
+            onClick={() => void window.unwalldbApi.app.openReleasePage(update.releaseUrl)}
           >
             Download
           </button>

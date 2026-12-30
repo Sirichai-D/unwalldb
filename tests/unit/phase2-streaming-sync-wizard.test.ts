@@ -23,7 +23,7 @@ describe('Unit: Phase 2 Streaming Export/Import Wizard & Chunked Data Sync', () 
   let targetSessionId: string;
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-phase2-stream-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-phase2-stream-'));
     connectionManager = new ConnectionManager();
     historyLogger = new HistoryLogger({
       logDirectory: path.join(tempDir, 'logs'),

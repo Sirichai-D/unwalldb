@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * DATE / DATETIME / TIMESTAMP values are read as the server's own text and must survive export,
- * import, dump, restore, transfer, sync and grid edits unchanged on a machine that is not on UTC. Needs throwaway servers in CRAFTDB_TEST_MYSQL_URL /
- * CRAFTDB_TEST_PG_URL; only tables prefixed `w1_` are created and dropped.
+ * import, dump, restore, transfer, sync and grid edits unchanged on a machine that is not on UTC. Needs throwaway servers in UNWALLDB_TEST_MYSQL_URL /
+ * UNWALLDB_TEST_PG_URL; only tables prefixed `w1_` are created and dropped.
  */
 process.env.TZ = 'Asia/Bangkok';
 
@@ -27,10 +27,10 @@ import { ResultExporter } from '../../src/main/services/export/result-exporter';
 import type { DatabaseDialect } from '../../src/shared/types/connection';
 
 const URLS = {
-  mysql: process.env.CRAFTDB_TEST_MYSQL_URL,
-  postgres: process.env.CRAFTDB_TEST_PG_URL,
+  mysql: process.env.UNWALLDB_TEST_MYSQL_URL,
+  postgres: process.env.UNWALLDB_TEST_PG_URL,
 };
-const DB = 'craftdb_stress_tmp';
+const DB = 'unwalldb_stress_tmp';
 const TABLE = 'w1_datetime';
 const COLUMNS = ['id', 'dt', 'ts', 'd'];
 
@@ -76,7 +76,7 @@ describe.each(['mysql', 'postgres'] as const)('date/time round trip: %s', (diale
     const database = () => (dialect === 'mysql' ? DB : undefined);
 
     beforeEach(async () => {
-      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-datetime-'));
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-datetime-'));
       manager = new ConnectionManager();
       logger = new HistoryLogger({ logDirectory: tempDir, logFileName: 'LogHistory.txt' });
       tables = new TableManager(manager, logger);
@@ -448,7 +448,7 @@ describe.skipIf(!URLS.mysql || !URLS.postgres)('date/time transfer MySQL <-> Pos
   };
 
   it('keeps wall-clock, DATE and TIMESTAMP instants with microseconds in both directions', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-datetime-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-datetime-'));
     const manager = new ConnectionManager();
     const logger = new HistoryLogger({ logDirectory: tempDir, logFileName: 'LogHistory.txt' });
     const tables = new TableManager(manager, logger);
@@ -597,8 +597,8 @@ describe.skipIf(!URLS.mysql || !URLS.postgres)('date/time transfer MySQL <-> Pos
 
 // Changes the servers' default zone (SET GLOBAL / ALTER DATABASE), which every other test file connected to the
 // same servers would see. Opt-in and run on its own:
-//   CRAFTDB_TEST_MUTATE_SERVER_TZ=1 npx vitest run tests/unit/datetime-roundtrip.test.ts
-describe.skipIf(!URLS.mysql || !URLS.postgres || !process.env.CRAFTDB_TEST_MUTATE_SERVER_TZ)('instants and wall-clock columns when the target server is not on UTC', () => {
+//   UNWALLDB_TEST_MUTATE_SERVER_TZ=1 npx vitest run tests/unit/datetime-roundtrip.test.ts
+describe.skipIf(!URLS.mysql || !URLS.postgres || !process.env.UNWALLDB_TEST_MUTATE_SERVER_TZ)('instants and wall-clock columns when the target server is not on UTC', () => {
   const manager = new ConnectionManager();
   let tempDir: string;
   let logger: HistoryLogger;
@@ -623,7 +623,7 @@ describe.skipIf(!URLS.mysql || !URLS.postgres || !process.env.CRAFTDB_TEST_MUTAT
   };
 
   beforeAll(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-datetime-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-datetime-'));
     logger = new HistoryLogger({ logDirectory: tempDir, logFileName: 'LogHistory.txt' });
     tables = new TableManager(manager, logger);
     ids.mysql = await connect('mysql', 'w1-zone-setup-mysql');

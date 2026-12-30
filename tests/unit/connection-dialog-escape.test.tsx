@@ -29,7 +29,7 @@ describe('New Connection dialog: Escape', () => {
   });
 
   it('does nothing while saving, when Cancel is disabled', async () => {
-    vi.spyOn(window.craftdbApi.connection, 'saveProfile').mockReturnValue(new Promise(() => {}) as any);
+    vi.spyOn(window.unwalldbApi.connection, 'saveProfile').mockReturnValue(new Promise(() => {}) as any);
     const onClose = await open();
     fireEvent.change(screen.getByTestId('input-connection-name'), { target: { value: 'x' } });
     await act(async () => {

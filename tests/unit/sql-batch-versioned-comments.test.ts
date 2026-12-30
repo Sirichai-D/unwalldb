@@ -2,7 +2,7 @@
 /**
  * mysqldump wraps SET lines and triggers in version comments, which MySQL executes; and errors skipped
  * inside a PostgreSQL transaction must not undo the statements around them. The server cases need
- * CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL.
+ * UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL.
  */
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
@@ -34,7 +34,7 @@ async function withServer(
   url: string,
   run: (manager: ConnectionManager, sessionId: string, executor: SqlBatchExecutor) => Promise<void>
 ) {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-vc-'));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-vc-'));
   const manager = new ConnectionManager();
   const u = new URL(url);
   try {
@@ -46,7 +46,7 @@ async function withServer(
       port: Number(u.port),
       username: decodeURIComponent(u.username),
       password: decodeURIComponent(u.password),
-      database: 'craftdb_stress_tmp',
+      database: 'unwalldb_stress_tmp',
     } as any);
     const { sessionId } = await manager.connect(`w2-vc-${dialect}`);
     await run(manager, sessionId!, new SqlBatchExecutor(manager, new HistoryLogger({ logDirectory: tempDir })));
@@ -64,7 +64,7 @@ it('sends MySQL version comments to the server and drops plain ones', async () =
       adapter: { query: async (sql: string) => void sent.push(sql) },
     }),
   } as unknown as ConnectionManager;
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-vc-'));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-vc-'));
   try {
     const executor = new SqlBatchExecutor(manager, new HistoryLogger({ logDirectory: tempDir }));
     const res = await executor.executeSqlFile({ sessionId: 's', sqlContent: DUMP });
@@ -89,25 +89,25 @@ it.each([
   expect(statements).toEqual(expected);
 });
 
-describe.skipIf(!process.env.CRAFTDB_TEST_MYSQL_URL)('mysqldump file on a real MySQL', () => {
+describe.skipIf(!process.env.UNWALLDB_TEST_MYSQL_URL)('mysqldump file on a real MySQL', () => {
   it('creates the trigger and runs the versioned SET lines', async () => {
-    await withServer('mysql', process.env.CRAFTDB_TEST_MYSQL_URL!, async (manager, sessionId, executor) => {
+    await withServer('mysql', process.env.UNWALLDB_TEST_MYSQL_URL!, async (manager, sessionId, executor) => {
       const res = await executor.executeSqlFile({ sessionId, sqlContent: DUMP });
       expect(res.errors).toEqual([]);
       const adapter = manager.getSession(sessionId)!.adapter;
-      expect((await adapter.query('SELECT note FROM craftdb_stress_tmp.w2_vc')).rows).toEqual([{ note: 'by;trigger' }]);
-      await adapter.query('DROP TABLE craftdb_stress_tmp.w2_vc');
+      expect((await adapter.query('SELECT note FROM unwalldb_stress_tmp.w2_vc')).rows).toEqual([{ note: 'by;trigger' }]);
+      await adapter.query('DROP TABLE unwalldb_stress_tmp.w2_vc');
     });
   });
 });
 
-describe.skipIf(!process.env.CRAFTDB_TEST_PG_URL)('errors skipped inside a PostgreSQL transaction', () => {
+describe.skipIf(!process.env.UNWALLDB_TEST_PG_URL)('errors skipped inside a PostgreSQL transaction', () => {
   it.each([
     ['the Use transaction option', true, (body: string) => body],
     ["the file's own BEGIN/COMMIT", false, (body: string) => `BEGIN;\n${body}\nCOMMIT;`],
     ['a file COMMIT under the option', true, (body: string) => `${body}\nCOMMIT;\nSELECT 1;`],
   ])('keeps the other statements committed (%s)', async (_name, useTransaction, wrap) => {
-    await withServer('postgres', process.env.CRAFTDB_TEST_PG_URL!, async (manager, sessionId, executor) => {
+    await withServer('postgres', process.env.UNWALLDB_TEST_PG_URL!, async (manager, sessionId, executor) => {
       const adapter = manager.getSession(sessionId)!.adapter;
       await adapter.query('DROP TABLE IF EXISTS w2_sp');
       await adapter.query('CREATE TABLE w2_sp (id int)');

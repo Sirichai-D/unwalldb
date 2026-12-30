@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * A5: the table structure is read completely, so the Designer, Dump, Transfer and Sync keep every
- * property. Needs throwaway servers in CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL; creates and
- * drops only databases and schemas prefixed `craftdb_r3_a5`.
+ * property. Needs throwaway servers in UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL; creates and
+ * drops only databases and schemas prefixed `unwalldb_r3_a5`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -21,9 +21,9 @@ import type { TableColumnDefinition, TableSchema } from '../../src/shared/types/
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
-const SHARED = 'craftdb_stress_tmp';
-const SRC = 'craftdb_r3_a5';
-const COPY = 'craftdb_r3_a5_copy';
+const SHARED = 'unwalldb_stress_tmp';
+const SRC = 'unwalldb_r3_a5';
+const COPY = 'unwalldb_r3_a5_copy';
 
 describe('MySQL string literals in DDL', () => {
   const column = (extra: Partial<TableColumnDefinition>): TableColumnDefinition => ({
@@ -59,7 +59,7 @@ describe('cross-dialect array type', () => {
 });
 
 function harness() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-a5-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-a5-'));
   const manager = new ConnectionManager();
   const logger = new HistoryLogger(path.join(dir, 'logs'));
   const tables = new TableManager(manager, logger);
@@ -102,7 +102,7 @@ function breakQueries(h: ReturnType<typeof harness>, sessionId: string, pattern:
   });
 }
 
-const mysqlUrl = process.env.CRAFTDB_TEST_MYSQL_URL;
+const mysqlUrl = process.env.UNWALLDB_TEST_MYSQL_URL;
 
 describe.skipIf(!mysqlUrl)('MySQL table structure', () => {
   let h: ReturnType<typeof harness>;
@@ -258,7 +258,7 @@ describe.skipIf(!mysqlUrl)('MySQL table structure', () => {
   });
 });
 
-const pgUrl = process.env.CRAFTDB_TEST_PG_URL;
+const pgUrl = process.env.UNWALLDB_TEST_PG_URL;
 
 describe.skipIf(!pgUrl)('PostgreSQL table structure', () => {
   let h: ReturnType<typeof harness>;

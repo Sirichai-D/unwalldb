@@ -31,7 +31,7 @@ describe('A newly added row counts as an unsaved change', () => {
   afterEach(() => vi.restoreAllMocks());
 
   const addRow = async () => {
-    vi.spyOn(window.craftdbApi.table, 'queryTableData').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockResolvedValue({
       rows: [{ id: 1, name: 'Alice' }],
       columns: [
         { name: 'id', type: 'INTEGER', nullable: false, isPrimaryKey: true },

@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * D6: the New View / Routine / Trigger forms create what they say.
- * MySQL and PostgreSQL need throwaway servers in CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL.
+ * MySQL and PostgreSQL need throwaway servers in UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL.
  */
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import * as fs from 'node:fs';
@@ -17,7 +17,7 @@ import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 import type { ConnectionProfile } from '../../src/shared/types/connection';
 import type { RoutineDefinition, TriggerDefinition } from '../../src/shared/types/server-objects';
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-d6f-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-d6f-'));
 const manager = new ConnectionManager({ profileStore: new ProfileStore({ storageDir: path.join(tmp, 'store') }) });
 const service = new ServerObjectsService(manager, new HistoryLogger(path.join(tmp, 'logs')));
 afterAll(async () => {
@@ -36,9 +36,9 @@ async function open(url: string, dialect: 'mysql' | 'postgres', database: string
 }
 const ok = async (result: Promise<{ error?: string }>) => expect((await result).error).toBeUndefined();
 
-const mysqlUrl = process.env.CRAFTDB_TEST_MYSQL_URL;
+const mysqlUrl = process.env.UNWALLDB_TEST_MYSQL_URL;
 describe.skipIf(!mysqlUrl)('D6 forms on MySQL', () => {
-  const database = 'craftdb_r4_d6f';
+  const database = 'unwalldb_r4_d6f';
   let db: Awaited<ReturnType<typeof open>>;
   let root: Awaited<ReturnType<typeof open>>;
   const routine = (over: Partial<RoutineDefinition>): RoutineDefinition => ({
@@ -113,9 +113,9 @@ describe.skipIf(!mysqlUrl)('D6 forms on MySQL', () => {
   });
 });
 
-const pgUrl = process.env.CRAFTDB_TEST_PG_URL;
+const pgUrl = process.env.UNWALLDB_TEST_PG_URL;
 describe.skipIf(!pgUrl)('D6 forms on PostgreSQL', () => {
-  const schema = 'craftdb_r4_d6f';
+  const schema = 'unwalldb_r4_d6f';
   const database = pgUrl ? new URL(pgUrl).pathname.slice(1) : '';
   let db: Awaited<ReturnType<typeof open>>;
   beforeAll(async () => {

@@ -8,11 +8,11 @@ import {
   createMockSQLiteProfile,
   createMockMongoProfile,
 } from '../../fixtures/database-fixtures';
-import { createElectronMock, CraftdbApi, ConnectionStatusEvent } from '../../mocks/electron-mock';
+import { createElectronMock, UnwalldbApi, ConnectionStatusEvent } from '../../mocks/electron-mock';
 
 describe('Tier 4 Scenario 2: Connection Lifecycle Across Multi-DBMS (MySQL, PG, SQLite, MongoDB)', () => {
   let harness: DatabaseFixtureHarness;
-  let mockApi: CraftdbApi & { _mockState: any };
+  let mockApi: UnwalldbApi & { _mockState: any };
 
   beforeEach(() => {
     harness = createDatabaseFixtureHarness();

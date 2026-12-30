@@ -58,8 +58,8 @@ export const ExecuteSqlModal: React.FC<ExecuteSqlModalProps> = ({
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen || !window.craftdbApi?.onJobProgress) return;
-    return window.craftdbApi.onJobProgress((ev) => {
+    if (!isOpen || !window.unwalldbApi?.onJobProgress) return;
+    return window.unwalldbApi.onJobProgress((ev) => {
       if (ev.kind === 'exec-sql' && (!activeJobIdRef.current || ev.jobId === activeJobIdRef.current)) {
         setProgressPercent(ev.percent);
         if (ev.message) setProgressMessage(ev.message);
@@ -73,8 +73,8 @@ export const ExecuteSqlModal: React.FC<ExecuteSqlModalProps> = ({
     sqlContent.trim().length > 0 && filePath.trim().length === 0 ? 'paste' : sourceMode;
 
   const handleBrowseFile = async () => {
-    if (isRunning || !window.craftdbApi?.dialog?.pickOpenFile) return;
-    const picked = await window.craftdbApi.dialog.pickOpenFile({
+    if (isRunning || !window.unwalldbApi?.dialog?.pickOpenFile) return;
+    const picked = await window.unwalldbApi.dialog.pickOpenFile({
       title: 'Select SQL Script File',
       filters: [
         { name: 'SQL Files (*.sql)', extensions: ['sql'] },
@@ -90,7 +90,7 @@ export const ExecuteSqlModal: React.FC<ExecuteSqlModalProps> = ({
 
   const handleStart = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!sessionId || isRunning || !window.craftdbApi?.dumpTransfer?.executeSqlFile) return;
+    if (!sessionId || isRunning || !window.unwalldbApi?.dumpTransfer?.executeSqlFile) return;
 
     const jobId = `exec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     activeJobIdRef.current = jobId;
@@ -100,7 +100,7 @@ export const ExecuteSqlModal: React.FC<ExecuteSqlModalProps> = ({
     setStep(3);
 
     try {
-      const res = await window.craftdbApi.dumpTransfer.executeSqlFile({
+      const res = await window.unwalldbApi.dumpTransfer.executeSqlFile({
         jobId,
         sessionId,
         database: database || undefined,
@@ -132,8 +132,8 @@ export const ExecuteSqlModal: React.FC<ExecuteSqlModalProps> = ({
 
   const handleCancelJob = async () => {
     const jobId = activeJobIdRef.current;
-    if (!jobId || !window.craftdbApi?.dumpTransfer?.controlJob) return;
-    const ctrl = await window.craftdbApi.dumpTransfer.controlJob(jobId, 'cancel');
+    if (!jobId || !window.unwalldbApi?.dumpTransfer?.controlJob) return;
+    const ctrl = await window.unwalldbApi.dumpTransfer.controlJob(jobId, 'cancel');
     setControlMessage(ctrl.applied ? 'Cancellation requested...' : `Job status: ${ctrl.status}`);
   };
 

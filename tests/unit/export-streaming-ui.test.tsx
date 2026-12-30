@@ -14,8 +14,8 @@ describe('Export cancel button and lower-bound row total', () => {
     let finish: (value: any) => void = () => {};
     const exportQueryResult = vi.fn(() => new Promise<any>((resolve) => (finish = resolve)));
     const cancel = vi.fn().mockResolvedValue({ cancelled: true });
-    window.craftdbApi.export.exportQueryResult = exportQueryResult;
-    window.craftdbApi.query.cancel = cancel;
+    window.unwalldbApi.export.exportQueryResult = exportQueryResult;
+    window.unwalldbApi.query.cancel = cancel;
 
     render(
       <QueryResultPane
@@ -48,8 +48,8 @@ describe('Export cancel button and lower-bound row total', () => {
     let finish: (value: any) => void = () => {};
     const exportQueryResult = vi.fn(() => new Promise<any>((resolve) => (finish = resolve)));
     const cancel = vi.fn().mockResolvedValue({ cancelled: true });
-    window.craftdbApi.export.exportQueryResult = exportQueryResult;
-    window.craftdbApi.query.cancel = cancel;
+    window.unwalldbApi.export.exportQueryResult = exportQueryResult;
+    window.unwalldbApi.query.cancel = cancel;
     const view = (showPane: boolean) => (
       <WorkspaceProvider>
         {showPane && (
@@ -86,7 +86,7 @@ describe('Export cancel button and lower-bound row total', () => {
   ])('refuses to export held rows above the %s limit', async (format, count) => {
     const exportResult = vi.fn();
     const onStatusMessage = vi.fn();
-    window.craftdbApi.export.exportResult = exportResult;
+    window.unwalldbApi.export.exportResult = exportResult;
     render(
       <QueryResultPane
         onStatusMessage={onStatusMessage}
@@ -111,7 +111,7 @@ describe('Export cancel button and lower-bound row total', () => {
     ['csv', 40000, null],
   ])('%s export of held rows with over-long cells', async (format, length, notice) => {
     const exportResult = vi.fn().mockResolvedValue({ success: true, rowCount: 1 });
-    window.craftdbApi.export.exportResult = exportResult;
+    window.unwalldbApi.export.exportResult = exportResult;
     const row = { a: 'x'.repeat(40000), b: { long: 'y'.repeat(40000) } };
     render(
       <QueryResultPane
@@ -158,7 +158,7 @@ describe('Running query export is visible', () => {
   function holdExport() {
     let finish: (value: any) => void = () => {};
     const exportQueryResult = vi.fn(() => new Promise<any>((resolve) => (finish = resolve)));
-    window.craftdbApi.export.exportQueryResult = exportQueryResult;
+    window.unwalldbApi.export.exportQueryResult = exportQueryResult;
     return {
       sentId: () => (exportQueryResult.mock.calls[0] as any[])[0].queryId as string,
       finish: () => finish({ success: false, cancelled: true }),
@@ -186,7 +186,7 @@ describe('Running query export is visible', () => {
   it('Status Bar shows the row count of running exports only', async () => {
     let progress: (p: { queryId: string; rowCount: number }) => void = () => {};
     const unsubscribe = vi.fn();
-    (window.craftdbApi.export as any).onQueryExportProgress = vi.fn((callback) => {
+    (window.unwalldbApi.export as any).onQueryExportProgress = vi.fn((callback) => {
       progress = callback;
       return unsubscribe;
     });
@@ -225,8 +225,8 @@ describe('Running query export is visible', () => {
   it('success popup opens the folder of the exported file', async () => {
     const filePath = 'C:\\out\\query_result.csv';
     const revealFile = vi.fn().mockResolvedValue({ success: true });
-    window.craftdbApi.dialog!.revealFile = revealFile;
-    window.craftdbApi.export.exportResult = vi.fn().mockResolvedValue({ success: true, rowCount: 1, filePath });
+    window.unwalldbApi.dialog!.revealFile = revealFile;
+    window.unwalldbApi.export.exportResult = vi.fn().mockResolvedValue({ success: true, rowCount: 1, filePath });
     render(
       <QueryResultPane
         response={{ ...truncatedResponse, results: [{ ...truncatedResponse.results[0], truncated: false }] }}
@@ -242,7 +242,7 @@ describe('Running query export is visible', () => {
 
 describe('VirtualDataGrid status bar with an estimated count', () => {
   it('shows the rows reached so far with "+" instead of the estimate', async () => {
-    window.craftdbApi.table.queryTableData = vi.fn().mockResolvedValue({
+    window.unwalldbApi.table.queryTableData = vi.fn().mockResolvedValue({
       columns: [{ name: 'id', type: 'INT', nullable: false, isPrimaryKey: true }],
       rows: [{ id: 1 }, { id: 2 }],
       primaryKeys: ['id'],

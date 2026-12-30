@@ -51,6 +51,7 @@ describe('Unit: Phase 1 Large-DB UI Guards', () => {
         hasMore: true,
         executionTimeMs: 4,
       })
+      .mockRejectedValueOnce(new Error('count timed out'))
       .mockResolvedValueOnce({
         columns: [{ name: 'id', type: 'INT', nullable: false, isPrimaryKey: true }],
         rows: [{ id: 1 }, { id: 2 }],
@@ -61,7 +62,7 @@ describe('Unit: Phase 1 Large-DB UI Guards', () => {
         executionTimeMs: 95,
       });
 
-    (window as any).craftdbApi = {
+    (window as any).unwalldbApi = {
       table: {
         queryTableData: queryTableDataSpy,
       },
@@ -74,6 +75,7 @@ describe('Unit: Phase 1 Large-DB UI Guards', () => {
     );
 
     const exactBtn = await screen.findByTestId('grid-exact-count-btn');
+    await waitFor(() => expect(exactBtn).toBeEnabled());
     expect(screen.getByTestId('grid-pagination-bar')).toHaveTextContent('~250,000 rows (est.)');
 
     await act(async () => {
@@ -95,6 +97,92 @@ describe('Unit: Phase 1 Large-DB UI Guards', () => {
     expect(screen.getByTestId('grid-pagination-bar')).toHaveTextContent('251,432 rows');
   });
 
+  it('VirtualDataGrid counts an estimated total by itself, showing loading until it answers', async () => {
+    let answer!: (value: unknown) => void;
+    const page = {
+      columns: [{ name: 'id', type: 'INT', nullable: false, isPrimaryKey: true }],
+      rows: [{ id: 1 }],
+      primaryKeys: ['id'],
+      totalRowCount: 250000,
+      isEstimatedCount: true,
+      hasMore: true,
+      executionTimeMs: 4,
+    };
+    const queryTableDataSpy = vi
+      .fn()
+      .mockResolvedValueOnce(page)
+      .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    (window as any).unwalldbApi = { table: { queryTableData: queryTableDataSpy } };
+
+    render(
+      <WorkspaceProvider>
+        <VirtualDataGrid tab={tableTab} />
+      </WorkspaceProvider>
+    );
+
+    await waitFor(() => expect(queryTableDataSpy).toHaveBeenCalledTimes(2));
+    expect(queryTableDataSpy).toHaveBeenLastCalledWith(expect.objectContaining({ exactCount: true, limit: 1 }));
+    expect(screen.getByTestId('grid-pagination-bar')).toHaveTextContent('Total: loading');
+    expect(screen.getByTestId('grid-exact-count-btn')).toBeDisabled();
+
+    await act(async () => answer({ ...page, totalRowCount: 251432, isEstimatedCount: false }));
+    expect(screen.getByTestId('grid-pagination-bar')).toHaveTextContent('Total: 251,432 rows');
+    expect(screen.queryByTestId('grid-exact-count-btn')).toBeNull();
+  });
+
+  it('VirtualDataGrid leaves a table of a million rows or more to the Exact Count button', async () => {
+    const queryTableDataSpy = vi.fn().mockResolvedValue({
+      columns: [{ name: 'id', type: 'INT', nullable: false, isPrimaryKey: true }],
+      rows: [{ id: 1 }],
+      primaryKeys: ['id'],
+      totalRowCount: 2_000_000,
+      isEstimatedCount: true,
+      hasMore: true,
+      executionTimeMs: 4,
+    });
+    (window as any).unwalldbApi = { table: { queryTableData: queryTableDataSpy } };
+
+    render(
+      <WorkspaceProvider>
+        <VirtualDataGrid tab={tableTab} />
+      </WorkspaceProvider>
+    );
+
+    expect(await screen.findByTestId('grid-exact-count-btn')).toBeEnabled();
+    expect(screen.getByTestId('grid-pagination-bar')).toHaveTextContent('~2,000,000 rows (est.)');
+    expect(queryTableDataSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('VirtualDataGrid stops the count while another page loads, then counts again', async () => {
+    const page = {
+      columns: [{ name: 'id', type: 'INT', nullable: false, isPrimaryKey: true }],
+      rows: [{ id: 1 }],
+      primaryKeys: ['id'],
+      totalRowCount: 5000,
+      isEstimatedCount: true,
+      hasMore: true,
+      executionTimeMs: 4,
+    };
+    const queryTableDataSpy = vi.fn((req: any) => (req.exactCount ? new Promise(() => {}) : Promise.resolve(page)));
+    const cancel = vi.fn(async () => ({}));
+    (window as any).unwalldbApi = { table: { queryTableData: queryTableDataSpy }, query: { cancel } };
+    const counts = () => queryTableDataSpy.mock.calls.filter(([req]) => req.exactCount);
+
+    render(
+      <WorkspaceProvider>
+        <VirtualDataGrid tab={tableTab} />
+      </WorkspaceProvider>
+    );
+    await waitFor(() => expect(counts()).toHaveLength(1));
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('pagination-next-btn'));
+    });
+
+    expect(cancel).toHaveBeenCalledWith(counts()[0][0].queryId);
+    await waitFor(() => expect(counts()).toHaveLength(2));
+  });
+
   it('VirtualDataGrid prompts window.confirm on Show All when totalRowCount > 50000 and shows Capped badge when confirmed', async () => {
     const queryTableDataSpy = vi
       .fn()
@@ -107,6 +195,7 @@ describe('Unit: Phase 1 Large-DB UI Guards', () => {
         hasMore: true,
         executionTimeMs: 3,
       })
+      .mockRejectedValueOnce(new Error('count timed out'))
       .mockResolvedValueOnce({
         columns: [{ name: 'id', type: 'INT', nullable: false, isPrimaryKey: true }],
         rows: [{ id: 1 }],
@@ -117,7 +206,7 @@ describe('Unit: Phase 1 Large-DB UI Guards', () => {
         executionTimeMs: 120,
       });
 
-    (window as any).craftdbApi = {
+    (window as any).unwalldbApi = {
       table: {
         queryTableData: queryTableDataSpy,
       },
@@ -131,14 +220,15 @@ describe('Unit: Phase 1 Large-DB UI Guards', () => {
       </WorkspaceProvider>
     );
 
-    await screen.findByTestId('grid-exact-count-btn');
+    const countBtn = await screen.findByTestId('grid-exact-count-btn');
+    await waitFor(() => expect(countBtn).toBeEnabled());
 
     // First click: cancelled
     await act(async () => {
       fireEvent.click(screen.getByTestId('pagination-show-all-btn'));
     });
     expect(confirmSpy).toHaveBeenCalledTimes(1);
-    expect(queryTableDataSpy).toHaveBeenCalledTimes(1);
+    expect(queryTableDataSpy).toHaveBeenCalledTimes(2); // the page and the count
 
     // Second click: confirmed
     await act(async () => {
@@ -163,7 +253,7 @@ describe('Unit: Phase 1 Large-DB UI Guards', () => {
       results: [],
     });
 
-    (window as any).craftdbApi = {
+    (window as any).unwalldbApi = {
       query: {
         execute: executeSpy,
       },

@@ -25,7 +25,7 @@ Electron 45.3.1 · Chromium 150.0.1 · Node.js 24.9.0 · Windows 11 (10.0.26300)
 let writeText: ReturnType<typeof vi.fn>;
 const savedClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
 beforeEach(() => {
-  const { app } = window.craftdbApi;
+  const { app } = window.unwalldbApi;
   vi.spyOn(app, 'getVersion').mockResolvedValue('9.8.7');
   app.runtime = RUNTIME;
   writeText = vi.fn().mockResolvedValue(undefined);

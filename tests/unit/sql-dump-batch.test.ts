@@ -36,7 +36,7 @@ describe('Unit: Streaming SQL Dump & Execute Batch Engine (Phase 4 M1-M2)', () =
   let targetSessionId: string;
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-dump-test-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-dump-test-'));
     connectionManager = new ConnectionManager();
     historyLogger = new HistoryLogger({ customPath: path.join(tempDir, 'LogHistory.txt') });
     tableManager = new TableManager(connectionManager, historyLogger);

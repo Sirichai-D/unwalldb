@@ -99,8 +99,8 @@ describe('moveErNodesOffEdges', () => {
 
 let loaded = [node('t0', 0, 0), node('t1', 0, 0)];
 beforeEach(() => {
-  const api = (window as any).craftdbApi;
-  (window as any).craftdbApi = {
+  const api = (window as any).unwalldbApi;
+  (window as any).unwalldbApi = {
     ...api,
     table: { ...api.table, listObjects: async () => loaded.map((n) => ({ name: n.tableName, kind: 'table' })) },
     phase6: {

@@ -32,8 +32,8 @@ const measured: QueryExplainResponse = {
 let explain: ReturnType<typeof vi.fn>;
 let cancel: ReturnType<typeof vi.fn>;
 beforeEach(() => {
-  explain = (window.craftdbApi.query as any).explain = vi.fn().mockResolvedValue(measured);
-  cancel = (window.craftdbApi.query as any).cancel = vi.fn().mockResolvedValue({ cancelled: true });
+  explain = (window.unwalldbApi.query as any).explain = vi.fn().mockResolvedValue(measured);
+  cancel = (window.unwalldbApi.query as any).cancel = vi.fn().mockResolvedValue({ cancelled: true });
 });
 afterEach(() => vi.restoreAllMocks());
 

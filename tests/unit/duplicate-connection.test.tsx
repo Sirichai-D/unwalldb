@@ -10,7 +10,7 @@ const click = (testId: string) => act(async () => void fireEvent.click(screen.ge
 const value = (testId: string) => screen.getByTestId<HTMLInputElement>(testId).value;
 
 async function duplicate(...profiles: any[]) {
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue(profiles);
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue(profiles);
   await act(async () => void render(<ThemeProvider><App /></ThemeProvider>));
   await act(async () => void fireEvent.contextMenu(screen.getByTestId('sidebar-conn-p')));
   await click('ctx-conn-duplicate');
@@ -25,7 +25,7 @@ const source = {
 
 describe('Duplicate Connection', () => {
   it('opens a new connection with the copied settings and no secrets, and saves it as another one', async () => {
-    const save = vi.spyOn(window.craftdbApi.connection, 'saveProfile').mockResolvedValue('new-id');
+    const save = vi.spyOn(window.unwalldbApi.connection, 'saveProfile').mockResolvedValue('new-id');
     await duplicate(source);
 
     expect(screen.getByText('New Connection Profile')).toBeInTheDocument();

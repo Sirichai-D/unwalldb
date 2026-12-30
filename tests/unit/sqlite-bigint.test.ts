@@ -16,7 +16,7 @@ describe('SQLite 64-bit integers', () => {
   const adapter = () => manager.getSession(sessionId)!.adapter;
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-bigint-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-bigint-'));
     const file = path.join(tempDir, 'big.sqlite');
     manager = new ConnectionManager();
     tables = new TableManager(manager, new HistoryLogger({ logDirectory: tempDir, logFileName: 'LogHistory.txt' }));

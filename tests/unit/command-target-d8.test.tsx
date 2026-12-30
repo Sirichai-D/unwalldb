@@ -15,19 +15,19 @@ let disconnect: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   window.localStorage.clear();
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
     { id: 'p1', name: 'Alpha', dialect: 'sqlite', filePath: 'a.db', database: 'adb' },
     { id: 'p2', name: 'Beta', dialect: 'sqlite', filePath: 'b.db', database: 'bdb' },
   ] as any);
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockImplementation(
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockImplementation(
     async (id: string) => ({ sessionId: `s-${id}`, serverInfo: { dialect: 'sqlite' } }) as any
   );
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockImplementation(async (s: string) => [
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockImplementation(async (s: string) => [
     s === 's-p1' ? 'adb' : 'bdb',
   ]);
-  disconnect = vi.spyOn(window.craftdbApi.connection, 'disconnect').mockResolvedValue(undefined as any);
+  disconnect = vi.spyOn(window.unwalldbApi.connection, 'disconnect').mockResolvedValue(undefined as any);
   listObjects = vi
-    .spyOn(window.craftdbApi.table, 'listObjects')
+    .spyOn(window.unwalldbApi.table, 'listObjects')
     .mockResolvedValue([{ name: 't1', kind: 'table' }] as any);
 });
 afterEach(() => vi.restoreAllMocks());
@@ -141,7 +141,7 @@ describe('a profile selected before it was connected', () => {
 
   it('can be disconnected, not connected again, from the toolbar; one whose connection failed can', async () => {
     let status: (event: any) => void = () => {};
-    vi.spyOn(window.craftdbApi.connection, 'onStatusChange').mockImplementation((cb: any) => {
+    vi.spyOn(window.unwalldbApi.connection, 'onStatusChange').mockImplementation((cb: any) => {
       status = cb;
       return () => {};
     });

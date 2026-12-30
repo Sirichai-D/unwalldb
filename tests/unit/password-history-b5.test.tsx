@@ -42,7 +42,7 @@ describe('B5: passwords typed in SQL', () => {
     expect(maskPasswords("CONNECTION 'host=h password=x dbname=d'")).toBe("CONNECTION 'host=h password=*** dbname=d'");
   });
 
-  const stored = () => window.localStorage.getItem('craftdb:query-history') ?? '';
+  const stored = () => window.localStorage.getItem('unwalldb:query-history') ?? '';
   const openHistory = () => {
     render(<ThemeProvider><App /></ThemeProvider>);
     fireEvent.click(screen.getByTestId('tab-add-button'));
@@ -72,13 +72,13 @@ describe('B5: passwords typed in SQL', () => {
     // run unchanged from the editor: the entry must still be refused in history
     await waitFor(() => expect(screen.getByTestId('sql-run-btn')).not.toBeDisabled());
     fireEvent.click(screen.getByTestId('sql-run-btn'));
-    await waitFor(() => expect(window.craftdbApi.query.execute).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(window.unwalldbApi.query.execute).toHaveBeenCalledTimes(2));
     expect(drawer().getByRole('button', { name: 'Run' })).toBeDisabled();
   });
 
   it('masks entries already stored in plain text', () => {
     window.localStorage.setItem(
-      'craftdb:query-history',
+      'unwalldb:query-history',
       JSON.stringify([{ id: 'old', sql: "CREATE ROLE a PASSWORD 'S3cret'", ts: 1 }])
     );
     const { drawer } = openHistory();

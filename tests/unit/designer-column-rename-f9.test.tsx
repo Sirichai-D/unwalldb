@@ -1,7 +1,7 @@
 /**
  * F9: renaming a column in the Table Designer is a RENAME COLUMN, never a DROP plus an ADD.
- * The last suite applies to a real server in CRAFTDB_TEST_MYSQL_URL; it creates and drops
- * the table `craftdb_r5_rename` in craftdb_stress_tmp.
+ * The last suite applies to a real server in UNWALLDB_TEST_MYSQL_URL; it creates and drops
+ * the table `unwalldb_r5_rename` in unwalldb_stress_tmp.
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
@@ -43,9 +43,9 @@ const type = (testId: string, value: string) =>
 const click = (testId: string) => act(async () => void fireEvent.click(screen.getByTestId(testId)));
 
 async function open(dialect: string) {
-  vi.spyOn(window.craftdbApi.designer, 'getTableSchema').mockResolvedValue(schema('alpha') as any);
+  vi.spyOn(window.unwalldbApi.designer, 'getTableSchema').mockResolvedValue(schema('alpha') as any);
   const apply = vi
-    .spyOn(window.craftdbApi.designer, 'applySchemaDiff')
+    .spyOn(window.unwalldbApi.designer, 'applySchemaDiff')
     .mockResolvedValue({ success: true, executedCount: 1 } as any);
   const setTabDirty = vi.fn();
   await act(async () => {
@@ -146,7 +146,7 @@ describe('Indexes in the designer follow a column rename', () => {
   const indexed = { ...schema('alpha'), indexes: [{ name: 'ix_title', type: 'NORMAL', columns: [{ name: 'title', order: 'ASC' }] }] };
   const openIndexed = async () => {
     const apply = vi
-      .spyOn(window.craftdbApi.designer, 'applySchemaDiff')
+      .spyOn(window.unwalldbApi.designer, 'applySchemaDiff')
       .mockResolvedValue({ success: true, executedCount: 1 } as any);
     render(<TableSchemaDesigner tab={tab('mysql', 'alpha')} initialSchema={indexed as any} />);
     return apply;
@@ -180,13 +180,13 @@ describe('Indexes in the designer follow a column rename', () => {
   });
 });
 
-const URL_ = process.env.CRAFTDB_TEST_MYSQL_URL;
-const DB = 'craftdb_stress_tmp';
-const T = 'craftdb_r5_rename';
+const URL_ = process.env.UNWALLDB_TEST_MYSQL_URL;
+const DB = 'unwalldb_stress_tmp';
+const T = 'unwalldb_r5_rename';
 
 describe.skipIf(!URL_)('Column rename applied to MySQL', () => {
   async function onServer(columns: string, work: (run: (sql: string) => Promise<any>, sessionId: string) => Promise<void>) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-f9-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-f9-'));
     const manager = new ConnectionManager();
     const u = new URL(URL_!);
     await manager.saveProfile({
@@ -206,10 +206,10 @@ describe.skipIf(!URL_)('Column rename applied to MySQL', () => {
       await run(`CREATE TABLE ${DB}.${T} (${columns})`);
 
       const tables = new TableManager(manager);
-      vi.spyOn(window.craftdbApi.designer, 'getTableSchema').mockImplementation((s, d, t) =>
+      vi.spyOn(window.unwalldbApi.designer, 'getTableSchema').mockImplementation((s, d, t) =>
         tables.getTableSchema(s, d, t)
       );
-      vi.spyOn(window.craftdbApi.designer, 'applySchemaDiff').mockImplementation((s, sql, d) =>
+      vi.spyOn(window.unwalldbApi.designer, 'applySchemaDiff').mockImplementation((s, sql, d) =>
         tables.applySchemaDiff(s, sql, d)
       );
       render(<TableSchemaDesigner tab={tab('mysql', T, DB, sessionId)} />);

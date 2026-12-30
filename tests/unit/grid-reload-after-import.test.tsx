@@ -26,7 +26,7 @@ describe('Open grid after an import', () => {
   afterEach(() => vi.restoreAllMocks());
 
   const setup = async () => {
-    const query = vi.spyOn(window.craftdbApi.table, 'queryTableData').mockImplementation(async () => ({
+    const query = vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockImplementation(async () => ({
       rows: [{ id: 1 }],
       columns: [{ name: 'id', type: 'INTEGER', nullable: false, isPrimaryKey: true }],
       primaryKeys: ['id'],

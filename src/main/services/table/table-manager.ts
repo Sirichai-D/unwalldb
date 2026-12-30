@@ -298,9 +298,12 @@ export class TableManager {
     // 4. Order By
     let orderBySql = '';
     if (options.orderBy && options.orderBy.length > 0) {
-      const orderParts = options.orderBy.map(
-        (o) => `${this.quoteIdentifier(dialect, o.column)} ${o.direction === 'DESC' ? 'DESC' : 'ASC'}`
-      );
+      const orderParts = options.orderBy.map((o) => {
+        // SQLite reads an unknown quoted name as a text value, so its own row number goes unquoted
+        const isRowid = dialect === 'sqlite' && o.column === 'rowid' && !columns.some((c) => c.name === 'rowid');
+        const name = isRowid ? o.column : this.quoteIdentifier(dialect, o.column);
+        return `${name} ${o.direction === 'DESC' ? 'DESC' : 'ASC'}`;
+      });
       orderBySql = ` ORDER BY ${orderParts.join(', ')}`;
     } else if (primaryKeys.length > 0) {
       orderBySql = ` ORDER BY ${primaryKeys.map((pk) => `${this.quoteIdentifier(dialect, pk)} ASC`).join(', ')}`;
@@ -355,7 +358,7 @@ export class TableManager {
       }
     }
 
-    if (!isEstimatedCount) {
+    if (!isEstimatedCount && !options.skipCount) {
       const countSql = `SELECT COUNT(*) AS total FROM ${dbPrefix}${tableQuoted}${whereSql};`;
       const countRes = await run(countSql, params);
       totalRowCount = Number(
@@ -436,7 +439,7 @@ export class TableManager {
     if (!sort.has('_id')) sort.set('_id', 1);
 
     const adapter = session.adapter as unknown as Pick<MongoAdapter, 'readPage'>;
-    const { documents, total } = await adapter.readPage(options.table, sort, offset, fetchLimit + 1);
+    const { documents, total } = await adapter.readPage(options.table, sort, offset, fetchLimit + 1, options.skipCount);
     const rows = documents.slice(0, fetchLimit);
 
     const names = new Set(['_id']);

@@ -25,10 +25,10 @@ let cancel: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   loads = [];
-  vi.spyOn(window.craftdbApi.table, 'queryTableData').mockImplementation(
+  vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockImplementation(
     (options: any) => new Promise((answer, fail) => void loads.push({ options, answer, fail })) as any
   );
-  cancel = vi.spyOn(window.craftdbApi.query, 'cancel').mockResolvedValue({ queryId: '', cancelled: true });
+  cancel = vi.spyOn(window.unwalldbApi.query, 'cancel').mockResolvedValue({ queryId: '', cancelled: true });
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -84,7 +84,7 @@ describe('Cancel a grid load', () => {
   });
 
   it('after Apply says the changes were saved', async () => {
-    vi.spyOn(window.craftdbApi.table, 'applyTableChanges').mockResolvedValue({ success: true, appliedCount: 1, statements: [] } as any);
+    vi.spyOn(window.unwalldbApi.table, 'applyTableChanges').mockResolvedValue({ success: true, appliedCount: 1, statements: [] } as any);
     await open();
     await answer(0, 'first');
     await act(async () => void fireEvent.doubleClick(screen.getByTestId('data-cell-0-name')));

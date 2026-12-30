@@ -87,8 +87,8 @@ export const DropDatabaseDialog: React.FC<DropDatabaseDialogProps> = ({
     setErrorAlert(null);
 
     try {
-      if (window.craftdbApi?.database) {
-        const result = await window.craftdbApi.database.dropDatabase(
+      if (window.unwalldbApi?.database) {
+        const result = await window.unwalldbApi.database.dropDatabase(
           sessionId || '',
           databaseName,
           forceDrop

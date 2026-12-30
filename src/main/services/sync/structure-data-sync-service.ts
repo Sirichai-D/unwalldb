@@ -848,7 +848,7 @@ export class StructureDataSyncService {
           const exprs = primaryKeys.map((pk, i) => pkOrderExpr(pk, types[i], pkKinds[i], dialect));
           // Text keys are also selected, so JavaScript compares the very values the database ordered by
           const keyColumns = exprs
-            .map((expr, i) => (pkKinds[i] === 'text' ? `, ${expr} AS __craftdb_pk${i}` : ''))
+            .map((expr, i) => (pkKinds[i] === 'text' ? `, ${expr} AS __unwalldb_pk${i}` : ''))
             .join('');
           // PostgreSQL puts NULLs last by default, unlike comparePkTuples. Only ask for NULLS FIRST
           // on nullable columns (user-chosen keys): it stops PostgreSQL from using the PK index
@@ -868,8 +868,8 @@ export class StructureDataSyncService {
             const key: Record<string, any> = {};
             primaryKeys.forEach((pk, i) => {
               if (pkKinds[i] === 'text') {
-                key[pk] = row[`__craftdb_pk${i}`];
-                delete row[`__craftdb_pk${i}`];
+                key[pk] = row[`__unwalldb_pk${i}`];
+                delete row[`__unwalldb_pk${i}`];
               } else {
                 key[pk] = row[pk];
               }

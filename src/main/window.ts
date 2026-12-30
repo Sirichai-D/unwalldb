@@ -92,7 +92,7 @@ export function createMainWindow(stateFile?: string, backgroundColor = '#202020'
   const nestedHtml = path.join(__dirname, '../renderer/src/renderer/index.html');
   const htmlPath = fs.existsSync(mainHtml) ? mainHtml : nestedHtml;
 
-  // The window only ever shows the app's own page: any other one would get window.craftdbApi
+  // The window only ever shows the app's own page: any other one would get window.unwalldbApi
   const appUrl = new URL(devUrl || pathToFileURL(htmlPath).href).href;
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mainWindow.webContents.on('will-navigate', (event, url) => {

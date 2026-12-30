@@ -31,7 +31,7 @@ describe('Unit: QueryExecutor & HistoryLogger Integration', () => {
   beforeEach(async () => {
     tempDir = path.join(
       os.tmpdir(),
-      `craftdb-query-test-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      `unwalldb-query-test-${Date.now()}-${Math.random().toString(36).slice(2)}`
     );
     fs.mkdirSync(tempDir, { recursive: true });
     logFilePath = path.join(tempDir, 'LogHistory.txt');

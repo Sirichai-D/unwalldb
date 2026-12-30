@@ -87,11 +87,11 @@ export const TableMaintenanceModal: React.FC<TableMaintenanceModalProps> = ({
     setResults(null);
 
     try {
-      if (!window.craftdbApi?.quickOps) {
+      if (!window.unwalldbApi?.quickOps) {
         throw new Error('QuickOps API is not available in environment.');
       }
 
-      const res = await window.craftdbApi.quickOps.maintainTable({
+      const res = await window.unwalldbApi.quickOps.maintainTable({
         sessionId,
         database,
         table,

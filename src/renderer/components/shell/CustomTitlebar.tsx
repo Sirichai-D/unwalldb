@@ -1,7 +1,7 @@
 import React from 'react';
 import { Database } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
-import { CraftDbLogo } from '../common/CraftDbLogo';
+import { UnwallDbLogo } from '../common/UnwallDbLogo';
 import { WindowControls } from './WindowControls';
 import './CustomTitlebar.css';
 
@@ -28,7 +28,7 @@ export const CustomTitlebar: React.FC<CustomTitlebarProps> = ({
       {/* Left Section: Brand & Environment Badge */}
       <div className="titlebar-section-left">
         <div className="titlebar-brand" data-testid="titlebar-brand">
-          <CraftDbLogo size={18} className="titlebar-logo-icon" />
+          <UnwallDbLogo size={18} className="titlebar-logo-icon" />
           <span className="titlebar-app-name">{title}</span>
         </div>
 

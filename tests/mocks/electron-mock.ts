@@ -1,5 +1,5 @@
-// High-Fidelity Electron ContextBridge Mock for craftdb
-// Implements the CraftdbApi, ConnectionApi, and DatabaseApi interface contracts
+// High-Fidelity Electron ContextBridge Mock for unwalldb
+// Implements the UnwalldbApi, ConnectionApi, and DatabaseApi interface contracts
 import type { UpdateCheckResult } from '../../src/shared/types/electron';
 import type { DuplicateAction, ImportPreviewEntry, ImportResult, MissingSecret } from '../../src/shared/types/connection-transfer';
 import { vi } from 'vitest';
@@ -267,7 +267,7 @@ export interface ExecutionResult {
   errorCode?: string | number;
 }
 
-export interface CraftdbApi {
+export interface UnwalldbApi {
   mongoDocuments: MongoDocumentApi;
   window: {
     minimize: () => Promise<void>;
@@ -340,7 +340,7 @@ export interface MockElectronState {
   tables: Map<string, { schema: TableSchema; rows: Record<string, any>[] }>;
 }
 
-export function createElectronMock(initialState?: Partial<MockElectronState>): CraftdbApi & { _mockState: MockElectronState } {
+export function createElectronMock(initialState?: Partial<MockElectronState>): UnwalldbApi & { _mockState: MockElectronState } {
   let isMaximized = initialState?.isMaximized ?? false;
   let theme: 'dark' | 'light' | 'system' = initialState?.theme ?? 'dark';
   const profiles = initialState?.profiles ?? new Map<string, ConnectionProfile>();
@@ -398,7 +398,7 @@ export function createElectronMock(initialState?: Partial<MockElectronState>): C
     },
   };
 
-  const api: CraftdbApi & { _mockState: MockElectronState } = {
+  const api: UnwalldbApi & { _mockState: MockElectronState } = {
     _mockState: mockState,
 
     window: {
@@ -2044,4 +2044,4 @@ export function createElectronMock(initialState?: Partial<MockElectronState>): C
   return api;
 }
 
-export const createMockCraftdbApi = createElectronMock;
+export const createMockUnwalldbApi = createElectronMock;

@@ -50,7 +50,7 @@ describe('SQLEditorPane: AI wiring', () => {
     fireEvent.click(screen.getByTestId('sql-ai-toggle'));
     expect(screen.getByTestId('sql-ai-toggle').getAttribute('aria-pressed')).toBe('true');
     expect(panel.props?.hidden).toBe(false);
-    expect(window.localStorage.getItem('craftdb:ai-enabled')).toBe('1');
+    expect(window.localStorage.getItem('unwalldb:ai-enabled')).toBe('1');
     unmount();
 
     render(<SQLEditorPane tab={tab('dev')} initialSql="SELECT 1;" />);
@@ -58,13 +58,13 @@ describe('SQLEditorPane: AI wiring', () => {
   });
 
   it('on prod is off even when dev remembered it on, and turning it on is not remembered', () => {
-    window.localStorage.setItem('craftdb:ai-enabled', '1');
+    window.localStorage.setItem('unwalldb:ai-enabled', '1');
     render(<SQLEditorPane tab={tab('prod')} initialSql="SELECT 1;" />);
     expect(screen.getByTestId('sql-ai-toggle').getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(screen.getByTestId('sql-ai-toggle'));
     expect(screen.getByTestId('sql-ai-toggle').getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(screen.getByTestId('sql-ai-toggle'));
-    expect(window.localStorage.getItem('craftdb:ai-enabled')).toBe('1');
+    expect(window.localStorage.getItem('unwalldb:ai-enabled')).toBe('1');
   });
 
   it('closing hides the panel without unmounting it, and History and AI take turns', () => {
@@ -94,7 +94,7 @@ describe('SQLEditorPane: AI wiring', () => {
       undo(sqlEditor());
     });
     expect(getValue()).toBe('SELECT 1;\n');
-    expect(window.craftdbApi.query.execute).not.toHaveBeenCalled();
+    expect(window.unwalldbApi.query.execute).not.toHaveBeenCalled();
   });
 
   it('replaces the statement only while it is still in the editor, once', () => {
@@ -133,7 +133,7 @@ describe('SQLEditorPane: AI wiring', () => {
         { statementIndex: 1, sql: 'SELEC 2', rows: [], columns: [], executionTimeMs: 1, error: 'syntax error near SELEC' },
       ],
     };
-    vi.mocked(window.craftdbApi.query.execute).mockResolvedValue(failed);
+    vi.mocked(window.unwalldbApi.query.execute).mockResolvedValue(failed);
     render(<SQLEditorPane tab={tab('dev')} initialSql={'SELECT 1; SELEC 2;'} />);
     fireEvent.click(screen.getByTestId('sql-run-btn'));
     await waitFor(() => expect(screen.getAllByTestId('query-error-message').length).toBeGreaterThan(0));

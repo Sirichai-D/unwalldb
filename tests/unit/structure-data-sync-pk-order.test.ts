@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Data compare merge-diff: the JavaScript PK ordering must match the order the database returns.
- * MySQL/PostgreSQL cases only run when CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL point at a
+ * MySQL/PostgreSQL cases only run when UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL point at a
  * throwaway server; they create and drop tables prefixed `w1_`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -17,8 +17,8 @@ import {
 } from '../../src/main/services/sync/structure-data-sync-service';
 import type { DatabaseDialect } from '../../src/shared/types/connection';
 
-const MYSQL_URL = process.env.CRAFTDB_TEST_MYSQL_URL;
-const PG_URL = process.env.CRAFTDB_TEST_PG_URL;
+const MYSQL_URL = process.env.UNWALLDB_TEST_MYSQL_URL;
+const PG_URL = process.env.UNWALLDB_TEST_PG_URL;
 const TABLE = 'w1_pk_order';
 
 describe('comparePkTuples ordering', () => {
@@ -44,7 +44,7 @@ describe('comparePkTuples ordering', () => {
 });
 
 /** A server side names its real database; SQLite's schema is 'main' */
-const dbOf = (side: { dialect: DatabaseDialect }) => (side.dialect === 'sqlite' ? 'main' : 'craftdb_stress_tmp');
+const dbOf = (side: { dialect: DatabaseDialect }) => (side.dialect === 'sqlite' ? 'main' : 'unwalldb_stress_tmp');
 
 interface Side {
   sessionId: string;
@@ -83,7 +83,7 @@ describe('compareData primary key ordering', () => {
 
   beforeEach(() => {
     opened = [];
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-pk-order-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-pk-order-'));
     manager = new ConnectionManager();
     const logger = new HistoryLogger({ logDirectory: tempDir, logFileName: 'LogHistory.txt' });
     service = new StructureDataSyncService(manager, new TableManager(manager, logger), logger);
@@ -149,7 +149,7 @@ describe('compareData primary key ordering', () => {
     if (!applySync) return;
     const applied = await service.executeDataSync({
       targetSessionId: target.sessionId,
-      targetDatabase: 'craftdb_stress_tmp',
+      targetDatabase: 'unwalldb_stress_tmp',
       tableName: TABLE,
       sqlStatements: diff.syncSqlStatements,
     });
@@ -255,7 +255,7 @@ describe('compareData primary key ordering', () => {
         sourceSessionId: sqlite.sessionId,
         targetSessionId: mysql.sessionId,
         sourceDatabase: 'main',
-        targetDatabase: 'craftdb_stress_tmp',
+        targetDatabase: 'unwalldb_stress_tmp',
         tableName: TABLE,
       });
       expect([diff.insertCount, diff.deleteCount]).toEqual([1, 1]);
@@ -263,7 +263,7 @@ describe('compareData primary key ordering', () => {
 
       const applied = await service.executeDataSync({
         targetSessionId: mysql.sessionId,
-        targetDatabase: 'craftdb_stress_tmp',
+        targetDatabase: 'unwalldb_stress_tmp',
         tableName: TABLE,
         sqlStatements: diff.syncSqlStatements,
       });
@@ -285,13 +285,13 @@ describe('compareData primary key ordering', () => {
         sourceSessionId: sqlite.sessionId,
         targetSessionId: mysql.sessionId,
         sourceDatabase: 'main',
-        targetDatabase: 'craftdb_stress_tmp',
+        targetDatabase: 'unwalldb_stress_tmp',
         tableName: TABLE,
       });
       expect(diff.warnings).toEqual([]);
       const applied = await service.executeDataSync({
         targetSessionId: mysql.sessionId,
-        targetDatabase: 'craftdb_stress_tmp',
+        targetDatabase: 'unwalldb_stress_tmp',
         tableName: TABLE,
         sqlStatements: diff.syncSqlStatements,
       });

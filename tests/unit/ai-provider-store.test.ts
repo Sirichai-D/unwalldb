@@ -26,7 +26,7 @@ let store: AiProviderStore;
 
 beforeEach(() => {
   safe.isEncryptionAvailable.mockReturnValue(false);
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-ai-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-ai-'));
   store = open();
 });
 afterEach(() => {

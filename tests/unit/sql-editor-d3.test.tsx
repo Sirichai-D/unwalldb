@@ -50,7 +50,7 @@ const Host: React.FC = () => {
   return tab ? <SQLEditorPane tab={tab} /> : null;
 };
 
-const api = () => window.craftdbApi as any;
+const api = () => window.unwalldbApi as any;
 const editorText = () => getValue(screen.getByTestId('sql-code-editor'));
 const type = (value: string) => typeSql(value, screen.getByTestId('sql-code-editor'));
 const click = async (testId: string) => {

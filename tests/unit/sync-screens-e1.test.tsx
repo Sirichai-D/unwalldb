@@ -19,12 +19,12 @@ const dataDiff = {
 describe('Sync window screens', () => {
   const open = (phase6: object) => {
     const listeners: ((ev: any) => void)[] = [];
-    (window as any).craftdbApi = {
-      ...window.craftdbApi,
+    (window as any).unwalldbApi = {
+      ...window.unwalldbApi,
       phase6,
       onJobProgress: (cb: (ev: any) => void) => (listeners.push(cb), () => {}),
     };
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([{ name: 'users', kind: 'table' }] as any);
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([{ name: 'users', kind: 'table' }] as any);
     render(<SyncAndModelingModal isOpen sessionId="s1" database="shop" dialect="mysql" initialTab="structure" onClose={vi.fn()} />);
     return (jobId: string, percent: number) =>
       act(() => listeners.forEach((cb) => cb({ jobId, kind: 'sync', percent, processed: percent })));
@@ -84,7 +84,7 @@ describe('Sync window screens', () => {
     expect(apply).not.toHaveAttribute('title');
   });
   it('offers Data Sync the databases of its own connection, whatever Structure Sync picks', async () => {
-    vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockImplementation(async (sid: string) =>
+    vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockImplementation(async (sid: string) =>
       sid === 's1' ? ['shop', 'shop_copy'] : ['elsewhere']
     );
     open({});

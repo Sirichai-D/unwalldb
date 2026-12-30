@@ -1,4 +1,4 @@
-// Unified Database Fixtures & Test Harness for craftdb
+// Unified Database Fixtures & Test Harness for unwalldb
 // Barrel export and coordinated lifecycle manager
 
 import * as fs from 'node:fs';
@@ -102,7 +102,7 @@ export function createMockMongoProfile(overrides?: Partial<ConnectionProfile>): 
 export function createMockSSHConfig(overrides?: Partial<SSHConfig>): SSHConfig {
   return {
     enabled: true,
-    host: overrides?.host || 'bastion.craftdb.internal',
+    host: overrides?.host || 'bastion.unwalldb.internal',
     port: overrides?.port ?? 22,
     user: overrides?.user || 'deployer',
     authType: overrides?.authType || 'password',

@@ -1790,17 +1790,17 @@ export class ImportWizardService {
     let transactionLost = false;
     const insert = async (sql: string) => {
       if (!savepoints) return job.query(session.adapter, sql);
-      await session.adapter.query('SAVEPOINT craftdb_row');
+      await session.adapter.query('SAVEPOINT unwalldb_row');
       try {
         await job.query(session.adapter, sql);
       } catch (err) {
-        await session.adapter.query('ROLLBACK TO SAVEPOINT craftdb_row').catch(() => {
+        await session.adapter.query('ROLLBACK TO SAVEPOINT unwalldb_row').catch(() => {
           // e.g. a MySQL deadlock: later rows would be committed one by one
           transactionLost = true;
         });
         throw err;
       }
-      await session.adapter.query('RELEASE SAVEPOINT craftdb_row');
+      await session.adapter.query('RELEASE SAVEPOINT unwalldb_row');
     };
 
     // A blank cell in a date/time column this import created is NULL; `convert` does the same for existing columns
@@ -1952,10 +1952,16 @@ export class ImportWizardService {
   ): Promise<void> {
     const collection = options.targetTable;
 
+    // A collection keeps what it is sent: true/false in a file must not land as text in a boolean field
+    const toValue = (val: any, dataType?: string) =>
+      dataType === 'BOOLEAN' && /^\s*(true|false)\s*$/i.test(String(val))
+        ? String(val).trim().toLowerCase() === 'true'
+        : coerceValueForColumn(val, dataType);
+
     const buildDoc = (row: Record<string, any>) => {
       const doc: Record<string, any> = {};
       for (const m of mappings) {
-        doc[m.targetField] = coerceValueForColumn(row[m.sourceField], m.dataType);
+        doc[m.targetField] = toValue(row[m.sourceField], m.dataType);
       }
       return doc;
     };
@@ -1963,10 +1969,20 @@ export class ImportWizardService {
     const buildFilter = (row: Record<string, any>) => {
       const filter: Record<string, any> = {};
       for (const pk of pkMappings) {
-        filter[pk.targetField] = coerceValueForColumn(row[pk.sourceField], pk.dataType);
+        filter[pk.targetField] = toValue(row[pk.sourceField], pk.dataType);
       }
       return filter;
     };
+
+    // A file gives _id as text, which matches no ObjectId: Append/Update would add every row a second time
+    if (options.mode !== 'append' && options.mode !== 'copy' && pkMappings.some((m) => m.targetField === '_id')) {
+      const res = await session.adapter.query(
+        JSON.stringify({ find: collection, filter: { _id: { $type: 'objectId' } }, limit: 1 })
+      );
+      if ((res.rows?.[0] as any)?.cursor?.firstBatch?.length) {
+        throw new Error('This collection has ObjectId _id values, which a file cannot match yet. Choose another Key field.');
+      }
+    }
 
     if (options.mode === 'copy') {
       const delRes = await session.adapter.query(

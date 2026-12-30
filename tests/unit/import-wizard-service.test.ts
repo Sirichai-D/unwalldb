@@ -28,7 +28,7 @@ describe('Unit: ImportWizardService (Phase 5)', () => {
   let sessionId: string;
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-import-wiz-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-import-wiz-'));
     connectionManager = new ConnectionManager();
     historyLogger = new HistoryLogger({ customPath: path.join(tempDir, 'history.log') });
     importService = new ImportWizardService(connectionManager, historyLogger);

@@ -25,7 +25,7 @@ const start = async () => {
   });
 };
 
-const sentPayload = () => vi.mocked(window.craftdbApi.dumpTransfer.dumpSql).mock.calls[0][0];
+const sentPayload = () => vi.mocked(window.unwalldbApi.dumpTransfer.dumpSql).mock.calls[0][0];
 
 describe('DumpSqlModal on one page', () => {
   beforeEach(() => {
@@ -121,7 +121,7 @@ describe('DumpSqlModal on one page', () => {
   });
 
   it('stays blocked when no tables are discovered, so an empty list is never sent', async () => {
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([]);
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([]);
     await act(async () => {
       renderDump({ availableTables: [] });
     });
@@ -129,7 +129,7 @@ describe('DumpSqlModal on one page', () => {
     expect(screen.getByTestId('dump-start-blocker')).toHaveTextContent('Select at least one table.');
     expect(startButton()).toBeDisabled();
     await start();
-    expect(window.craftdbApi.dumpTransfer.dumpSql).not.toHaveBeenCalled();
+    expect(window.unwalldbApi.dumpTransfer.dumpSql).not.toHaveBeenCalled();
   });
 
   it('opened for one table as structure only, both are preselected', async () => {
@@ -160,7 +160,7 @@ describe('DumpSqlModal on one page', () => {
   });
 
   it('after a failed run, Back to Settings returns with the settings kept', async () => {
-    vi.mocked(window.craftdbApi.dumpTransfer.dumpSql).mockRejectedValueOnce(new Error('disk full'));
+    vi.mocked(window.unwalldbApi.dumpTransfer.dumpSql).mockRejectedValueOnce(new Error('disk full'));
     renderDump();
     setFile();
     fireEvent.click(screen.getByLabelText('users'));
@@ -178,11 +178,11 @@ describe('DumpSqlModal on one page', () => {
 
   it('offers Stop while running, and Back to Settings only once the run ends', async () => {
     let finish: (value: any) => void = () => {};
-    vi.mocked(window.craftdbApi.dumpTransfer.dumpSql).mockImplementationOnce(
+    vi.mocked(window.unwalldbApi.dumpTransfer.dumpSql).mockImplementationOnce(
       () => new Promise((resolve) => (finish = resolve))
     );
     const control = vi.fn().mockResolvedValue({ applied: true, status: 'running' });
-    (window.craftdbApi.dumpTransfer as any).controlJob = control;
+    (window.unwalldbApi.dumpTransfer as any).controlJob = control;
     renderDump();
     setFile();
     await start();

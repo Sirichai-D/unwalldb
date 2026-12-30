@@ -48,7 +48,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
   // Subscribed here, not in the result pane: the Status Bar outlives the query tabs
   useEffect(
     () =>
-      window.craftdbApi?.export?.onQueryExportProgress?.((p) =>
+      window.unwalldbApi?.export?.onQueryExportProgress?.((p) =>
         runningExports.setProgress(p.queryId, p.rowCount)
       ),
     []
@@ -195,7 +195,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
               type="button"
               className="status-pagination-select"
               data-testid="status-export-cancel-btn"
-              onClick={() => window.craftdbApi?.query?.cancel(id)}
+              onClick={() => window.unwalldbApi?.query?.cancel(id)}
             >
               Cancel export
             </button>

@@ -24,7 +24,7 @@ let save: () => Promise<boolean>;
 
 beforeEach(() => {
   apply = vi
-    .spyOn(window.craftdbApi.designer, 'applySchemaDiff')
+    .spyOn(window.unwalldbApi.designer, 'applySchemaDiff')
     .mockResolvedValue({ success: true, executedCount: 1 } as any);
   setTabDirty = vi.fn<(tabId: string, isDirty: boolean) => void>();
 });
@@ -203,7 +203,7 @@ describe('The trigger form', () => {
   });
 
   it('is saved after Apply Trigger, and after Revert', async () => {
-    vi.spyOn(window.craftdbApi.objects, 'applyTrigger').mockResolvedValue({ success: true, sqlExecuted: 'x' } as any);
+    vi.spyOn(window.unwalldbApi.objects, 'applyTrigger').mockResolvedValue({ success: true, sqlExecuted: 'x' } as any);
     await open();
     await draft();
     await click('designer-trigger-apply-btn');
@@ -216,7 +216,7 @@ describe('The trigger form', () => {
   });
 
   it('is not unsaved work when a trigger is only opened for editing', async () => {
-    vi.spyOn(window.craftdbApi.query, 'execute').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.query, 'execute').mockResolvedValue({
       success: true,
       results: [{ rows: [{ name: 'trg_a', sql: 'CREATE TRIGGER trg_a AFTER INSERT ON alpha BEGIN SELECT 1; END' }] }],
     } as any);
@@ -231,7 +231,7 @@ describe('The trigger form', () => {
 
   describe('Edit on a trigger', () => {
     const openWithTriggers = async () => {
-      vi.spyOn(window.craftdbApi.query, 'execute').mockResolvedValue({
+      vi.spyOn(window.unwalldbApi.query, 'execute').mockResolvedValue({
         results: [{ rows: ['trg_a', 'trg_b'].map((name) => ({ name, sql: `CREATE TRIGGER ${name} AFTER INSERT ON alpha BEGIN SELECT '${name}'; END` })) }],
       } as any);
       await open();

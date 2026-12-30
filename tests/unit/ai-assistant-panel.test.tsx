@@ -8,7 +8,7 @@ import type { AiQueryResponse } from '../../src/shared/types/ai';
 
 const URL_CLOUD = 'https://api.example.com/v1/chat/completions';
 
-const ai = () => window.craftdbApi.ai;
+const ai = () => window.unwalldbApi.ai;
 const byId = (id: string) => screen.getByTestId(id);
 const click = (id: string) => fireEvent.click(byId(id));
 const type = (value: string) => fireEvent.change(byId('ai-prompt'), { target: { value } });
@@ -77,7 +77,7 @@ describe('AiAssistantPanel: states', () => {
     expect(props.onOpenSettings).toHaveBeenCalled();
 
     await useProvider();
-    act(() => void window.dispatchEvent(new Event('craftdb:ai-config-changed')));
+    act(() => void window.dispatchEvent(new Event('unwalldb:ai-config-changed')));
     expect(await screen.findByTestId('ai-prompt')).toBeInTheDocument();
     expect(byId('ai-badge')).toHaveTextContent('Ollama (Local) · llama3.2');
   });
@@ -163,14 +163,14 @@ describe('AiAssistantPanel: compose, model and width', () => {
   });
 
   it('resizes from the left edge with the keyboard, remembers it, and double-click resets it', async () => {
-    window.localStorage.removeItem('craftdb:ai-panel-width');
+    window.localStorage.removeItem('unwalldb:ai-panel-width');
     Object.defineProperty(window, 'innerWidth', { value: 1600, configurable: true });
     await useProvider();
     const { view } = await open();
     expect(byId('ai-panel').style.width).toBe('360px');
     fireEvent.keyDown(byId('ai-resize-handle'), { key: 'ArrowLeft' });
     expect(byId('ai-panel').style.width).toBe('400px');
-    expect(window.localStorage.getItem('craftdb:ai-panel-width')).toBe('400');
+    expect(window.localStorage.getItem('unwalldb:ai-panel-width')).toBe('400');
     view.unmount();
     await open();
     expect(byId('ai-panel').style.width).toBe('400px');
@@ -265,7 +265,7 @@ describe('AiAssistantPanel: Think switch', () => {
     await useProvider();
     await open();
     const changed = vi.fn();
-    window.addEventListener('craftdb:ai-config-changed', changed);
+    window.addEventListener('unwalldb:ai-config-changed', changed);
     expect(byId('ai-think-toggle')).toHaveAttribute('aria-pressed', 'true');
 
     click('ai-think-toggle');
@@ -276,7 +276,7 @@ describe('AiAssistantPanel: Think switch', () => {
     click('ai-think-toggle');
     await waitFor(() => expect(byId('ai-think-toggle')).toHaveAttribute('aria-pressed', 'true'));
     expect(ai().setProviderThinking).toHaveBeenLastCalledWith({ providerId: 'builtin-ollama', thinking: 'default' });
-    window.removeEventListener('craftdb:ai-config-changed', changed);
+    window.removeEventListener('unwalldb:ai-config-changed', changed);
   });
 
   it('shows a refusal in the tooltip and stays as it was', async () => {
@@ -534,7 +534,7 @@ describe('AiAssistantPanel: answers', () => {
     click('ai-copy');
     expect(writeText).toHaveBeenCalledWith('SELECT 1;');
     await waitFor(() => expect(byId('ai-copy')).toHaveAttribute('title', 'Copied'));
-    expect(window.craftdbApi.query.execute).not.toHaveBeenCalled();
+    expect(window.unwalldbApi.query.execute).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: /run|execute/i })).toBeNull();
   });
 

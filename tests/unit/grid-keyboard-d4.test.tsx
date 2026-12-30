@@ -18,13 +18,13 @@ let writeText: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   window.localStorage.clear();
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
     { id: 'p1', name: 'Local', dialect: 'sqlite', filePath: ':memory:', database: 'main' },
   ] as any);
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['main']);
-  vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([{ name: 'alpha', kind: 'table' }] as any);
-  vi.spyOn(window.craftdbApi.table, 'queryTableData').mockResolvedValue({
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['main']);
+  vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([{ name: 'alpha', kind: 'table' }] as any);
+  vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockResolvedValue({
     rows: [
       { id: 1, name: 'ann', qty: 5 },
       { id: 2, name: 'bob', qty: 7 },
@@ -41,7 +41,7 @@ beforeEach(() => {
     executionTimeMs: 1,
   } as any);
   apply = vi
-    .spyOn(window.craftdbApi.table, 'applyTableChanges')
+    .spyOn(window.unwalldbApi.table, 'applyTableChanges')
     .mockResolvedValue({ success: true, appliedCount: 1, statements: [] } as any);
   writeText = vi.fn(async () => {});
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
@@ -226,7 +226,7 @@ describe('D4 grid keyboard', () => {
 
   it('the warning bar does not go on when the save fails', async () => {
     apply.mockResolvedValue({ success: false, appliedCount: 0, error: 'locked', statements: [] } as any);
-    const query = vi.mocked(window.craftdbApi.table.queryTableData);
+    const query = vi.mocked(window.unwalldbApi.table.queryTableData);
     await openTable();
     await select(0, 'name');
     await key(grid(), 'Delete');

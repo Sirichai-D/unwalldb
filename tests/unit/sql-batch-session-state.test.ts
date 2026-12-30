@@ -9,13 +9,13 @@ import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 
 const CASES = {
   mysql: {
-    url: process.env.CRAFTDB_TEST_MYSQL_URL,
+    url: process.env.UNWALLDB_TEST_MYSQL_URL,
     // what a dump header changes, then a statement that fails
     changes: ["SET TIME_ZONE='+05:00'", 'SET FOREIGN_KEY_CHECKS = 0'],
     read: 'SELECT @@session.time_zone AS tz, @@session.foreign_key_checks AS fk',
   },
   postgres: {
-    url: process.env.CRAFTDB_TEST_PG_URL,
+    url: process.env.UNWALLDB_TEST_PG_URL,
     changes: ["SET TIME ZONE 'Asia/Tokyo'", "SET session_replication_role = 'replica'"],
     read: "SELECT current_setting('TimeZone') AS tz, current_setting('session_replication_role') AS fk",
   },
@@ -39,7 +39,7 @@ for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
     };
 
     beforeEach(async () => {
-      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-session-state-'));
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-session-state-'));
       manager = new ConnectionManager();
       const u = dialect === 'sqlite' ? undefined : new URL(url!);
       await manager.saveProfile({
@@ -52,7 +52,7 @@ for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
               port: Number(u.port),
               username: decodeURIComponent(u.username),
               password: decodeURIComponent(u.password),
-              database: 'craftdb_stress_tmp',
+              database: 'unwalldb_stress_tmp',
             }
           : { database: path.join(tempDir, 'w1.sqlite'), filePath: path.join(tempDir, 'w1.sqlite') }),
       } as any);

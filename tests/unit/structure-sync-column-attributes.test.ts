@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Structure Sync reports every column attribute, and its ALTER restates the source definition.
- * The server cases need CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL.
+ * The server cases need UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL.
  */
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
@@ -41,7 +41,7 @@ async function compare(dialect: 'mysql' | 'postgres', source: TableColumnDefinit
       foreignKeys: [],
     }),
   } as unknown as TableManager;
-  const logger = new HistoryLogger({ logDirectory: path.join(os.tmpdir(), 'craftdb-sync-cols') });
+  const logger = new HistoryLogger({ logDirectory: path.join(os.tmpdir(), 'unwalldb-sync-cols') });
   const service = new StructureDataSyncService(manager, tables, logger);
   const res = await service.compareStructure({
     sourceSessionId: 's',
@@ -90,14 +90,14 @@ describe('column attributes in the structure comparison', () => {
 const SERVERS = [
   {
     dialect: 'mysql' as const,
-    url: process.env.CRAFTDB_TEST_MYSQL_URL,
+    url: process.env.UNWALLDB_TEST_MYSQL_URL,
     source: `(id int unsigned NOT NULL, name varchar(200) NOT NULL DEFAULT '' COMMENT 'full name', price decimal(10,4),
       code varchar(10) COLLATE utf8mb4_bin, at timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP)`,
     target: `(id int NOT NULL, name varchar(50), price decimal(10,2), code varchar(10), at timestamp NULL)`,
   },
   {
     dialect: 'postgres' as const,
-    url: process.env.CRAFTDB_TEST_PG_URL,
+    url: process.env.UNWALLDB_TEST_PG_URL,
     source: `(id integer NOT NULL, name varchar(200) NOT NULL DEFAULT '', price numeric(10,4));
       COMMENT ON COLUMN w2_src.name IS 'full name'`,
     target: `(id integer NOT NULL, name varchar(50), price numeric(10,2))`,
@@ -107,7 +107,7 @@ const SERVERS = [
 for (const { dialect, url, source, target } of SERVERS) {
   describe.skipIf(!url)(`structure sync on a real ${dialect}`, () => {
     it('applies its ALTERs and then reads the same columns from both tables', async () => {
-      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-sync-cols-'));
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-sync-cols-'));
       const manager = new ConnectionManager();
       const u = new URL(url!);
       try {
@@ -119,7 +119,7 @@ for (const { dialect, url, source, target } of SERVERS) {
           port: Number(u.port),
           username: decodeURIComponent(u.username),
           password: decodeURIComponent(u.password),
-          database: 'craftdb_stress_tmp',
+          database: 'unwalldb_stress_tmp',
         } as any);
         const sessionId = (await manager.connect(`w2-sync-${dialect}`)).sessionId!;
         const adapter = manager.getSession(sessionId)!.adapter;
@@ -128,10 +128,10 @@ for (const { dialect, url, source, target } of SERVERS) {
         const setup = [`DROP TABLE IF EXISTS w2_src`, `DROP TABLE IF EXISTS w2_dst`, `CREATE TABLE w2_src ${source}`, `CREATE TABLE w2_dst ${target}`];
         for (const sql of setup.join(';').split(';')) await adapter.query(sql);
 
-        const columns = async (name: string) => (await tables.getTableSchema(sessionId, 'craftdb_stress_tmp', name)).columns;
+        const columns = async (name: string) => (await tables.getTableSchema(sessionId, 'unwalldb_stress_tmp', name)).columns;
         const wanted = await columns('w2_src');
-        const from = await tables.getTableSchema(sessionId, 'craftdb_stress_tmp', 'w2_src');
-        const to = await tables.getTableSchema(sessionId, 'craftdb_stress_tmp', 'w2_dst');
+        const from = await tables.getTableSchema(sessionId, 'unwalldb_stress_tmp', 'w2_src');
+        const to = await tables.getTableSchema(sessionId, 'unwalldb_stress_tmp', 'w2_dst');
         const diff = generateTableDDLDiff(dialect, to, { ...from, tableName: 'w2_dst' });
         for (const sql of diff.statements) await adapter.query(sql);
 
@@ -146,11 +146,11 @@ for (const { dialect, url, source, target } of SERVERS) {
   });
 }
 
-describe.skipIf(!process.env.CRAFTDB_TEST_MYSQL_URL)('MySQL expression defaults and generated columns', () => {
+describe.skipIf(!process.env.UNWALLDB_TEST_MYSQL_URL)('MySQL expression defaults and generated columns', () => {
   it('keeps the expression, and leaves generated columns alone with a note', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-sync-gen-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-sync-gen-'));
     const manager = new ConnectionManager();
-    const u = new URL(process.env.CRAFTDB_TEST_MYSQL_URL!);
+    const u = new URL(process.env.UNWALLDB_TEST_MYSQL_URL!);
     try {
       await manager.saveProfile({
         id: 'w2-gen',
@@ -160,7 +160,7 @@ describe.skipIf(!process.env.CRAFTDB_TEST_MYSQL_URL)('MySQL expression defaults 
         port: Number(u.port),
         username: decodeURIComponent(u.username),
         password: decodeURIComponent(u.password),
-        database: 'craftdb_stress_tmp',
+        database: 'unwalldb_stress_tmp',
       } as any);
       const sessionId = (await manager.connect('w2-gen')).sessionId!;
       const adapter = manager.getSession(sessionId)!.adapter;
@@ -175,15 +175,15 @@ describe.skipIf(!process.env.CRAFTDB_TEST_MYSQL_URL)('MySQL expression defaults 
       await adapter.query(`CREATE TABLE w2_gsrc ${define(200)}`);
       await adapter.query(`CREATE TABLE w2_gdst ${define(50)}`);
 
-      const source = await tables.getTableSchema(sessionId, 'craftdb_stress_tmp', 'w2_gsrc');
-      const target = await tables.getTableSchema(sessionId, 'craftdb_stress_tmp', 'w2_gdst');
+      const source = await tables.getTableSchema(sessionId, 'unwalldb_stress_tmp', 'w2_gsrc');
+      const target = await tables.getTableSchema(sessionId, 'unwalldb_stress_tmp', 'w2_gdst');
       const diff = generateTableDDLDiff('mysql', target, { ...source, tableName: 'w2_gdst' });
       expect(diff.warnings).toHaveLength(2);
 
       const service = new StructureDataSyncService(manager, tables, logger);
       const res = await service.executeStructureSync({
         targetSessionId: sessionId,
-        targetDatabase: 'craftdb_stress_tmp',
+        targetDatabase: 'unwalldb_stress_tmp',
         ddlStatements: diff.statements,
       });
       expect(res.errors).toEqual([]);

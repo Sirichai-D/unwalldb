@@ -5,7 +5,7 @@ import type { AiSchemaPolicy } from '../../src/shared/types/ai';
 
 const URL_CLOUD = 'https://api.example.com/v1/chat/completions';
 
-const ai = () => window.craftdbApi.ai;
+const ai = () => window.unwalldbApi.ai;
 const field = (id: string) => screen.getByTestId(id) as HTMLInputElement;
 const change = (id: string, value: string) => fireEvent.change(screen.getByTestId(id), { target: { value } });
 const click = (id: string) => fireEvent.click(screen.getByTestId(id));

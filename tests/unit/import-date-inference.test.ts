@@ -73,7 +73,7 @@ describe('Import date/time type inference', () => {
   });
 
   it('applies the same rules when a CSV is streamed from a file', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-dates-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-dates-'));
     try {
       const file = path.join(dir, 'in.csv');
       fs.writeFileSync(file, CSV);
@@ -93,7 +93,7 @@ describe('Import date/time type inference', () => {
   });
 
   it.each(['mysql', 'postgres'] as const)('keeps empty strings as they are in an existing %s table', async (dialect) => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-dates-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-dates-'));
     try {
       const file = path.join(dir, 'in.csv');
       fs.writeFileSync(file, CSV);

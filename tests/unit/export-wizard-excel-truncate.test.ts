@@ -8,7 +8,7 @@ import { ExportWizardService } from '../../src/main/services/wizard/export-wizar
 import { parseXlsxBuffer } from '../../src/main/services/wizard/import-wizard-service';
 
 describe('Export wizard: Excel cell limit', () => {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-excel-cut-'));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-excel-cut-'));
   afterEach(() => fs.rmSync(tempDir, { recursive: true, force: true }));
 
   it('cuts cells over 32,767 characters and reports how many, for XLSX and XLS', async () => {

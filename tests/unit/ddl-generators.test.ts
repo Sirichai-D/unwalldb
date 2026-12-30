@@ -167,10 +167,10 @@ describe('Unit: DDL Generators Suite', () => {
     it('generates ATTACH DATABASE statement with normalized path and alias', () => {
       const result = generateSQLiteCreateDDL({
         name: 'accounting',
-        filePath: 'C:\\craftdb\\data\\accounting.db',
+        filePath: 'C:\\unwalldb\\data\\accounting.db',
       });
       expect(result.isValid).toBe(true);
-      expect(result.sql).toBe("ATTACH DATABASE 'C:/craftdb/data/accounting.db' AS \"accounting\";");
+      expect(result.sql).toBe("ATTACH DATABASE 'C:/unwalldb/data/accounting.db' AS \"accounting\";");
       expect(result.dialect).toBe('sqlite');
     });
 

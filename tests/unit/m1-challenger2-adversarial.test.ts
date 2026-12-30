@@ -31,7 +31,7 @@ describe('Challenger 2 Empirical Stress & Adversarial Suite', () => {
   beforeEach(async () => {
     tempDir = path.join(
       os.tmpdir(),
-      `craftdb-challenger2-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      `unwalldb-challenger2-${Date.now()}-${Math.random().toString(36).slice(2)}`
     );
     fs.mkdirSync(tempDir, { recursive: true });
     logFilePath = path.join(tempDir, 'LogHistory.txt');

@@ -33,7 +33,7 @@ function readCompoundFile(buffer: Buffer): (name: string) => Buffer | undefined 
   if (buffer.length < 512) throw new Error(DAMAGED);
   const sectorSize = 1 << buffer.readUInt16LE(30);
   const miniSize = 1 << buffer.readUInt16LE(32);
-  if (sectorSize !== 512 && sectorSize !== 4096) throw new Error(DAMAGED);
+  if ((sectorSize !== 512 && sectorSize !== 4096) || miniSize !== 64) throw new Error(DAMAGED);
   const sector = (n: number): Buffer => {
     const start = (n + 1) * sectorSize;
     if (n >= END_OF_CHAIN || start >= buffer.length) throw new Error(DAMAGED);
@@ -51,7 +51,8 @@ function readCompoundFile(buffer: Buffer): (name: string) => Buffer | undefined 
     difat = block.readUInt32LE(sectorSize - 4);
   }
   const fat: number[] = [];
-  for (const id of fatSectors.slice(0, buffer.readUInt32LE(44))) {
+  // no file has more FAT sectors than sectors: a looping DIFAT must not inflate the table
+  for (const id of fatSectors.slice(0, Math.min(buffer.readUInt32LE(44), maxSectors))) {
     if (id >= END_OF_CHAIN) continue;
     const block = sector(id);
     for (let i = 0; i + 4 <= block.length; i += 4) fat.push(block.readUInt32LE(i));
@@ -59,9 +60,13 @@ function readCompoundFile(buffer: Buffer): (name: string) => Buffer | undefined 
 
   const chain = (start: number, table: number[], read: (n: number) => Buffer): Buffer => {
     const parts: Buffer[] = [];
+    let total = 0;
     for (let n = start; n < END_OF_CHAIN; n = table[n] ?? END_OF_CHAIN) {
-      if (parts.length > table.length) throw new Error(DAMAGED); // a loop
-      parts.push(read(n));
+      const part = read(n);
+      total += part.length;
+      // a loop, or a stream larger than the file that holds it
+      if (parts.length > table.length || total > buffer.length) throw new Error(DAMAGED);
+      parts.push(part);
     }
     return Buffer.concat(parts);
   };
@@ -209,6 +214,16 @@ function rkNumber(rk: number): number {
 }
 
 export function readBiffWorkbook(buffer: Buffer, sheetName?: string): SheetGrid {
+  try {
+    return readWorkbook(buffer, sheetName);
+  } catch (err) {
+    // a record cut short is read past its end
+    if (err instanceof RangeError) throw new Error(DAMAGED);
+    throw err;
+  }
+}
+
+function readWorkbook(buffer: Buffer, sheetName?: string): SheetGrid {
   const streamOf = readCompoundFile(buffer);
   const book = streamOf('Workbook');
   if (!book) {
@@ -260,6 +275,7 @@ export function readBiffWorkbook(buffer: Buffer, sheetName?: string): SheetGrid 
   const kinds = excelDateFormats(formats);
   const rows = new Map<number, string[]>();
   const put = (row: number, col: number, value: string): void => {
+    if (col > 255) throw new Error(DAMAGED); // an .xls sheet ends at column IV
     let cells = rows.get(row);
     if (!cells) rows.set(row, (cells = []));
     while (cells.length <= col) cells.push('');
@@ -314,6 +330,7 @@ export function readBiffWorkbook(buffer: Buffer, sheetName?: string): SheetGrid 
         }
         break;
       case 0x0205: // BOOLERR
+        if (data.length < 8) throw new Error(DAMAGED);
         put(row, col, data[7] ? (ERRORS[data[6]] ?? '#VALUE!') : data[6] ? 'true' : 'false');
         break;
       case 0x0006: // FORMULA: the last computed result

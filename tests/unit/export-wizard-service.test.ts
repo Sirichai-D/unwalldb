@@ -72,7 +72,7 @@ describe('Unit: ExportWizardService (7 Formats, Multi-Table, Zero-Dep)', () => {
   beforeEach(async () => {
     tempDir = path.join(
       os.tmpdir(),
-      `craftdb-exp-wiz-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      `unwalldb-exp-wiz-${Date.now()}-${Math.random().toString(36).slice(2)}`
     );
     fs.mkdirSync(tempDir, { recursive: true });
     logPath = path.join(tempDir, 'logs', 'export.log');

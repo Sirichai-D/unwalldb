@@ -41,7 +41,7 @@ describe('Unit: ResultExporter Service & Generators', () => {
     exporter = new ResultExporter();
     tempDir = path.join(
       os.tmpdir(),
-      `craftdb-export-test-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      `unwalldb-export-test-${Date.now()}-${Math.random().toString(36).slice(2)}`
     );
     fs.mkdirSync(tempDir, { recursive: true });
     vi.clearAllMocks();

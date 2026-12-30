@@ -44,7 +44,7 @@ describe('Milestone 4: Tier 5 Backend & DDL Adversarial Hardening Suite', () => 
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = path.join(os.tmpdir(), `craftdb-m4-challenger-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    tempDir = path.join(os.tmpdir(), `unwalldb-m4-challenger-${Date.now()}-${Math.random().toString(36).slice(2)}`);
     fs.mkdirSync(tempDir, { recursive: true });
   });
 
@@ -149,14 +149,14 @@ describe('Milestone 4: Tier 5 Backend & DDL Adversarial Hardening Suite', () => 
   describe('Dimension 2: SQLite Single Quote Path Escaping in ATTACH DATABASE', () => {
     it('GAP 2.1: empirical test - validates that single-quote in filePath is escaped with double single-quotes', () => {
       // Common Windows user directory containing an apostrophe: C:\Users\O'Connor\data.db
-      const pathWithSingleQuote = "C:\\Users\\O'Connor\\AppData\\Local\\craftdb\\database.db";
+      const pathWithSingleQuote = "C:\\Users\\O'Connor\\AppData\\Local\\unwalldb\\database.db";
       const result = generateSQLiteCreateDDL({
         name: 'users_db',
         filePath: pathWithSingleQuote,
       });
 
       // ADVERSARIAL CONTRACT: In SQLite string literals ('...'), single quotes MUST be escaped as ''
-      // E.g.: ATTACH DATABASE 'C:/Users/O''Connor/AppData/Local/craftdb/database.db' AS "users_db";
+      // E.g.: ATTACH DATABASE 'C:/Users/O''Connor/AppData/Local/unwalldb/database.db' AS "users_db";
       // Without escaping, the SQL is invalid syntax: 'C:/Users/O'Connor/...'
       expect(result.sql).toContain("O''Connor");
       expect(result.sql).not.toContain("O'Connor");
@@ -339,7 +339,7 @@ describe('Milestone 4: Tier 5 Backend & DDL Adversarial Hardening Suite', () => 
     it('GAP 4.1: verifies SSHTunnelSession.stop() is idempotent under concurrent invocation', async () => {
       const session = new SSHTunnelSession({
         enabled: true,
-        host: 'bastion.craftdb.internal',
+        host: 'bastion.unwalldb.internal',
         port: 22,
         user: 'tunnel_user',
         authType: 'password',
@@ -365,7 +365,7 @@ describe('Milestone 4: Tier 5 Backend & DDL Adversarial Hardening Suite', () => 
     it('cleans up client socket references on abrupt socket client destruction', async () => {
       const session = new SSHTunnelSession({
         enabled: true,
-        host: 'bastion.craftdb.internal',
+        host: 'bastion.unwalldb.internal',
         port: 22,
         user: 'tunnel_user',
         authType: 'password',
@@ -401,7 +401,7 @@ describe('Milestone 4: Tier 5 Backend & DDL Adversarial Hardening Suite', () => 
     it('handles fatal SSH drop by terminating active client sockets and updating status', async () => {
       const session = new SSHTunnelSession({
         enabled: true,
-        host: 'bastion.craftdb.internal',
+        host: 'bastion.unwalldb.internal',
         port: 22,
         user: 'tunnel_user',
         authType: 'password',

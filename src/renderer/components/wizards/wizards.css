@@ -228,6 +228,29 @@
   text-overflow: ellipsis;
 }
 
+.wiz-sample-order {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+/* Stays in view while a wide file is scrolled sideways, so it needs an opaque background */
+.wiz-sample-table .wiz-sample-label {
+  width: 1%;
+  position: sticky;
+  left: -1px;
+  z-index: 1;
+  background: var(--fluent-bg-card, #202020);
+  font-weight: 600;
+}
+
+.wiz-sample-table .wiz-sample-db-row td,
+.wiz-sample-table .wiz-sample-db-row th {
+  background-image: linear-gradient(rgba(34, 160, 70, 0.18), rgba(34, 160, 70, 0.18));
+  border-bottom: 3px solid #22a046;
+}
+
 .wiz-mapping-table input[type='text'] {
   width: 100%;
   box-sizing: border-box;
@@ -349,3 +372,12 @@
 .wiz-mapping-table {
   font-size: 13px;
 }
+
+/* A table column that no file column goes into */
+.wiz-select.wiz-select-unmapped {
+  color: #ffffff;
+  border-color: #c42b1c;
+  /* Painted as an image: the open list takes its scrollbar from the background color */
+  background-image: linear-gradient(#c42b1c, #c42b1c);
+}
+

@@ -479,7 +479,7 @@ describe('Adversarial & Empirical Benchmark: Milestone 6 Schema Designer UI & DD
 
     it('2.5 Keyboard Shortcut (Ctrl+S) behavior under dirty and clean state', async () => {
       const mockApplyDiff = vi.fn().mockResolvedValue({ success: true, executedCount: 1 });
-      (window as any).craftdbApi = {
+      (window as any).unwalldbApi = {
         designer: {
           getTableSchema: vi.fn(),
           generateDDLDiff: vi.fn(),

@@ -9,8 +9,8 @@ export const WindowControls: React.FC = () => {
     let isMounted = true;
 
     // Check initial state
-    if (window.craftdbApi?.window?.isMaximized) {
-      window.craftdbApi.window
+    if (window.unwalldbApi?.window?.isMaximized) {
+      window.unwalldbApi.window
         .isMaximized()
         .then((maximized) => {
           if (isMounted) setIsMaximized(maximized);
@@ -22,8 +22,8 @@ export const WindowControls: React.FC = () => {
 
     // Subscribe to maximize/restore events
     let unsubscribe: (() => void) | undefined;
-    if (window.craftdbApi?.window?.onMaximizeChange) {
-      unsubscribe = window.craftdbApi.window.onMaximizeChange((maximized: boolean) => {
+    if (window.unwalldbApi?.window?.onMaximizeChange) {
+      unsubscribe = window.unwalldbApi.window.onMaximizeChange((maximized: boolean) => {
         if (isMounted) setIsMaximized(maximized);
       });
     }
@@ -35,19 +35,19 @@ export const WindowControls: React.FC = () => {
   }, []);
 
   const handleMinimize = useCallback(() => {
-    window.craftdbApi?.window?.minimize?.();
+    window.unwalldbApi?.window?.minimize?.();
   }, []);
 
   const handleToggleMaximize = useCallback(() => {
     if (isMaximized) {
-      window.craftdbApi?.window?.unmaximize?.();
+      window.unwalldbApi?.window?.unmaximize?.();
     } else {
-      window.craftdbApi?.window?.maximize?.();
+      window.unwalldbApi?.window?.maximize?.();
     }
   }, [isMaximized]);
 
   const handleClose = useCallback(() => {
-    window.craftdbApi?.window?.close?.();
+    window.unwalldbApi?.window?.close?.();
   }, []);
 
   return (

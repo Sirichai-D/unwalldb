@@ -6,7 +6,7 @@ import './phase6.css';
 
 /** Asks where to save, so that a cancelled save is known; the text is written as UTF-8 */
 const writeModelFile: ErModelFileWriter = async (content, defaultName) => {
-  const { dialog, query } = window.craftdbApi;
+  const { dialog, query } = window.unwalldbApi;
   const pick = await dialog!.pickSaveFile({
     title: 'Save ER Model',
     defaultPath: defaultName,

@@ -19,7 +19,7 @@ export type ConnectionTransferRequest = { mode: 'export' } | { mode: 'import'; f
 
 /** Asks for the file to import. Done by the caller: an effect here would ask twice under StrictMode */
 export async function pickImportFile(): Promise<ConnectionTransferRequest | null> {
-  const picked = await window.craftdbApi.dialog.pickOpenFile({ title: 'Import Connections', filters: FILTERS });
+  const picked = await window.unwalldbApi.dialog.pickOpenFile({ title: 'Import Connections', filters: FILTERS });
   return picked.canceled || !picked.filePath ? null : { mode: 'import', file: picked.filePath };
 }
 
@@ -41,7 +41,7 @@ export const ConnectionTransferModal: React.FC<ConnectionTransferModalProps> = (
 
   useEffect(() => {
     if (!file) return;
-    window.craftdbApi.connection
+    window.unwalldbApi.connection
       .previewImport(file)
       .then(setEntries)
       .catch((err: any) => setError(err?.message || 'The file cannot be imported'));
@@ -69,16 +69,16 @@ export const ConnectionTransferModal: React.FC<ConnectionTransferModalProps> = (
     setBusy(true);
     try {
       if (mode === 'export') {
-        const picked = await window.craftdbApi.dialog.pickSaveFile({
+        const picked = await window.unwalldbApi.dialog.pickSaveFile({
           title: 'Export Connections',
           defaultPath: 'unwalldb-connections.json',
           filters: FILTERS,
         });
         if (picked.canceled || !picked.filePath) return;
-        const { count } = await window.craftdbApi.connection.exportProfiles(ticked, picked.filePath);
+        const { count } = await window.unwalldbApi.connection.exportProfiles(ticked, picked.filePath);
         setResult(`Exported ${count} connection(s). The file holds no passwords.`);
       } else {
-        const { imported, skipped } = await window.craftdbApi.connection.importProfiles(file, ticked.map(Number), onDuplicate);
+        const { imported, skipped } = await window.unwalldbApi.connection.importProfiles(file, ticked.map(Number), onDuplicate);
         await loadProfiles();
         setResult(`Imported ${imported} connection(s), skipped ${skipped}. Passwords are asked on first connect.`);
       }

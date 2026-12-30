@@ -55,7 +55,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         fireEvent.submit(form);
       });
 
-      expect(window.craftdbApi.quickOps.truncateTable).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.quickOps.truncateTable).not.toHaveBeenCalled();
     });
 
     it('1.2: Partial matching suffix/superset ("users_backup" vs "users") does NOT enable button', async () => {
@@ -91,7 +91,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         fireEvent.submit(form);
       });
 
-      expect(window.craftdbApi.quickOps.truncateTable).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.quickOps.truncateTable).not.toHaveBeenCalled();
     });
 
     it('1.3: Case sensitivity ("USERS" vs "users") does NOT enable button', async () => {
@@ -127,7 +127,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         fireEvent.submit(form);
       });
 
-      expect(window.craftdbApi.quickOps.truncateTable).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.quickOps.truncateTable).not.toHaveBeenCalled();
     });
 
     it('1.4: Mixed case ("Users" vs "users") does NOT enable button', async () => {
@@ -157,7 +157,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
 
       expect(submitBtn).toBeDisabled();
       expect(screen.getByTestId('truncate-mismatch-msg')).toHaveTextContent('Table name mismatch');
-      expect(window.craftdbApi.quickOps.truncateTable).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.quickOps.truncateTable).not.toHaveBeenCalled();
     });
 
     it('1.5: Whitespace padding behavior: trimmed padding matches table name', async () => {
@@ -217,7 +217,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
 
       expect(submitBtn).toBeDisabled();
       expect(screen.getByTestId('truncate-mismatch-msg')).toBeInTheDocument();
-      expect(window.craftdbApi.quickOps.truncateTable).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.quickOps.truncateTable).not.toHaveBeenCalled();
     });
 
     it('1.7: Whitespace-only input ("   ") does NOT enable button or allow Enter submit', async () => {
@@ -253,7 +253,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         fireEvent.submit(form);
       });
 
-      expect(window.craftdbApi.quickOps.truncateTable).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.quickOps.truncateTable).not.toHaveBeenCalled();
     });
 
     it('1.8: Empty input with Enter key press does NOT trigger submission', async () => {
@@ -282,7 +282,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         fireEvent.submit(form);
       });
 
-      expect(window.craftdbApi.quickOps.truncateTable).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.quickOps.truncateTable).not.toHaveBeenCalled();
     });
 
     it('1.9: Environment flag variants: typed confirmation barrier active in every environment (POP-05)', () => {
@@ -346,7 +346,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         resolvePromise = resolve;
       });
 
-      vi.mocked(window.craftdbApi.quickOps.truncateTable).mockReturnValueOnce(
+      vi.mocked(window.unwalldbApi.quickOps.truncateTable).mockReturnValueOnce(
         delayedPromise as any
       );
 
@@ -386,7 +386,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
       });
 
       // API should still only have been invoked ONCE
-      expect(window.craftdbApi.quickOps.truncateTable).toHaveBeenCalledTimes(1);
+      expect(window.unwalldbApi.quickOps.truncateTable).toHaveBeenCalledTimes(1);
 
       // Now resolve the promise
       await act(async () => {
@@ -394,7 +394,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
       });
 
       // Verify still only 1 call
-      expect(window.craftdbApi.quickOps.truncateTable).toHaveBeenCalledTimes(1);
+      expect(window.unwalldbApi.quickOps.truncateTable).toHaveBeenCalledTimes(1);
     });
 
     it('2.1b: TruncateTableModal synchronous double-click in same event loop tick', async () => {
@@ -403,7 +403,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         resolvePromise = resolve;
       });
 
-      vi.mocked(window.craftdbApi.quickOps.truncateTable).mockReturnValue(
+      vi.mocked(window.unwalldbApi.quickOps.truncateTable).mockReturnValue(
         delayedPromise as any
       );
 
@@ -432,7 +432,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         fireEvent.click(submitBtn);
       });
 
-      console.log('Synchronous double click call count:', vi.mocked(window.craftdbApi.quickOps.truncateTable).mock.calls.length);
+      console.log('Synchronous double click call count:', vi.mocked(window.unwalldbApi.quickOps.truncateTable).mock.calls.length);
 
       await act(async () => {
         resolvePromise!({ success: true, sqlExecuted: 'TRUNCATE TABLE orders' });
@@ -445,7 +445,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         resolvePromise = resolve;
       });
 
-      vi.mocked(window.craftdbApi.quickOps.duplicateTable).mockReturnValueOnce(
+      vi.mocked(window.unwalldbApi.quickOps.duplicateTable).mockReturnValueOnce(
         delayedPromise as any
       );
 
@@ -476,13 +476,13 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         fireEvent.submit(form);
       });
 
-      expect(window.craftdbApi.quickOps.duplicateTable).toHaveBeenCalledTimes(1);
+      expect(window.unwalldbApi.quickOps.duplicateTable).toHaveBeenCalledTimes(1);
 
       await act(async () => {
         resolvePromise!({ success: true, sqlExecuted: 'CREATE TABLE users_copy ...' });
       });
 
-      expect(window.craftdbApi.quickOps.duplicateTable).toHaveBeenCalledTimes(1);
+      expect(window.unwalldbApi.quickOps.duplicateTable).toHaveBeenCalledTimes(1);
     });
 
     it('2.2b: DuplicateTableModal synchronous double-click call count', async () => {
@@ -491,7 +491,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         resolvePromise = resolve;
       });
 
-      vi.mocked(window.craftdbApi.quickOps.duplicateTable).mockReturnValue(
+      vi.mocked(window.unwalldbApi.quickOps.duplicateTable).mockReturnValue(
         delayedPromise as any
       );
 
@@ -512,7 +512,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         fireEvent.click(submitBtn);
       });
 
-      console.log('DuplicateTableModal double click call count:', vi.mocked(window.craftdbApi.quickOps.duplicateTable).mock.calls.length);
+      console.log('DuplicateTableModal double click call count:', vi.mocked(window.unwalldbApi.quickOps.duplicateTable).mock.calls.length);
 
       await act(async () => {
         resolvePromise!({ success: true, sqlExecuted: 'CREATE TABLE users_copy ...' });
@@ -525,7 +525,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         resolvePromise = resolve;
       });
 
-      vi.mocked(window.craftdbApi.quickOps.maintainTable).mockReturnValue(
+      vi.mocked(window.unwalldbApi.quickOps.maintainTable).mockReturnValue(
         delayedPromise as any
       );
 
@@ -547,7 +547,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         fireEvent.click(runBtn);
       });
 
-      console.log('TableMaintenanceModal double click call count:', vi.mocked(window.craftdbApi.quickOps.maintainTable).mock.calls.length);
+      console.log('TableMaintenanceModal double click call count:', vi.mocked(window.unwalldbApi.quickOps.maintainTable).mock.calls.length);
 
       await act(async () => {
         resolvePromise!({
@@ -588,7 +588,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
       await act(async () => {
         fireEvent.submit(form);
       });
-      expect(window.craftdbApi.quickOps.duplicateTable).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.quickOps.duplicateTable).not.toHaveBeenCalled();
 
       // 2. Uppercase match "USERS"
       await act(async () => {
@@ -601,7 +601,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
       await act(async () => {
         fireEvent.submit(form);
       });
-      expect(window.craftdbApi.quickOps.duplicateTable).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.quickOps.duplicateTable).not.toHaveBeenCalled();
 
       // 3. Mixed case match "Users"
       await act(async () => {
@@ -649,7 +649,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
       await act(async () => {
         fireEvent.submit(form);
       });
-      expect(window.craftdbApi.quickOps.duplicateTable).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.quickOps.duplicateTable).not.toHaveBeenCalled();
     });
 
     it('3.3: Whitespace-only target name ("   ") is treated as empty and blocked', async () => {
@@ -679,7 +679,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
       await act(async () => {
         fireEvent.submit(form);
       });
-      expect(window.craftdbApi.quickOps.duplicateTable).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.quickOps.duplicateTable).not.toHaveBeenCalled();
     });
 
     it('3.4: Invalid identifiers (SQL injection payloads, spaces, hyphens, dots) are blocked', async () => {
@@ -789,7 +789,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
       );
 
       // 1. First run: ANALYZE
-      vi.mocked(window.craftdbApi.quickOps.maintainTable).mockResolvedValueOnce({
+      vi.mocked(window.unwalldbApi.quickOps.maintainTable).mockResolvedValueOnce({
         success: true,
         resultRows: [
           { Table: 'mydb.orders', Op: 'analyze', Msg_type: 'status', Msg_text: 'Table is up to date' },
@@ -802,7 +802,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
       });
 
       await waitFor(() => {
-        expect(window.craftdbApi.quickOps.maintainTable).toHaveBeenLastCalledWith({
+        expect(window.unwalldbApi.quickOps.maintainTable).toHaveBeenLastCalledWith({
           sessionId: 'sess-1',
           database: 'mydb',
           table: 'orders',
@@ -817,7 +817,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
         fireEvent.click(optimizeRadio);
       });
 
-      vi.mocked(window.craftdbApi.quickOps.maintainTable).mockResolvedValueOnce({
+      vi.mocked(window.unwalldbApi.quickOps.maintainTable).mockResolvedValueOnce({
         success: true,
         resultRows: [
           { Table: 'mydb.orders', Op: 'optimize', Msg_type: 'status', Msg_text: 'Table optimized successfully' },
@@ -830,7 +830,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
       });
 
       await waitFor(() => {
-        expect(window.craftdbApi.quickOps.maintainTable).toHaveBeenLastCalledWith({
+        expect(window.unwalldbApi.quickOps.maintainTable).toHaveBeenLastCalledWith({
           sessionId: 'sess-1',
           database: 'mydb',
           table: 'orders',
@@ -895,7 +895,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
       );
 
       // Op 1: ANALYZE succeeds
-      vi.mocked(window.craftdbApi.quickOps.maintainTable).mockResolvedValueOnce({
+      vi.mocked(window.unwalldbApi.quickOps.maintainTable).mockResolvedValueOnce({
         success: true,
         resultRows: [
           { Table: 'mydb.orders', Op: 'analyze', Msg_type: 'status', Msg_text: 'Table is up to date' },
@@ -918,7 +918,7 @@ describe('Adversarial Stress Suite: Quick Table Operations UI & Safety Barriers'
       });
 
       // Op 2: CHECK fails with error
-      vi.mocked(window.craftdbApi.quickOps.maintainTable).mockRejectedValueOnce(
+      vi.mocked(window.unwalldbApi.quickOps.maintainTable).mockRejectedValueOnce(
         new Error('Disk I/O error during CHECK')
       );
 

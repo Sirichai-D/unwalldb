@@ -26,7 +26,7 @@ describe('Status Bar and query results per tab', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('shows the active tab error only, and restores it when switching back', async () => {
-    vi.mocked(window.craftdbApi.query.execute).mockRejectedValueOnce(new Error('boom in A'));
+    vi.mocked(window.unwalldbApi.query.execute).mockRejectedValueOnce(new Error('boom in A'));
     renderApp();
     const a = newQueryTab();
     run(a, 'SELECT broken');
@@ -44,7 +44,7 @@ describe('Status Bar and query results per tab', () => {
 
   it('keeps a query that finishes in a background tab out of the visible Status Bar', async () => {
     let fail!: (err: Error) => void;
-    vi.mocked(window.craftdbApi.query.execute).mockReturnValueOnce(
+    vi.mocked(window.unwalldbApi.query.execute).mockReturnValueOnce(
       new Promise((_, reject) => { fail = reject; })
     );
     renderApp();
@@ -60,7 +60,7 @@ describe('Status Bar and query results per tab', () => {
 
   it('keeps the connection of a background query that succeeds out of the visible Status Bar', async () => {
     let finish!: (res: any) => void;
-    vi.mocked(window.craftdbApi.query.execute).mockReturnValueOnce(
+    vi.mocked(window.unwalldbApi.query.execute).mockReturnValueOnce(
       new Promise((resolve) => { finish = resolve; })
     );
     renderApp();
@@ -75,7 +75,7 @@ describe('Status Bar and query results per tab', () => {
   });
 
   it('keeps query results across a tab switch, with the hidden pane inert', async () => {
-    vi.mocked(window.craftdbApi.query.execute).mockResolvedValueOnce({
+    vi.mocked(window.unwalldbApi.query.execute).mockResolvedValueOnce({
       queryId: 'q',
       success: true,
       totalExecutionTimeMs: 5,
@@ -99,7 +99,7 @@ describe('Status Bar and query results per tab', () => {
     const b = newQueryTab();
     activate(a);
     expect(results()).toBe(before);
-    expect(window.craftdbApi.query.execute).toHaveBeenCalledTimes(1);
+    expect(window.unwalldbApi.query.execute).toHaveBeenCalledTimes(1);
 
     activate(b);
     expect(screen.getByTestId(`query-tab-${a}`).hasAttribute('inert')).toBe(true);
@@ -132,11 +132,11 @@ describe('Status Bar and query results per tab', () => {
     expect(pane(a).getByTestId('query-history-drawer').textContent).toContain('from-b');
     save(a, 'from-a');
     run(a, 'SELECT from_a');
-    await waitFor(() => expect(stored('craftdb:query-history')).toContain('from_a'));
+    await waitFor(() => expect(stored('unwalldb:query-history')).toContain('from_a'));
 
-    expect(stored('craftdb:saved-queries')).toContain('from-a');
-    expect(stored('craftdb:saved-queries')).toContain('from-b');
-    expect(stored('craftdb:query-history')).toContain('from_b');
+    expect(stored('unwalldb:saved-queries')).toContain('from-a');
+    expect(stored('unwalldb:saved-queries')).toContain('from-b');
+    expect(stored('unwalldb:query-history')).toContain('from_b');
   });
 
   it('removes a closed query tab', () => {

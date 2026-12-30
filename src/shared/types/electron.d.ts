@@ -1,5 +1,5 @@
 /**
- * Typed Contract for craftdb Desktop Application Preload Bridge
+ * Typed Contract for unwalldb Desktop Application Preload Bridge
  */
 
 import type { ConnectionApi, OpenTransactions } from './connection';
@@ -111,7 +111,7 @@ export interface JobProgressEvent {
   message?: string;
 }
 
-export interface CraftdbApi {
+export interface UnwalldbApi {
   window: WindowApi;
   theme: ThemeApi;
   app: AppApi;
@@ -134,6 +134,6 @@ export interface CraftdbApi {
 
 declare global {
   interface Window {
-    craftdbApi: CraftdbApi;
+    unwalldbApi: UnwalldbApi;
   }
 }

@@ -10,9 +10,9 @@ import { TableManager } from '../../src/main/services/table/table-manager';
 import { DataTransferService } from '../../src/main/services/transfer/data-transfer-service';
 import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 
-const MYSQL = process.env.CRAFTDB_TEST_MYSQL_URL;
-const PG = process.env.CRAFTDB_TEST_PG_URL;
-const DB = 'craftdb_stress_tmp';
+const MYSQL = process.env.UNWALLDB_TEST_MYSQL_URL;
+const PG = process.env.UNWALLDB_TEST_PG_URL;
+const DB = 'unwalldb_stress_tmp';
 
 describe.skipIf(!MYSQL || !PG)('transfer into PostgreSQL leaves sequences past the copied ids', () => {
   let manager: ConnectionManager;
@@ -22,7 +22,7 @@ describe.skipIf(!MYSQL || !PG)('transfer into PostgreSQL leaves sequences past t
   const q = (k: string, sql: string) => manager.getSession(ids[k])!.adapter.query<any>(sql);
 
   beforeAll(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-seq-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-seq-'));
     manager = new ConnectionManager();
     for (const [k, url, dialect] of [['mysql', MYSQL!, 'mysql'], ['pg', PG!, 'postgres']] as const) {
       const u = new URL(url);

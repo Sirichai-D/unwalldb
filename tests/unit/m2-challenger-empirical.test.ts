@@ -31,7 +31,7 @@ describe('Milestone 2 Challenger Empirical Verification Suite', () => {
   beforeEach(() => {
     tempDir = path.join(
       os.tmpdir(),
-      `craftdb-m2-challenger-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      `unwalldb-m2-challenger-${Date.now()}-${Math.random().toString(36).slice(2)}`
     );
     fs.mkdirSync(tempDir, { recursive: true });
   });
@@ -338,9 +338,9 @@ describe('Milestone 2 Challenger Empirical Verification Suite', () => {
   // 4. ProfileStore Security, Thai Unicode, & Disk Invariants
   // =========================================================================
   describe('Dimension 4: ProfileStore Encryption & Thai Unicode Fidelity', () => {
-    it('preserves Thai Unicode password (รหัสผ่าน_craftdb_ทดสอบ#555!@$) and raw password is NEVER in profiles.json', async () => {
+    it('preserves Thai Unicode password (รหัสผ่าน_unwalldb_ทดสอบ#555!@$) and raw password is NEVER in profiles.json', async () => {
       const store = new ProfileStore({ storageDir: tempDir });
-      const thaiSecret = 'รหัสผ่าน_craftdb_ทดสอบ#555!@$';
+      const thaiSecret = 'รหัสผ่าน_unwalldb_ทดสอบ#555!@$';
 
       const profile: ConnectionProfile = {
         id: 'thai-secure-profile',

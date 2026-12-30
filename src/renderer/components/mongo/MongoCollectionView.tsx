@@ -121,7 +121,7 @@ const DocumentList: React.FC<VirtualDataGridProps & { onDraftDirty: (dirty: bool
       const request = ++requestRef.current;
       setIsLoading(true);
       try {
-        const res = await window.craftdbApi.mongoDocuments.find({
+        const res = await window.unwalldbApi.mongoDocuments.find({
           sessionId,
           database,
           collection,
@@ -200,8 +200,8 @@ const DocumentList: React.FC<VirtualDataGridProps & { onDraftDirty: (dirty: bool
     try {
       const res =
         draft.id === null
-          ? await window.craftdbApi.mongoDocuments.insert({ ...target, text: draft.text })
-          : await window.craftdbApi.mongoDocuments.replace({ ...target, original: draft.original, text: draft.text });
+          ? await window.unwalldbApi.mongoDocuments.insert({ ...target, text: draft.text })
+          : await window.unwalldbApi.mongoDocuments.replace({ ...target, original: draft.original, text: draft.text });
       if (!res.success) {
         setEditError(res.error ?? 'Save failed');
         return false;
@@ -246,7 +246,7 @@ const DocumentList: React.FC<VirtualDataGridProps & { onDraftDirty: (dirty: bool
   const deleteDocuments = async (ids: string[]) => {
     setPendingDelete(null);
     try {
-      const res = await window.craftdbApi.mongoDocuments.delete({ sessionId, database, collection, ids });
+      const res = await window.unwalldbApi.mongoDocuments.delete({ sessionId, database, collection, ids });
       if (!res.success) {
         setQueryError(res.error ?? 'Delete failed');
         return;

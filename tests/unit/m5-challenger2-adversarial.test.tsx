@@ -140,7 +140,7 @@ describe('Milestone 5 Empirical Adversarial Verification Suite (Challenger 2)', 
   describe('Target 2: Inspector Drawer Encoding, JSON Stress & Spatial Preview', () => {
     describe('2.1 Long Text UTF-8 Multi-byte Encoding', () => {
       it('calculates exact UTF-8 byte count for Thai, Japanese, and Astral Plane Emojis matching TextEncoder', () => {
-        const thaiString = 'ทดสอบภาษาไทยใน CraftDB ระบบจัดการฐานข้อมูลระดับเดสก์ท็อป ประจำปี 2026';
+        const thaiString = 'ทดสอบภาษาไทยใน UnwallDB ระบบจัดการฐานข้อมูลระดับเดสก์ท็อป ประจำปี 2026';
         const kanjiString = '東京特許許可局局長 祇園精舎の鐘の声 諸行無常の響きあり';
         const emojiAstralString = '👨‍👩‍👧‍👦 🚀 💖 🔥 𠮷野家 𝄞 Musical Symbol G Clef';
         const mixedText = `${thaiString}\n${kanjiString}\n${emojiAstralString}`;

@@ -456,7 +456,7 @@ export const ConnectionForm: React.FC<ConnectionFormProps> = ({
                     type="button"
                     className="btn-secondary"
                     onClick={async () => {
-                      const res = await window.craftdbApi?.dialog?.pickOpenFile?.({
+                      const res = await window.unwalldbApi?.dialog?.pickOpenFile?.({
                         title: 'Open Existing SQLite File',
                         filters: [{ name: 'SQLite', extensions: ['db', 'sqlite', 'sqlite3'] }],
                       });
@@ -470,7 +470,7 @@ export const ConnectionForm: React.FC<ConnectionFormProps> = ({
                     type="button"
                     className="btn-secondary"
                     onClick={async () => {
-                      const res = await window.craftdbApi?.dialog?.pickSaveFile?.({
+                      const res = await window.unwalldbApi?.dialog?.pickSaveFile?.({
                         title: 'Create New SQLite File',
                         defaultPath: 'database.sqlite',
                         filters: [{ name: 'SQLite', extensions: ['sqlite', 'db'] }],

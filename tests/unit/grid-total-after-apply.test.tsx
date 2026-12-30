@@ -35,7 +35,7 @@ describe('VirtualDataGrid total after Apply Changes', () => {
   // The server keeps answering with the same number, like a row estimate that has not been refreshed yet
   const setup = async ({ total = 100, estimated = true, success = true } = {}) => {
     const server = { total, estimated };
-    vi.spyOn(window.craftdbApi.table, 'queryTableData').mockImplementation(async (options) => ({
+    vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockImplementation(async (options) => ({
       rows: rows.map((r) => ({ ...r })),
       columns,
       primaryKeys: ['id'],
@@ -46,7 +46,7 @@ describe('VirtualDataGrid total after Apply Changes', () => {
       executionTimeMs: 1,
       hasMore: true,
     }));
-    vi.spyOn(window.craftdbApi.table, 'applyTableChanges').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.table, 'applyTableChanges').mockResolvedValue({
       success,
       appliedCount: success ? 1 : 0,
       ...(success ? {} : { failedIndex: 0, error: 'boom' }),

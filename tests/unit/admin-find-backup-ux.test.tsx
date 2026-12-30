@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { AdminDiagnosticsModal } from '../../src/renderer/components/phase6/AdminDiagnosticsModal';
 
-const api = () => (window as any).craftdbApi;
+const api = () => (window as any).unwalldbApi;
 
 function open(initialTab: 'find' | 'backup') {
   return render(

@@ -113,8 +113,8 @@ export const ExportWizardModal: React.FC<ExportWizardModalProps> = ({
   }, [isOpen, initialTable, initialTables]);
 
   useEffect(() => {
-    if (!isOpen || !window.craftdbApi?.onJobProgress) return;
-    return window.craftdbApi.onJobProgress((ev) => {
+    if (!isOpen || !window.unwalldbApi?.onJobProgress) return;
+    return window.unwalldbApi.onJobProgress((ev) => {
       if (ev.kind === 'export') {
         setProgressPercent(ev.percent);
         if (ev.message) setProgressMessage(ev.message);
@@ -123,9 +123,9 @@ export const ExportWizardModal: React.FC<ExportWizardModalProps> = ({
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen || !sessionId || !database || !window.craftdbApi?.table?.listObjects) return;
+    if (!isOpen || !sessionId || !database || !window.unwalldbApi?.table?.listObjects) return;
     let cancelled = false;
-    void window.craftdbApi.table
+    void window.unwalldbApi.table
       .listObjects(sessionId, database)
       .then((objs) => {
         if (cancelled) return;
@@ -147,13 +147,13 @@ export const ExportWizardModal: React.FC<ExportWizardModalProps> = ({
 
   // Fetch columns for selected tables
   useEffect(() => {
-    if (!isOpen || !sessionId || !window.craftdbApi?.designer?.getTableSchema) return;
+    if (!isOpen || !sessionId || !window.unwalldbApi?.designer?.getTableSchema) return;
     const missing = selectedTables.filter((t) => !tableColumnsMap[t]);
     if (missing.length === 0) return;
     let cancelled = false;
 
     for (const tbl of missing) {
-      void window.craftdbApi.designer
+      void window.unwalldbApi.designer
         .getTableSchema(sessionId, database || '', tbl)
         .then((schema) => {
           if (cancelled || !schema?.columns) return;
@@ -207,9 +207,9 @@ export const ExportWizardModal: React.FC<ExportWizardModalProps> = ({
   };
 
   const handleBrowseSaveFile = async () => {
-    if (isBusy || !window.craftdbApi?.dialog?.pickSaveFile) return;
+    if (isBusy || !window.unwalldbApi?.dialog?.pickSaveFile) return;
     const baseName = selectedTables[0] || database || 'export';
-    const picked = await window.craftdbApi.dialog.pickSaveFile({
+    const picked = await window.unwalldbApi.dialog.pickSaveFile({
       title: `Save ${format.toUpperCase()} Export`,
       defaultPath: `${baseName}.${format}`,
       filters: [
@@ -223,8 +223,8 @@ export const ExportWizardModal: React.FC<ExportWizardModalProps> = ({
   };
 
   const handleBrowseDir = async () => {
-    if (isBusy || !window.craftdbApi?.dialog?.pickDirectory) return;
-    const picked = await window.craftdbApi.dialog.pickDirectory({
+    if (isBusy || !window.unwalldbApi?.dialog?.pickDirectory) return;
+    const picked = await window.unwalldbApi.dialog.pickDirectory({
       title: 'Select Output Directory',
     });
     if (!picked.canceled && picked.filePath) {
@@ -272,7 +272,7 @@ export const ExportWizardModal: React.FC<ExportWizardModalProps> = ({
 
   const handleStart = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!sessionId || isBusy || effectiveTables.length === 0 || !window.craftdbApi?.wizards?.exportData) {
+    if (!sessionId || isBusy || effectiveTables.length === 0 || !window.unwalldbApi?.wizards?.exportData) {
       return;
     }
 
@@ -301,7 +301,7 @@ export const ExportWizardModal: React.FC<ExportWizardModalProps> = ({
     setResult(null);
     setView('progress');
     try {
-      const res = await window.craftdbApi.wizards.exportData({
+      const res = await window.unwalldbApi.wizards.exportData({
         sessionId,
         database: database || undefined,
         dialect,
@@ -334,7 +334,7 @@ export const ExportWizardModal: React.FC<ExportWizardModalProps> = ({
 
   const handleCancel = async () => {
     setIsCancelling(true);
-    const res = await window.craftdbApi?.dumpTransfer?.controlJob('export', 'cancel');
+    const res = await window.unwalldbApi?.dumpTransfer?.controlJob('export', 'cancel');
     // nothing was running yet: the button can be used again
     if (!res?.applied) setIsCancelling(false);
   };

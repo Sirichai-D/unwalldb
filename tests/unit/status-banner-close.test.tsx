@@ -32,8 +32,8 @@ describe('StatusBanner', () => {
 
 describe('ER Model message', () => {
   it('"Loaded ER Diagram" has a close button that removes it', async () => {
-    const api = (window as any).craftdbApi;
-    (window as any).craftdbApi = {
+    const api = (window as any).unwalldbApi;
+    (window as any).unwalldbApi = {
       ...api,
       table: { ...api.table, listObjects: async () => [{ name: 't0', kind: 'table' }] },
       phase6: {

@@ -1,15 +1,15 @@
 import React, { useId } from 'react';
 
-export interface CraftDbLogoProps {
+export interface UnwallDbLogoProps {
   size?: number;
   className?: string;
 }
 
 /**
- * CraftDB Multi-Dialect Modular Cube brand icon.
+ * UnwallDB Multi-Dialect Modular Cube brand icon.
  * Represents MySQL (teal), PostgreSQL (sapphire), SQLite/Fluent (sky cyan), and MongoDB (emerald).
  */
-export const CraftDbLogo: React.FC<CraftDbLogoProps> = ({ size = 18, className }) => {
+export const UnwallDbLogo: React.FC<UnwallDbLogoProps> = ({ size = 18, className }) => {
   const uid = useId().replace(/:/g, '');
   const id = (name: string) => `cdb-${name}-${uid}`;
 

@@ -162,7 +162,7 @@ describe('Unit: Quick Table Operations UI Suite', () => {
       });
 
       await waitFor(() => {
-        expect(window.craftdbApi.quickOps.duplicateTable).toHaveBeenCalledWith({
+        expect(window.unwalldbApi.quickOps.duplicateTable).toHaveBeenCalledWith({
           sourceSessionId: 'sess-1',
           sourceDatabase: 'mydb',
           sourceTable: 'users',
@@ -178,7 +178,7 @@ describe('Unit: Quick Table Operations UI Suite', () => {
     });
 
     it('7. displays error alert when quickOps.duplicateTable fails', async () => {
-      vi.mocked(window.craftdbApi.quickOps.duplicateTable).mockRejectedValueOnce(
+      vi.mocked(window.unwalldbApi.quickOps.duplicateTable).mockRejectedValueOnce(
         new Error('Target table already exists.')
       );
 
@@ -382,7 +382,7 @@ describe('Unit: Quick Table Operations UI Suite', () => {
       });
 
       await waitFor(() => {
-        expect(window.craftdbApi.quickOps.truncateTable).toHaveBeenCalledWith({
+        expect(window.unwalldbApi.quickOps.truncateTable).toHaveBeenCalledWith({
           sessionId: 'sess-1',
           database: 'mydb',
           table: 'orders',
@@ -425,7 +425,7 @@ describe('Unit: Quick Table Operations UI Suite', () => {
     });
 
     it('15. displays error alert when truncate fails', async () => {
-      vi.mocked(window.craftdbApi.quickOps.truncateTable).mockRejectedValueOnce(
+      vi.mocked(window.unwalldbApi.quickOps.truncateTable).mockRejectedValueOnce(
         new Error('Foreign key constraint fails.')
       );
 
@@ -641,7 +641,7 @@ describe('Unit: Quick Table Operations UI Suite', () => {
       });
 
       await waitFor(() => {
-        expect(window.craftdbApi.quickOps.maintainTable).toHaveBeenCalledWith({
+        expect(window.unwalldbApi.quickOps.maintainTable).toHaveBeenCalledWith({
           sessionId: 'sess-1',
           database: 'mydb',
           table: 'users',
@@ -654,7 +654,7 @@ describe('Unit: Quick Table Operations UI Suite', () => {
     });
 
     it('23. displays error alert when maintenance execution throws an error', async () => {
-      vi.mocked(window.craftdbApi.quickOps.maintainTable).mockRejectedValueOnce(
+      vi.mocked(window.unwalldbApi.quickOps.maintainTable).mockRejectedValueOnce(
         new Error('Table is locked by another process.')
       );
 

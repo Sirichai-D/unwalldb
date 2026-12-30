@@ -52,7 +52,7 @@ export const CreateDatabaseDialog: React.FC<CreateDatabaseDialogProps> = ({
     connectionLimit: -1,
     filePath: '',
     pageSize: 4096,
-    journalMode: 'WAL',
+    journalMode: 'DELETE',
     synchronous: 'NORMAL',
     autoVacuum: 'NONE',
     initialCollection: 'initial_collection',
@@ -97,12 +97,12 @@ export const CreateDatabaseDialog: React.FC<CreateDatabaseDialogProps> = ({
 
   // Optional debounced backend preview query if API is available
   useEffect(() => {
-    if (!window.craftdbApi?.database?.generateCreateDDL) return;
+    if (!window.unwalldbApi?.database?.generateCreateDDL) return;
 
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
-        const res = await window.craftdbApi.database.generateCreateDDL(dialect, formState);
+        const res = await window.unwalldbApi.database.generateCreateDDL(dialect, formState);
         if (!cancelled) {
           setBackendPreview(res);
         }
@@ -157,7 +157,7 @@ export const CreateDatabaseDialog: React.FC<CreateDatabaseDialogProps> = ({
         connectionLimit: -1,
         filePath: '',
         pageSize: 4096,
-        journalMode: 'WAL',
+        journalMode: 'DELETE',
         synchronous: 'NORMAL',
         autoVacuum: 'NONE',
         initialCollection: 'initial_collection',
@@ -183,16 +183,16 @@ export const CreateDatabaseDialog: React.FC<CreateDatabaseDialogProps> = ({
     setExecutionError(null);
 
     try {
-      if (window.craftdbApi?.database) {
+      if (window.unwalldbApi?.database) {
         let result: ExecutionResult;
         if (dialect === 'sqlite' && formState.isAttach && formState.filePath) {
-          result = await window.craftdbApi.database.attachDatabase(
+          result = await window.unwalldbApi.database.attachDatabase(
             sessionId || '',
             formState.filePath,
             formState.alias || formState.name
           );
         } else {
-          result = await window.craftdbApi.database.createDatabase(
+          result = await window.unwalldbApi.database.createDatabase(
             sessionId || '',
             formState
           );
@@ -307,7 +307,7 @@ export const CreateDatabaseDialog: React.FC<CreateDatabaseDialogProps> = ({
                   isAttach: !!formState.isAttach,
                   alias: formState.alias || formState.name,
                   pageSize: formState.pageSize || 4096,
-                  journalMode: formState.journalMode || 'WAL',
+                  journalMode: formState.journalMode || 'DELETE',
                   synchronous: formState.synchronous || 'NORMAL',
                   autoVacuum: formState.autoVacuum || 'NONE',
                 }}

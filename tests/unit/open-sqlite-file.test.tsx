@@ -11,7 +11,7 @@ let connect: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   window.localStorage.clear();
   profiles = [];
-  const { connection } = window.craftdbApi;
+  const { connection } = window.unwalldbApi;
   vi.spyOn(connection, 'listProfiles').mockImplementation(async () => [...profiles]);
   // refuses a taken name, like ProfileStore
   save = vi.spyOn(connection, 'saveProfile').mockImplementation(async (profile) => {
@@ -34,7 +34,7 @@ const sqlite = (id: string, name: string, filePath: string, more = {}) => ({
 });
 const start = () => act(async () => void render(<ThemeProvider><App /></ThemeProvider>));
 const openFile = async (filePath: string) => {
-  vi.spyOn(window.craftdbApi.dialog, 'pickOpenFile').mockResolvedValue({ canceled: false, filePath });
+  vi.spyOn(window.unwalldbApi.dialog, 'pickOpenFile').mockResolvedValue({ canceled: false, filePath });
   await act(async () => void fireEvent.click(screen.getByTestId('welcome-open-sqlite-btn')));
 };
 const savedNames = () => save.mock.calls.map(([profile]: any[]) => profile.name);

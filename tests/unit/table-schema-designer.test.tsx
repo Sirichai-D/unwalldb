@@ -250,8 +250,8 @@ describe('Unit: TableSchemaDesigner UI Suite', () => {
     expect(screen.getByTestId('designer-status-msg')).toHaveTextContent('Changes reverted to original schema');
   });
 
-  it('12. applies schema changes invoking craftdbApi.designer.applySchemaDiff', async () => {
-    const applyDiffSpy = vi.spyOn(window.craftdbApi.designer, 'applySchemaDiff');
+  it('12. applies schema changes invoking unwalldbApi.designer.applySchemaDiff', async () => {
+    const applyDiffSpy = vi.spyOn(window.unwalldbApi.designer, 'applySchemaDiff');
 
     render(<TableSchemaDesigner tab={sampleTab} initialSchema={sampleSchema} />);
 
@@ -281,7 +281,7 @@ describe('Unit: TableSchemaDesigner UI Suite', () => {
     ['Latin', { key: 's', ctrlKey: true }],
     ['Thai', thaiCtrl('s')],
   ])('13. handles Ctrl+S keyboard shortcut to apply schema changes (%s layout)', async (_layout, ctrlS) => {
-    const applyDiffSpy = vi.spyOn(window.craftdbApi.designer, 'applySchemaDiff');
+    const applyDiffSpy = vi.spyOn(window.unwalldbApi.designer, 'applySchemaDiff');
 
     render(<TableSchemaDesigner tab={sampleTab} initialSchema={sampleSchema} />);
 
@@ -297,7 +297,7 @@ describe('Unit: TableSchemaDesigner UI Suite', () => {
 
   it('14. App mounts TableSchemaDesigner when activeTab.type === "designer"', async () => {
     // Configure mock getTableSchema
-    vi.spyOn(window.craftdbApi.designer, 'getTableSchema').mockResolvedValue(sampleSchema);
+    vi.spyOn(window.unwalldbApi.designer, 'getTableSchema').mockResolvedValue(sampleSchema);
 
     await act(async () => {
       render(
@@ -313,7 +313,7 @@ describe('Unit: TableSchemaDesigner UI Suite', () => {
 
   it('15. loads existing schema when tab.data.tableName is provided without tab.data.table', async () => {
     const getSchemaSpy = vi
-      .spyOn(window.craftdbApi.designer, 'getTableSchema')
+      .spyOn(window.unwalldbApi.designer, 'getTableSchema')
       .mockResolvedValueOnce(sampleSchema);
 
     const tableNameTab: WorkspaceTab = {
@@ -340,7 +340,7 @@ describe('Unit: TableSchemaDesigner UI Suite', () => {
   });
 
   it('16. renders Triggers tab, loads triggers, previews DDL, applies trigger, and drops trigger', async () => {
-    vi.spyOn(window.craftdbApi.query, 'execute').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.query, 'execute').mockResolvedValue({
       queryId: 'q-trig',
       success: true,
       totalExecutionTimeMs: 2,
@@ -362,20 +362,20 @@ describe('Unit: TableSchemaDesigner UI Suite', () => {
       ],
     });
     const previewSpy = vi
-      .spyOn(window.craftdbApi.objects, 'generateTriggerDDL')
+      .spyOn(window.unwalldbApi.objects, 'generateTriggerDDL')
       .mockResolvedValue({
         success: true,
         sql: 'CREATE TRIGGER trg_users_update BEFORE UPDATE ON users FOR EACH ROW BEGIN SET NEW.updated_at = NOW(); END;',
       });
     const applySpy = vi
-      .spyOn(window.craftdbApi.objects, 'applyTrigger')
+      .spyOn(window.unwalldbApi.objects, 'applyTrigger')
       .mockResolvedValue({
         success: true,
         sqlExecuted: 'CREATE TRIGGER trg_users_update ...;',
         executionTimeMs: 3,
       });
     const dropSpy = vi
-      .spyOn(window.craftdbApi.objects, 'dropObject')
+      .spyOn(window.unwalldbApi.objects, 'dropObject')
       .mockResolvedValue({
         success: true,
         sqlExecuted: 'DROP TRIGGER trg_users_audit;',

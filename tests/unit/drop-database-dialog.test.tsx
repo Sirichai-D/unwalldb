@@ -109,8 +109,8 @@ describe('Unit: DropDatabaseDialog UI Suite', () => {
   });
 
   it('4. displays actionable error recovery alert when drop is blocked (PostgreSQL 55006)', async () => {
-    // Mock craftdbApi.database.dropDatabase to return error 55006
-    (window as any).craftdbApi = {
+    // Mock unwalldbApi.database.dropDatabase to return error 55006
+    (window as any).unwalldbApi = {
       database: {
         dropDatabase: vi.fn().mockResolvedValue({
           success: false,

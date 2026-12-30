@@ -17,7 +17,7 @@ const tab = (environment: 'dev' | 'prod'): WorkspaceTab => ({
   isDirty: false,
 });
 
-const api = () => window.craftdbApi;
+const api = () => window.unwalldbApi;
 const userRuns = () => vi.mocked(api().query.execute).mock.calls.map((c) => c[0]).filter((o) => !/sqlite_master/.test(o.sql));
 const flushFrame = () => act(() => new Promise((r) => requestAnimationFrame(() => r(undefined))));
 
@@ -101,7 +101,7 @@ describe('SQLEditorPane: pre-flight check', () => {
   });
 
   it('offers Deep Review while AI is on and a provider is set up', async () => {
-    window.localStorage.setItem('craftdb:ai-enabled', '1');
+    window.localStorage.setItem('unwalldb:ai-enabled', '1');
     await api().ai.setActive({ providerId: 'builtin-ollama', model: 'llama3.2' });
     await open('DROP TABLE t;');
     await run();

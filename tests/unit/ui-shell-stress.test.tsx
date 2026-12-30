@@ -530,7 +530,7 @@ describe('UI Shell Adversarial Stress & Edge Case Test Suite', () => {
           expect(rootTheme).toBe('light');
         }
         // Verify IPC was called
-        expect(window.craftdbApi.theme.setTheme).toHaveBeenCalledWith(mode);
+        expect(window.unwalldbApi.theme.setTheme).toHaveBeenCalledWith(mode);
       }
 
       const elapsedMs = performance.now() - startTime;
@@ -539,7 +539,7 @@ describe('UI Shell Adversarial Stress & Edge Case Test Suite', () => {
 
     it('Stress: responds cleanly to 50 rapid OS system theme change events', () => {
       let osListener: ((isDark: boolean) => void) | undefined;
-      (window.craftdbApi.theme.onSystemThemeChange as any).mockImplementation(
+      (window.unwalldbApi.theme.onSystemThemeChange as any).mockImplementation(
         (cb: (isDark: boolean) => void) => {
           osListener = cb;
           return () => {};
@@ -568,7 +568,7 @@ describe('UI Shell Adversarial Stress & Edge Case Test Suite', () => {
   describe('5. Window Controls Stress & Listener Cleanup', () => {
     it('Stress: rapidly fires maximize / unmaximize events and verifies glyph and title', async () => {
       let maximizeListener: ((isMax: boolean) => void) | undefined;
-      (window.craftdbApi.window.onMaximizeChange as any).mockImplementation(
+      (window.unwalldbApi.window.onMaximizeChange as any).mockImplementation(
         (cb: (isMax: boolean) => void) => {
           maximizeListener = cb;
           return () => {};
@@ -600,7 +600,7 @@ describe('UI Shell Adversarial Stress & Edge Case Test Suite', () => {
 
     it('Memory/Leak: unmounts WindowControls and ensures listener unsubscribe is executed', async () => {
       let unsubscribeCalled = false;
-      (window.craftdbApi.window.onMaximizeChange as any).mockImplementation(() => {
+      (window.unwalldbApi.window.onMaximizeChange as any).mockImplementation(() => {
         return () => {
           unsubscribeCalled = true;
         };
@@ -636,12 +636,12 @@ describe('UI Shell Adversarial Stress & Edge Case Test Suite', () => {
         fireEvent.click(closeBtn);
       }
 
-      expect(window.craftdbApi.window.minimize).toHaveBeenCalledTimes(20);
+      expect(window.unwalldbApi.window.minimize).toHaveBeenCalledTimes(20);
       // Because maximize toggles between maximize and unmaximize on each click:
       // 20 clicks = 10 maximize calls + 10 unmaximize calls
-      expect(window.craftdbApi.window.maximize).toHaveBeenCalledTimes(10);
-      expect(window.craftdbApi.window.unmaximize).toHaveBeenCalledTimes(10);
-      expect(window.craftdbApi.window.close).toHaveBeenCalledTimes(20);
+      expect(window.unwalldbApi.window.maximize).toHaveBeenCalledTimes(10);
+      expect(window.unwalldbApi.window.unmaximize).toHaveBeenCalledTimes(10);
+      expect(window.unwalldbApi.window.close).toHaveBeenCalledTimes(20);
     });
   });
 

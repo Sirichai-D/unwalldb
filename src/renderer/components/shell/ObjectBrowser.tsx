@@ -44,8 +44,8 @@ export const ObjectBrowser: React.FC<ObjectBrowserProps> = ({
     setIsLoading(true);
     setError(null);
     try {
-      if (window.craftdbApi?.table?.listObjects) {
-        const list = await window.craftdbApi.table.listObjects(sessionId, database);
+      if (window.unwalldbApi?.table?.listObjects) {
+        const list = await window.unwalldbApi.table.listObjects(sessionId, database);
         setObjects(list.filter((o) => o.kind === 'table' || o.kind === 'collection'));
       } else {
         setObjects([]);

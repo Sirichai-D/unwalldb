@@ -20,20 +20,20 @@ const schema = (table: string) => ({
 
 beforeEach(() => {
   window.localStorage.clear();
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['main']);
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['main']);
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
     { id: 'p1', name: 'Local', dialect: 'sqlite', filePath: ':memory:', database: 'main' },
   ] as any);
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
-  vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
+  vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([
     { name: 'alpha', kind: 'table' },
     { name: 'beta', kind: 'table' },
   ] as any);
   load = vi
-    .spyOn(window.craftdbApi.designer, 'getTableSchema')
+    .spyOn(window.unwalldbApi.designer, 'getTableSchema')
     .mockImplementation(async (_s, _d, table) => schema(table) as any);
   apply = vi
-    .spyOn(window.craftdbApi.designer, 'applySchemaDiff')
+    .spyOn(window.unwalldbApi.designer, 'applySchemaDiff')
     .mockResolvedValue({ success: true, executedCount: 1 } as any);
 });
 afterEach(() => vi.restoreAllMocks());
@@ -48,7 +48,7 @@ const ctrlS = () => act(async () => void fireEvent.keyDown(window, { key: 's', c
 const nameOfColumn = (tabId: string, i = 1) => designer(tabId).getByTestId(`col-name-${i}`) as HTMLInputElement;
 const rename = (tabId: string, value: string) =>
   act(async () => void fireEvent.change(nameOfColumn(tabId), { target: { value } }));
-const isMarkedDirty = () => vi.mocked(window.craftdbApi.window.setUnsaved).mock.lastCall?.[0];
+const isMarkedDirty = () => vi.mocked(window.unwalldbApi.window.setUnsaved).mock.lastCall?.[0];
 const appliedSql = () => apply.mock.calls.map((c: any) => c[1].join(';'));
 
 async function openApp() {
@@ -207,11 +207,11 @@ describe('Close prompt: Save on a designer tab', () => {
     await openApp();
     await design('alpha');
     await rename(TAB_A, 'headline');
-    const calls = vi.mocked(window.craftdbApi.window.onCloseRequest).mock.calls;
+    const calls = vi.mocked(window.unwalldbApi.window.onCloseRequest).mock.calls;
     await act(async () => calls[calls.length - 1][0]());
     await click('unsaved-save-btn');
     expect(appliedSql()).toHaveLength(1);
-    expect(window.craftdbApi.window.confirmClose).toHaveBeenCalledTimes(1);
+    expect(window.unwalldbApi.window.confirmClose).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -226,7 +226,7 @@ describe('Structure subview inside a table tab', () => {
       Object.defineProperty(HTMLElement.prototype, prop, { configurable: true, value: 800 });
     }
     order.length = 0;
-    vi.spyOn(window.craftdbApi.table, 'queryTableData').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockResolvedValue({
       rows: [{ id: 1, title: 'first' }],
       columns: [
         { name: 'id', type: 'INTEGER', nullable: false, isPrimaryKey: true },
@@ -238,7 +238,7 @@ describe('Structure subview inside a table tab', () => {
       limit: 100,
       executionTimeMs: 1,
     } as any);
-    applyData = vi.spyOn(window.craftdbApi.table, 'applyTableChanges').mockImplementation(async () => {
+    applyData = vi.spyOn(window.unwalldbApi.table, 'applyTableChanges').mockImplementation(async () => {
       order.push('data');
       return { success: true, appliedCount: 1, statements: [] };
     });
@@ -381,7 +381,7 @@ describe('Data view follows a structure change applied from Structure', () => {
       Object.defineProperty(HTMLElement.prototype, prop, { configurable: true, value: 800 });
     }
     columns = ['id', 'title'];
-    data = vi.spyOn(window.craftdbApi.table, 'queryTableData').mockImplementation(async () => ({
+    data = vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockImplementation(async () => ({
       rows: [Object.fromEntries(columns.map((c) => [c, c === 'id' ? 1 : `${c}-value`]))],
       columns: columns.map((c) => ({ name: c, type: 'TEXT', nullable: true, isPrimaryKey: c === 'id' })),
       primaryKeys: ['id'],
@@ -390,7 +390,7 @@ describe('Data view follows a structure change applied from Structure', () => {
       limit: 100,
       executionTimeMs: 1,
     }) as any);
-    vi.spyOn(window.craftdbApi.table, 'applyTableChanges').mockResolvedValue({ success: true, appliedCount: 1, statements: [] });
+    vi.spyOn(window.unwalldbApi.table, 'applyTableChanges').mockResolvedValue({ success: true, appliedCount: 1, statements: [] });
     apply.mockImplementation(async () => {
       columns = ['id', 'title', 'col_3'];
       return { success: true, executedCount: 1 };

@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
- * 2.3: Cancel of a grid load on real servers. Needs throwaway servers in CRAFTDB_TEST_MYSQL_URL /
- * CRAFTDB_TEST_PG_URL; creates and drops the view `craftdb_slow_view` in craftdb_stress_tmp.
+ * 2.3: Cancel of a grid load on real servers. Needs throwaway servers in UNWALLDB_TEST_MYSQL_URL /
+ * UNWALLDB_TEST_PG_URL; creates and drops the view `unwalldb_slow_view` in unwalldb_stress_tmp.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { ConnectionManager } from '../../src/main/services/connection/connection-manager';
@@ -9,20 +9,20 @@ import { TableManager } from '../../src/main/services/table/table-manager';
 
 vi.setConfig({ testTimeout: 20_000, hookTimeout: 30_000 });
 
-const DB = 'craftdb_stress_tmp';
-const VIEW = 'craftdb_slow_view';
+const DB = 'unwalldb_stress_tmp';
+const VIEW = 'unwalldb_slow_view';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const TARGETS = {
   mysql: {
-    url: process.env.CRAFTDB_TEST_MYSQL_URL,
+    url: process.env.UNWALLDB_TEST_MYSQL_URL,
     view: `CREATE VIEW ${VIEW} AS SELECT 1 AS id, SLEEP(8) AS s`,
     // the statement itself, not this look at the list
     running: `SELECT COUNT(*) AS n FROM information_schema.processlist WHERE info LIKE '%${VIEW}%' AND info NOT LIKE '%processlist%'`,
     slow: 'SELECT SLEEP(1.5) AS s',
   },
   postgres: {
-    url: process.env.CRAFTDB_TEST_PG_URL,
+    url: process.env.UNWALLDB_TEST_PG_URL,
     view: `CREATE VIEW ${VIEW} AS SELECT 1 AS id, pg_sleep(8)::text AS s`,
     running: `SELECT COUNT(*) AS n FROM pg_stat_activity WHERE state = 'active' AND query LIKE '%${VIEW}%' AND query NOT LIKE '%pg_stat_activity%'`,
     slow: 'SELECT pg_sleep(1.5)',

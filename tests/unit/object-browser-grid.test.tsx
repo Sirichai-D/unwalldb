@@ -14,7 +14,7 @@ const items = () => screen.queryAllByTestId(/^ob-row-/).map((el) => el.textConte
 const item = (name: string) => screen.getByTestId(`ob-row-${name}`);
 const search = (value: string) => fireEvent.change(screen.getByTestId('object-browser-search'), { target: { value } });
 const objects = (list: object[]) => {
-  (window.craftdbApi.table as any).listObjects = vi.fn().mockResolvedValue(list);
+  (window.unwalldbApi.table as any).listObjects = vi.fn().mockResolvedValue(list);
 };
 
 async function page(dialect: 'mysql' | 'postgres' | 'mongodb', list: object[]) {
@@ -124,7 +124,7 @@ describe('Sidebar: the Tables folder', () => {
 
   beforeEach(async () => {
     onOpenObjectBrowser.mockClear();
-    const { connection } = window.craftdbApi;
+    const { connection } = window.unwalldbApi;
     vi.spyOn(connection, 'listProfiles').mockResolvedValue([
       { id: 'p1', name: 'Alpha', dialect: 'mysql', host: 'h', port: 1, username: 'u' },
     ] as any);

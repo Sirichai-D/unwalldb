@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * D10: a PostgreSQL dump restores into a database that keeps working, and tables outside `public`
- * transfer. Needs throwaway servers in CRAFTDB_TEST_PG_URL (and CRAFTDB_TEST_MYSQL_URL); creates and
- * drops only `craftdb_r4_*`.
+ * transfer. Needs throwaway servers in UNWALLDB_TEST_PG_URL (and UNWALLDB_TEST_MYSQL_URL); creates and
+ * drops only `unwalldb_r4_*`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -18,11 +18,11 @@ import { DataTransferService } from '../../src/main/services/transfer/data-trans
 vi.mock('electron', () => ({ dialog: {}, BrowserWindow: class {} }));
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
-const SHARED = 'craftdb_stress_tmp';
-const SRC = 'craftdb_r4_d10';
-const COPY = 'craftdb_r4_d10_copy';
-const pgUrl = process.env.CRAFTDB_TEST_PG_URL;
-const mysqlUrl = process.env.CRAFTDB_TEST_MYSQL_URL;
+const SHARED = 'unwalldb_stress_tmp';
+const SRC = 'unwalldb_r4_d10';
+const COPY = 'unwalldb_r4_d10_copy';
+const pgUrl = process.env.UNWALLDB_TEST_PG_URL;
+const mysqlUrl = process.env.UNWALLDB_TEST_MYSQL_URL;
 
 describe.skipIf(!pgUrl)('PostgreSQL dump and transfer', () => {
   let dir: string;
@@ -90,7 +90,7 @@ describe.skipIf(!pgUrl)('PostgreSQL dump and transfer', () => {
     batch.executeSqlFile({ sessionId, database, filePath: file });
 
   beforeEach(async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-d10-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-d10-'));
     file = path.join(dir, 'dump.sql');
     manager = new ConnectionManager();
     const logger = new HistoryLogger(path.join(dir, 'logs'));

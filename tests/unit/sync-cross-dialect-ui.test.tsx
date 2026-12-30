@@ -35,8 +35,8 @@ describe('Structure Sync between different database types', () => {
   });
 
   it('names the target connection and environment before executing', async () => {
-    (window as any).craftdbApi = {
-      ...window.craftdbApi,
+    (window as any).unwalldbApi = {
+      ...window.unwalldbApi,
       phase6: {
         compareStructure: vi.fn(async () => ({ success: true, items: [], totalDdlStatements: ['ALTER TABLE `a` ADD COLUMN `b` INT;'], executionTimeMs: 1 })),
         executeStructureSync: vi.fn(),

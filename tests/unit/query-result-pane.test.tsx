@@ -91,7 +91,7 @@ describe('Unit: QueryResultPane Component Suite', () => {
     expect(screen.getByTestId('query-error-message')).toHaveTextContent('syntax error near "FROM"');
   });
 
-  it('triggers window.craftdbApi.export.exportResult for xls, xlsx, csv, json, and sql formats', async () => {
+  it('triggers window.unwalldbApi.export.exportResult for xls, xlsx, csv, json, and sql formats', async () => {
     render(
       <QueryResultPane response={multiStatementResponse} dialect="mysql" tableName="orders_export" />
     );
@@ -105,7 +105,7 @@ describe('Unit: QueryResultPane Component Suite', () => {
         fireEvent.click(screen.getByTestId('export-btn'));
       });
 
-      expect(window.craftdbApi.export.exportResult).toHaveBeenLastCalledWith({
+      expect(window.unwalldbApi.export.exportResult).toHaveBeenLastCalledWith({
         format: fmt,
         rows: multiStatementResponse.results[0].rows,
         columns: ['id', 'name', 'amount'],

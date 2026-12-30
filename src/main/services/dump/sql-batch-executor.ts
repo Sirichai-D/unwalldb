@@ -229,15 +229,15 @@ export class SqlBatchExecutor {
       // everything; a savepoint keeps the other statements when errors are skipped
       const useSavepoint = dialect === 'postgres' && continueOnError && inTx && !PG_TX_CONTROL.test(sql);
       try {
-        if (useSavepoint) await runSql('SAVEPOINT craftdb_stmt;');
+        if (useSavepoint) await runSql('SAVEPOINT unwalldb_stmt;');
         try {
           await runSql(sql);
         } catch (err: any) {
-          if (useSavepoint) await runSql('ROLLBACK TO SAVEPOINT craftdb_stmt;').catch(() => {});
+          if (useSavepoint) await runSql('ROLLBACK TO SAVEPOINT unwalldb_stmt;').catch(() => {});
           // A version comment the server is too old for leaves nothing to run
           if (!(dialect === 'mysql' && err?.code === 'ER_EMPTY_QUERY')) throw err;
         }
-        if (useSavepoint) await runSql('RELEASE SAVEPOINT craftdb_stmt;');
+        if (useSavepoint) await runSql('RELEASE SAVEPOINT unwalldb_stmt;');
         succeededStatements++;
         if (/^(BEGIN|START\s+TRANSACTION)\b/i.test(sql)) scriptTxActive = inTx = true;
         else if (/^(COMMIT|END|ROLLBACK(?!(\s+(WORK|TRANSACTION))?\s+TO\b))\b/i.test(sql)) scriptTxActive = inTx = false;
@@ -264,16 +264,16 @@ export class SqlBatchExecutor {
       const useSavepoint =
         (dialect === 'sqlite' && !isInsert) || (dialect === 'postgres' && inTx);
       try {
-        if (useSavepoint) await runSql('SAVEPOINT craftdb_batch;');
+        if (useSavepoint) await runSql('SAVEPOINT unwalldb_batch;');
         await runSql(combinedSql);
-        if (useSavepoint) await runSql('RELEASE SAVEPOINT craftdb_batch;');
+        if (useSavepoint) await runSql('RELEASE SAVEPOINT unwalldb_batch;');
         executedStatements += items.length;
         succeededStatements += items.length;
       } catch {
         if (useSavepoint) {
           try {
-            await runSql('ROLLBACK TO SAVEPOINT craftdb_batch;');
-            await runSql('RELEASE SAVEPOINT craftdb_batch;');
+            await runSql('ROLLBACK TO SAVEPOINT unwalldb_batch;');
+            await runSql('RELEASE SAVEPOINT unwalldb_batch;');
           } catch {}
         }
         for (const item of items) {

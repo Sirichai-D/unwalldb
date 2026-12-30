@@ -6,20 +6,20 @@ import { ThemeProvider } from '../../src/renderer/contexts/ThemeContext';
 
 let api: any;
 function mock(environment: string) {
-  api = window.craftdbApi.objects;
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+  api = window.unwalldbApi.objects;
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
     { id: 'p1', name: 'Shop', dialect: 'postgres', database: 'shop', environment },
   ] as any);
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({
     sessionId: 's1',
     serverInfo: { dialect: 'postgres', currentDatabase: 'shop' },
   } as any);
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['shop']);
-  vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['shop']);
+  vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([
     { name: 'sales.orders', kind: 'table', schema: 'sales' },
   ] as any);
-  const real = window.craftdbApi.query.execute;
-  vi.spyOn(window.craftdbApi.query, 'execute').mockImplementation(async (req: any) =>
+  const real = window.unwalldbApi.query.execute;
+  vi.spyOn(window.unwalldbApi.query, 'execute').mockImplementation(async (req: any) =>
     String(req.sql).includes('pg_namespace')
       ? ({ success: true, results: [{ rows: [{ name: 'empty' }, { name: 'public' }, { name: 'sales' }, { name: 'a.b' }] }] } as any)
       : real(req)
@@ -85,7 +85,7 @@ describe('D15 schema picker', () => {
 
   it('suggests a public table in full, so the picked schema cannot take it over', async () => {
     mock('development');
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([
       { name: 'orders', kind: 'table', schema: 'public' },
     ] as any);
     await act(async () => void render(<ThemeProvider><App /></ThemeProvider>));

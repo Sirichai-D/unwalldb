@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * G3: Explain as a tree. SQLite uses a temp file; MySQL and PostgreSQL need throwaway servers in
- * CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL and create and drop only `craftdb_r6_g3`.
+ * UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL and create and drop only `unwalldb_r6_g3`.
  */
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import * as fs from 'node:fs';
@@ -16,15 +16,15 @@ import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 import { ProfileStore } from '../../src/main/services/storage/profile-store';
 import type { ExplainPlanNode, QueryExplainResponse } from '../../src/shared/types/query';
 
-const DB = 'craftdb_r6_g3';
-const SERVERS = { mysql: process.env.CRAFTDB_TEST_MYSQL_URL, postgres: process.env.CRAFTDB_TEST_PG_URL };
+const DB = 'unwalldb_r6_g3';
+const SERVERS = { mysql: process.env.UNWALLDB_TEST_MYSQL_URL, postgres: process.env.UNWALLDB_TEST_PG_URL };
 
 let dir: string;
 let manager: ConnectionManager;
 let executor: QueryExecutor;
 
 function setUp() {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-g3-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-g3-'));
   manager = new ConnectionManager({ profileStore: new ProfileStore({ storageDir: path.join(dir, 'profiles') }) });
   executor = new QueryExecutor(manager, new HistoryLogger(path.join(dir, 'logs')));
 }
@@ -97,7 +97,7 @@ describe.each(['mysql', 'postgres'] as const)('%s explain', (dialect) => {
 
     beforeAll(async () => {
       setUp();
-      adminId = await open(`g3-${dialect}-admin`, { ...server(), database: 'craftdb_stress_tmp' });
+      adminId = await open(`g3-${dialect}-admin`, { ...server(), database: 'unwalldb_stress_tmp' });
       await dropDb();
       await run(`CREATE DATABASE ${DB}`, adminId);
       sessionId = await open(`g3-${dialect}`, { ...server(), database: DB });

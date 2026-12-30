@@ -53,8 +53,8 @@ const click = (el: Element) => act(async () => void fireEvent.click(el));
 let save: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['one', 'two']);
-  save = vi.spyOn(window.craftdbApi.query, 'saveSqlFile').mockResolvedValue({ success: true, filePath: 'C:/q.sql' } as any);
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['one', 'two']);
+  save = vi.spyOn(window.unwalldbApi.query, 'saveSqlFile').mockResolvedValue({ success: true, filePath: 'C:/q.sql' } as any);
 });
 afterEach(() => {
   vi.useRealTimers();

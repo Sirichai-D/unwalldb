@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createElectronMock, CraftdbApi, CreateDatabaseOptions } from '../../mocks/electron-mock';
+import { createElectronMock, UnwalldbApi, CreateDatabaseOptions } from '../../mocks/electron-mock';
 import { createDatabaseFixtureHarness, DatabaseFixtureHarness } from '../../fixtures/database-fixtures';
 
 describe('Tier 1: Database Creation & Management Feature Coverage', () => {
-  let mockApi: CraftdbApi & { _mockState: any };
+  let mockApi: UnwalldbApi & { _mockState: any };
   let harness: DatabaseFixtureHarness;
 
   beforeEach(() => {
@@ -123,19 +123,19 @@ describe('Tier 1: Database Creation & Management Feature Coverage', () => {
     it('3.1 should generate ATTACH DATABASE statement with file path and alias', async () => {
       const ddl = await mockApi.database.generateCreateDDL('sqlite', {
         name: 'reporting_db',
-        filePath: 'C:/data/craftdb/reporting.db',
+        filePath: 'C:/data/unwalldb/reporting.db',
       });
       expect(ddl.isValid).toBe(true);
-      expect(ddl.sql).toBe('ATTACH DATABASE \'C:/data/craftdb/reporting.db\' AS "reporting_db";');
+      expect(ddl.sql).toBe('ATTACH DATABASE \'C:/data/unwalldb/reporting.db\' AS "reporting_db";');
     });
 
     it('3.2 should normalize Windows backslashes to forward slashes in ATTACH statement', async () => {
       const ddl = await mockApi.database.generateCreateDDL('sqlite', {
         name: 'win_db',
-        filePath: 'D:\\database_files\\craftdb\\local.db',
+        filePath: 'D:\\database_files\\unwalldb\\local.db',
       });
       expect(ddl.isValid).toBe(true);
-      expect(ddl.sql).toBe('ATTACH DATABASE \'D:/database_files/craftdb/local.db\' AS "win_db";');
+      expect(ddl.sql).toBe('ATTACH DATABASE \'D:/database_files/unwalldb/local.db\' AS "win_db";');
     });
 
     it('3.3 should attach database to active session via API', async () => {

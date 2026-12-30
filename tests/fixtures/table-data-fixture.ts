@@ -1,5 +1,5 @@
 /**
- * Table Data and Schema Test Fixtures for CraftDB Phase 2 E2E Tests
+ * Table Data and Schema Test Fixtures for UnwallDB Phase 2 E2E Tests
  * High-performance in-memory dataset generators and mock schema providers.
  */
 
@@ -462,7 +462,7 @@ export function generateMockRows(count: number, startId = 1): Record<string, any
     rows.push({
       id,
       name: `User ${id}`,
-      email: `user${id}@craftdb.dev`,
+      email: `user${id}@unwalldb.dev`,
       role: roles[id % roles.length],
       status: statuses[id % statuses.length],
       score: Math.round(((id * 1.73) % 100) * 100) / 100,

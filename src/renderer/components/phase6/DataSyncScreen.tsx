@@ -42,9 +42,9 @@ export function useDataSyncScreen({ isOpen, sessionId, database, initialTab, exe
 
   useEffect(() => {
     setSourceDbs([]);
-    if (!isOpen || !dataSourceSessionId || !window.craftdbApi?.connection?.listDatabases) return;
+    if (!isOpen || !dataSourceSessionId || !window.unwalldbApi?.connection?.listDatabases) return;
     let cancelled = false;
-    void window.craftdbApi.connection
+    void window.unwalldbApi.connection
       .listDatabases(dataSourceSessionId)
       .then((dbs) => {
         if (cancelled) return;
@@ -59,9 +59,9 @@ export function useDataSyncScreen({ isOpen, sessionId, database, initialTab, exe
 
   useEffect(() => {
     setTargetDbs([]);
-    if (!isOpen || !dataTargetSessionId || !window.craftdbApi?.connection?.listDatabases) return;
+    if (!isOpen || !dataTargetSessionId || !window.unwalldbApi?.connection?.listDatabases) return;
     let cancelled = false;
-    void window.craftdbApi.connection
+    void window.unwalldbApi.connection
       .listDatabases(dataTargetSessionId)
       .then((dbs) => {
         if (cancelled) return;
@@ -89,9 +89,9 @@ export function useDataSyncScreen({ isOpen, sessionId, database, initialTab, exe
   useEffect(() => {
     setSourceTables([]);
     setDataTableName('');
-    if (!isOpen || !dataSourceSessionId || !dataSourceDb || !window.craftdbApi?.table?.listObjects) return;
+    if (!isOpen || !dataSourceSessionId || !dataSourceDb || !window.unwalldbApi?.table?.listObjects) return;
     let cancelled = false;
-    void window.craftdbApi.table
+    void window.unwalldbApi.table
       .listObjects(dataSourceSessionId, dataSourceDb)
       .then((objs) => {
         if (cancelled) return;
@@ -108,8 +108,8 @@ export function useDataSyncScreen({ isOpen, sessionId, database, initialTab, exe
   }, [isOpen, dataSourceSessionId, dataSourceDb]);
 
   useEffect(() => {
-    if (!isOpen || !window.craftdbApi?.onJobProgress) return;
-    return window.craftdbApi.onJobProgress((ev) => {
+    if (!isOpen || !window.unwalldbApi?.onJobProgress) return;
+    return window.unwalldbApi.onJobProgress((ev) => {
       // the other sync screen reports on the same channel
       if (ev.kind === 'sync' && !['sync-structure', 'exec-structure-sync'].includes(ev.jobId)) {
         setSyncProgressPercent(ev.percent);
@@ -118,7 +118,7 @@ export function useDataSyncScreen({ isOpen, sessionId, database, initialTab, exe
     });
   }, [isOpen]);
 
-  const phase6Api = window.craftdbApi?.phase6;
+  const phase6Api = window.unwalldbApi?.phase6;
 
   // Data Sync handlers
   const handleCompareData = async () => {

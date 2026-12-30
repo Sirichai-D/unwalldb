@@ -70,11 +70,11 @@ export const TruncateTableModal: React.FC<TruncateTableModalProps> = ({
     setError(null);
 
     try {
-      if (!window.craftdbApi?.quickOps) {
+      if (!window.unwalldbApi?.quickOps) {
         throw new Error('QuickOps API is not available in environment.');
       }
 
-      const res = await window.craftdbApi.quickOps.truncateTable({
+      const res = await window.unwalldbApi.quickOps.truncateTable({
         sessionId,
         database,
         table,

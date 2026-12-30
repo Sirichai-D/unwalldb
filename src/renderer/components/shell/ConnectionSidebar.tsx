@@ -272,7 +272,7 @@ export const ConnectionSidebar: React.FC<ConnectionSidebarProps> = ({
 
   const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
     try {
-      const saved = typeof window !== 'undefined' ? window.localStorage?.getItem('craftdb:sidebar-width') : null;
+      const saved = typeof window !== 'undefined' ? window.localStorage?.getItem('unwalldb:sidebar-width') : null;
       const num = saved ? Number(saved) : 300;
       return Number.isFinite(num) && num >= 200 && num <= 600 ? num : 300;
     } catch {
@@ -329,7 +329,7 @@ export const ConnectionSidebar: React.FC<ConnectionSidebarProps> = ({
     const handleMouseUp = () => {
       setIsResizingSidebar(false);
       try {
-        window.localStorage?.setItem('craftdb:sidebar-width', String(sidebarWidth));
+        window.localStorage?.setItem('unwalldb:sidebar-width', String(sidebarWidth));
       } catch {}
     };
     window.addEventListener('mousemove', handleMouseMove);
@@ -392,17 +392,17 @@ export const ConnectionSidebar: React.FC<ConnectionSidebarProps> = ({
       let loadError: string | undefined;
 
       try {
-        if (window.craftdbApi?.table?.listObjects) {
-          objects = await window.craftdbApi.table.listObjects(sessionId, dbName);
+        if (window.unwalldbApi?.table?.listObjects) {
+          objects = await window.unwalldbApi.table.listObjects(sessionId, dbName);
         }
       } catch (err: any) {
         loadError = err?.message || String(err);
       }
 
-      if (objects.length === 0 && window.craftdbApi?.query?.execute) {
+      if (objects.length === 0 && window.unwalldbApi?.query?.execute) {
         try {
           if (profile.dialect === 'sqlite') {
-            const res = await window.craftdbApi.query.execute({
+            const res = await window.unwalldbApi.query.execute({
               sessionId,
               database: dbName,
               sql: `SELECT name, type FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY name;`,
@@ -415,7 +415,7 @@ export const ConnectionSidebar: React.FC<ConnectionSidebarProps> = ({
               }))
               .filter((o) => Boolean(o.name));
           } else if (profile.dialect === 'mysql') {
-            const res = await window.craftdbApi.query.execute({
+            const res = await window.unwalldbApi.query.execute({
               sessionId,
               database: dbName,
               sql: `SHOW FULL TABLES FROM \`${dbName.replace(/`/g, '``')}\`;`,
@@ -433,7 +433,7 @@ export const ConnectionSidebar: React.FC<ConnectionSidebarProps> = ({
               })
               .filter((o) => Boolean(o.name));
           } else if (profile.dialect === 'postgres') {
-            const res = await window.craftdbApi.query.execute({
+            const res = await window.unwalldbApi.query.execute({
               sessionId,
               database: dbName,
               sql: `SELECT table_schema, table_name AS name, table_type
@@ -465,9 +465,9 @@ ORDER BY CASE WHEN table_schema = 'public' THEN 0 ELSE 1 END, table_schema, tabl
         }
       }
 
-      if (objects.length === 0 && window.craftdbApi?.phase6?.buildERDiagram) {
+      if (objects.length === 0 && window.unwalldbApi?.phase6?.buildERDiagram) {
         try {
-          const erRes = await window.craftdbApi.phase6.buildERDiagram(sessionId, dbName);
+          const erRes = await window.unwalldbApi.phase6.buildERDiagram(sessionId, dbName);
           if (erRes.success && Array.isArray(erRes.nodes)) {
             objects = erRes.nodes.map((n) => ({ name: n.tableName, kind: 'table' }));
           }
@@ -668,15 +668,15 @@ ORDER BY CASE WHEN table_schema = 'public' THEN 0 ELSE 1 END, table_schema, tabl
       const profileId = await saveProfile(demoProfile);
       const { sessionId } = await connect(profileId);
 
-      if (window.craftdbApi?.query?.execute) {
-        const checkRes = await window.craftdbApi.query.execute({
+      if (window.unwalldbApi?.query?.execute) {
+        const checkRes = await window.unwalldbApi.query.execute({
           sessionId,
           database: 'main',
           sql: `SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';`,
         });
         const existingCount = checkRes.results?.[0]?.rows?.length ?? 0;
         if (existingCount === 0) {
-          await window.craftdbApi.query.execute({
+          await window.unwalldbApi.query.execute({
             sessionId,
             database: 'main',
             sql: `CREATE TABLE IF NOT EXISTS arablex_234 (id INTEGER PRIMARY KEY, crop TEXT NOT NULL, area_rai REAL);
@@ -2133,7 +2133,7 @@ ORDER BY CASE WHEN table_schema = 'public' THEN 0 ELSE 1 END, table_schema, tabl
                 }
                 onClick={async () => {
                   const nextName = renameNewName.trim();
-                  if (!nextName || !window.craftdbApi?.query?.execute) return;
+                  if (!nextName || !window.unwalldbApi?.query?.execute) return;
                   setObjectOpBusy(true);
                   try {
                     const { dialect } = renameTarget.profile;
@@ -2142,7 +2142,7 @@ ORDER BY CASE WHEN table_schema = 'public' THEN 0 ELSE 1 END, table_schema, tabl
                     const to = quoteObjectName(dialect, nextName);
                     const sql =
                       dialect === 'mysql' ? `RENAME TABLE ${from} TO ${to};` : `ALTER TABLE ${from} RENAME TO ${to};`;
-                    const res = await window.craftdbApi.query.execute({
+                    const res = await window.unwalldbApi.query.execute({
                       sessionId: renameTarget.sessionId,
                       database: renameTarget.dbName,
                       sql,
@@ -2237,13 +2237,13 @@ ORDER BY CASE WHEN table_schema = 'public' THEN 0 ELSE 1 END, table_schema, tabl
                 data-testid="btn-confirm-delete-object"
                 disabled={objectOpBusy}
                 onClick={async () => {
-                  if (!window.craftdbApi?.query?.execute) return;
+                  if (!window.unwalldbApi?.query?.execute) return;
                   setObjectOpBusy(true);
                   try {
                     const kindKeyword = deleteTarget.objectKind === 'view' ? 'VIEW' : 'TABLE';
                     const { dialect } = deleteTarget.profile;
                     const sql = `DROP ${kindKeyword} ${quoteObjectName(dialect, deleteTarget.objectName, deleteTarget.objectSchema)};`;
-                    const res = await window.craftdbApi.query.execute({
+                    const res = await window.unwalldbApi.query.execute({
                       sessionId: deleteTarget.sessionId,
                       database: deleteTarget.dbName,
                       sql,

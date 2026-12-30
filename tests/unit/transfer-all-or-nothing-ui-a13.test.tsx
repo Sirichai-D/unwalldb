@@ -23,7 +23,7 @@ const WARNING = 'transfer-lock-warning';
 
 describe('Transfer wizard: all or nothing', () => {
   const openOn = async (session: string) => {
-    window.craftdbApi.table.listObjects = vi.fn(async () => [{ name: 'users', kind: 'table' }]) as any;
+    window.unwalldbApi.table.listObjects = vi.fn(async () => [{ name: 'users', kind: 'table' }]) as any;
     render(
       <DataTransferWizard isOpen={true} sourceSessionId="s-src" sourceDatabase="src_db" availableTables={['users']} onClose={vi.fn()} />
     );
@@ -35,7 +35,7 @@ describe('Transfer wizard: all or nothing', () => {
     await act(async () => {
       fireEvent.click(screen.getByTestId('transfer-start-btn'));
     });
-    return vi.mocked(window.craftdbApi.dumpTransfer.transferData).mock.calls.at(-1)![0];
+    return vi.mocked(window.unwalldbApi.dumpTransfer.transferData).mock.calls.at(-1)![0];
   };
 
   it('is ticked when PostgreSQL tables will be dropped, warns, and is sent', async () => {

@@ -20,7 +20,7 @@ describe('Unit: ProfileStore never loses saved connections', () => {
   });
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-durability-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-durability-'));
     await open().saveProfile(profile('a'), 'secret-a');
   });
 

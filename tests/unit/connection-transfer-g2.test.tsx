@@ -8,7 +8,7 @@ const profile = { id: 'p1', name: 'Alpha', dialect: 'mysql', host: 'db', port: 3
 let connect: ReturnType<typeof vi.fn>;
 let save: ReturnType<typeof vi.fn>;
 
-const api = () => window.craftdbApi.connection as any;
+const api = () => window.unwalldbApi.connection as any;
 const click = (testId: string) => act(async () => void fireEvent.click(screen.getByTestId(testId)));
 const dbl = (testId: string) => act(async () => void fireEvent.doubleClick(screen.getByTestId(testId)));
 
@@ -77,7 +77,7 @@ describe('first connect without a password', () => {
 
 describe('the Connection menu', () => {
   it('exports the ticked connections to the picked file', async () => {
-    window.craftdbApi.dialog.pickSaveFile = vi.fn().mockResolvedValue({ canceled: false, filePath: 'out.json' });
+    window.unwalldbApi.dialog.pickSaveFile = vi.fn().mockResolvedValue({ canceled: false, filePath: 'out.json' });
     api().exportProfiles = vi.fn().mockResolvedValue({ count: 1 });
     await start();
     await click('toolbar-connection-menu-btn');
@@ -88,7 +88,7 @@ describe('the Connection menu', () => {
   });
 
   it('imports the ticked entries and reads the list again', async () => {
-    window.craftdbApi.dialog.pickOpenFile = vi.fn().mockResolvedValue({ canceled: false, filePath: 'in.json' });
+    window.unwalldbApi.dialog.pickOpenFile = vi.fn().mockResolvedValue({ canceled: false, filePath: 'in.json' });
     api().previewImport = vi.fn().mockResolvedValue([
       { name: 'Alpha', dialect: 'mysql', host: 'db', duplicate: true },
       { name: 'Beta', dialect: 'mysql', host: 'db2', duplicate: false },
@@ -108,7 +108,7 @@ describe('the Connection menu', () => {
   });
 
   it('shows why a file cannot be imported', async () => {
-    window.craftdbApi.dialog.pickOpenFile = vi.fn().mockResolvedValue({ canceled: false, filePath: 'in.json' });
+    window.unwalldbApi.dialog.pickOpenFile = vi.fn().mockResolvedValue({ canceled: false, filePath: 'in.json' });
     api().previewImport = vi.fn().mockRejectedValue(new Error('Unknown format version'));
     await start();
     await click('toolbar-connection-menu-btn');

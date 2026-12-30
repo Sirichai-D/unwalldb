@@ -8,11 +8,11 @@ import {
   createMockSQLiteProfile,
   createMockMongoProfile,
 } from '../../fixtures/database-fixtures';
-import { createElectronMock, CraftdbApi } from '../../mocks/electron-mock';
+import { createElectronMock, UnwalldbApi } from '../../mocks/electron-mock';
 
 describe('Tier 3: Multi-Session Lifecycle & Probe Concurrency', () => {
   let harness: DatabaseFixtureHarness;
-  let mockApi: CraftdbApi & { _mockState: any };
+  let mockApi: UnwalldbApi & { _mockState: any };
 
   beforeEach(() => {
     harness = createDatabaseFixtureHarness();

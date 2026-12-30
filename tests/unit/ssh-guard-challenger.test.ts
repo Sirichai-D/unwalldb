@@ -394,8 +394,8 @@ describe('Milestone 2 Challenger 1: SSH Tunnel, Stream Leaks & MongoDB Guard Emp
   // Requirement 6: Thai Unicode & Shell Meta-Character Passwords
   // =========================================================================
   describe('Thai Unicode & Shell Meta-Character Passwords through SSH', () => {
-    it('preserves Thai Unicode password (รหัสผ่าน_craftdb_ทดสอบ#555!@$) through SSH handshake', async () => {
-      const thaiPassword = 'รหัสผ่าน_craftdb_ทดสอบ#555!@$';
+    it('preserves Thai Unicode password (รหัสผ่าน_unwalldb_ทดสอบ#555!@$) through SSH handshake', async () => {
+      const thaiPassword = 'รหัสผ่าน_unwalldb_ทดสอบ#555!@$';
       const session = new SSHTunnelSession({
         enabled: true,
         host: 'bastion.test.internal',

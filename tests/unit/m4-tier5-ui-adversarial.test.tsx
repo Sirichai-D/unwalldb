@@ -465,7 +465,7 @@ describe('Tier 5 UI & Security Adversarial Stress Suite', () => {
       render(
         <ThemeProvider initialTheme="dark">
           <CustomTitlebar
-            title="craftdb - Test Title"
+            title="unwalldb - Test Title"
             environment="staging"
             connectionName="Staging Replica"
             target="Staging Replica / app_db"
@@ -474,7 +474,7 @@ describe('Tier 5 UI & Security Adversarial Stress Suite', () => {
         </ThemeProvider>
       );
 
-      expect(screen.getByTestId('titlebar-brand')).toHaveTextContent('craftdb - Test Title');
+      expect(screen.getByTestId('titlebar-brand')).toHaveTextContent('unwalldb - Test Title');
       const badge = screen.getByTestId('titlebar-env-badge');
       expect(badge).toHaveAttribute('data-env', 'staging');
       expect(badge).toHaveTextContent('staging');
@@ -487,9 +487,9 @@ describe('Tier 5 UI & Security Adversarial Stress Suite', () => {
     });
 
     it('4.2 ThemeContext safely handles corrupted/invalid localStorage preference', async () => {
-      window.localStorage.setItem('craftdb_theme_preference', 'malformed_neon_theme');
-      if (typeof window.craftdbApi?.theme?.getTheme === 'function') {
-        vi.spyOn(window.craftdbApi.theme, 'getTheme').mockResolvedValue('system');
+      window.localStorage.setItem('unwalldb_theme_preference', 'malformed_neon_theme');
+      if (typeof window.unwalldbApi?.theme?.getTheme === 'function') {
+        vi.spyOn(window.unwalldbApi.theme, 'getTheme').mockResolvedValue('system');
       }
 
       let currentTheme: string = '';
@@ -521,7 +521,7 @@ describe('Tier 5 UI & Security Adversarial Stress Suite', () => {
     beforeEach(() => {
       tempDir = path.join(
         os.tmpdir(),
-        `craftdb-m4-adversarial-${Date.now()}-${Math.random().toString(36).slice(2)}`
+        `unwalldb-m4-adversarial-${Date.now()}-${Math.random().toString(36).slice(2)}`
       );
       fs.mkdirSync(tempDir, { recursive: true });
     });

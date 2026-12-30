@@ -11,7 +11,7 @@ describe('Unit: Connection Adapters & Connection Manager', () => {
   let tempDir: string;
 
   beforeEach(() => {
-    tempDir = path.join(os.tmpdir(), `craftdb-unit-adapter-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    tempDir = path.join(os.tmpdir(), `unwalldb-unit-adapter-${Date.now()}-${Math.random().toString(36).slice(2)}`);
     fs.mkdirSync(tempDir, { recursive: true });
   });
 

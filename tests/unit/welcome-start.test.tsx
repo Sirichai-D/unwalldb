@@ -14,9 +14,9 @@ beforeAll(() => {
 let save: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   window.localStorage.clear();
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([]);
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([]);
   save = vi
-    .spyOn(window.craftdbApi.query, 'saveSqlFile')
+    .spyOn(window.unwalldbApi.query, 'saveSqlFile')
     .mockImplementation(async (p: any) => ({ success: true, filePath: p.filePath || 'D:\\q\\new.sql' }));
 });
 afterEach(() => vi.restoreAllMocks());
@@ -26,7 +26,7 @@ const click = (testId: string) => act(async () => void fireEvent.click(screen.ge
 const tabs = () => screen.queryAllByTestId(/^tab-item-/);
 const message = () => screen.getByTestId('status-message').textContent;
 const open = async (result: any) => {
-  vi.spyOn(window.craftdbApi.query, 'openSqlFile').mockImplementation(async () => {
+  vi.spyOn(window.unwalldbApi.query, 'openSqlFile').mockImplementation(async () => {
     if (result instanceof Error) throw result;
     return result;
   });
@@ -81,7 +81,7 @@ describe('Open SQL File', () => {
 
   it('opens nothing on Cancel', async () => {
     await open({ success: false, cancelled: true });
-    expect(window.craftdbApi.query.openSqlFile).toHaveBeenCalledTimes(1);
+    expect(window.unwalldbApi.query.openSqlFile).toHaveBeenCalledTimes(1);
     expect(tabs()).toHaveLength(0);
     expect(message()).not.toContain('failed');
   });
@@ -96,25 +96,25 @@ describe('Open SQL File', () => {
   });
 
   it('exports a result under the name of the file, without .sql', async () => {
-    vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+    vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
       { id: 'a', name: 'Files', dialect: 'sqlite', filePath: 'a.db', database: 'main' },
     ] as any);
-    vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({
       sessionId: 's1',
       serverInfo: { dialect: 'sqlite' },
     } as any);
-    vi.spyOn(window.craftdbApi.query, 'openSqlFile').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.query, 'openSqlFile').mockResolvedValue({
       success: true,
       filePath: 'D:\\q\\report.sql',
       content: 'SELECT 1;',
     });
-    vi.spyOn(window.craftdbApi.query, 'execute').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.query, 'execute').mockResolvedValue({
       queryId: 'q',
       success: true,
       totalExecutionTimeMs: 1,
       results: [{ statementIndex: 0, sql: 'SELECT 1;', rows: [{ n: 1 }], columns: [{ name: 'n', type: 'int' }], executionTimeMs: 1 }],
     } as any);
-    const exportResult = vi.spyOn(window.craftdbApi.export, 'exportResult');
+    const exportResult = vi.spyOn(window.unwalldbApi.export, 'exportResult');
     await start();
     await act(async () => void fireEvent.doubleClick(screen.getByTestId('sidebar-conn-a')));
     await click('welcome-open-sql-btn');
@@ -131,7 +131,7 @@ it('Quick SQLite is a button with an explanation while there are no connections'
 });
 
 it('Quick SQLite is a small link once there are connections', async () => {
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
     { id: 'a', name: 'Files', dialect: 'sqlite', filePath: 'a.db' },
   ] as any);
   await start();

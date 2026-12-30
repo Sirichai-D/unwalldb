@@ -32,11 +32,11 @@ const columns: Record<string, string[]> = {
 };
 
 async function renderPane(tables = ['customers', 'orders'], dialect: DatabaseDialect = 'mysql') {
-  vi.spyOn(window.craftdbApi.table, 'listObjects' as any).mockResolvedValue(
+  vi.spyOn(window.unwalldbApi.table, 'listObjects' as any).mockResolvedValue(
     tables.map((name) => ({ name, kind: 'table' }))
   );
   const schema = vi
-    .spyOn(window.craftdbApi.designer, 'getTableSchema' as any)
+    .spyOn(window.unwalldbApi.designer, 'getTableSchema' as any)
     .mockImplementation(async (...args: any[]) => ({
       columns: (columns[args[2]] ?? []).map((name) => ({ name })),
     }));
@@ -236,7 +236,7 @@ describe('G1 columns loaded when a statement needs them', () => {
   });
 
   it('drops columns that arrive after the database changed', async () => {
-    vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['db_a', 'db_b']);
+    vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['db_a', 'db_b']);
     const schema = await renderPane(tables);
     let late!: (value: unknown) => void;
     schema.mockImplementationOnce(() => new Promise((resolve) => (late = resolve)));

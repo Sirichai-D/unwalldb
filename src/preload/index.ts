@@ -3,7 +3,7 @@ import { contextBridge, ipcRenderer, IpcRendererEvent } from 'electron';
 import { IPC_CHANNELS } from '../shared/channels';
 import type { AiProviderInput, AiQueryRequest, AiSaveSettingsRequest, AiSetActiveRequest, AiTestConnectionRequest, AiThinking } from '../shared/types/ai';
 import type {
-  CraftdbApi,
+  UnwalldbApi,
   ThemeMode,
   PickOpenFileOptions,
   PickSaveFileOptions,
@@ -70,7 +70,7 @@ import type {
  * Secure contextBridge exposing only typed APIs to renderer.
  * Raw ipcRenderer is kept inaccessible from renderer context.
  */
-const craftdbApi: CraftdbApi = {
+const unwalldbApi: UnwalldbApi = {
   window: {
     minimize: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_MINIMIZE),
     maximize: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_MAXIMIZE),
@@ -357,4 +357,4 @@ const craftdbApi: CraftdbApi = {
   },
 };
 
-contextBridge.exposeInMainWorld('craftdbApi', craftdbApi);
+contextBridge.exposeInMainWorld('unwalldbApi', unwalldbApi);

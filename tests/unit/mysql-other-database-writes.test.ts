@@ -2,8 +2,8 @@
 /**
  * MySQL shares one connection per profile; its current database can be another one than the database
  * the user works in. Every write must reach the chosen database and leave a same-named table in the
- * connection's current database untouched. Needs a throwaway server in CRAFTDB_TEST_MYSQL_URL; creates
- * and drops the database `craftdb_decoy` and the table `w1_od` (and objects named `w1_od_*`) in craftdb_stress_tmp.
+ * connection's current database untouched. Needs a throwaway server in UNWALLDB_TEST_MYSQL_URL; creates
+ * and drops the database `unwalldb_decoy` and the table `w1_od` (and objects named `w1_od_*`) in unwalldb_stress_tmp.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -21,9 +21,9 @@ import { generateTableDDLDiff } from '../../src/shared/ddl/table-ddl';
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
-const URL_ = process.env.CRAFTDB_TEST_MYSQL_URL;
-const DB = 'craftdb_stress_tmp';
-const DECOY = 'craftdb_decoy';
+const URL_ = process.env.UNWALLDB_TEST_MYSQL_URL;
+const DB = 'unwalldb_stress_tmp';
+const DECOY = 'unwalldb_decoy';
 const T = 'w1_od';
 
 describe.skipIf(!URL_)('MySQL writes reach the chosen database, not the current one', () => {
@@ -46,7 +46,7 @@ describe.skipIf(!URL_)('MySQL writes reach the chosen database, not the current 
   const target = async () => (await run(`SELECT id, name FROM ${DB}.${T} ORDER BY id`)).rows;
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-otherdb-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-otherdb-'));
     manager = new ConnectionManager();
     logger = new HistoryLogger({ logDirectory: tempDir, logFileName: 'LogHistory.txt' });
     tables = new TableManager(manager, logger);

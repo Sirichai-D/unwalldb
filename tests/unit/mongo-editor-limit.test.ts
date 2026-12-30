@@ -38,7 +38,7 @@ function fakeMongo(total: number) {
 
 const dirs: string[] = [];
 function executorFor(adapter: MongoAdapter) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-mongo-limit-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-mongo-limit-'));
   dirs.push(dir);
   const session = { adapter, profile: { id: 'm', name: 'm', dialect: 'mongodb' } };
   const manager = { getSession: () => session, getSessionFor: () => session };

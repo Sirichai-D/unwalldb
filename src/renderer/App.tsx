@@ -143,22 +143,22 @@ const AppContent: React.FC = () => {
   // the query tabs' AI panels open the settings, and re-read them once it closes
   useEffect(() => {
     const open = () => setIsAiSettingsOpen(true);
-    window.addEventListener('craftdb:open-ai-settings', open);
-    return () => window.removeEventListener('craftdb:open-ai-settings', open);
+    window.addEventListener('unwalldb:open-ai-settings', open);
+    return () => window.removeEventListener('unwalldb:open-ai-settings', open);
   }, []);
   const closeAiSettings = useCallback(() => {
     setIsAiSettingsOpen(false);
-    window.dispatchEvent(new CustomEvent('craftdb:ai-config-changed'));
+    window.dispatchEvent(new CustomEvent('unwalldb:ai-config-changed'));
   }, []);
   const [appVersion, setAppVersion] = useState('');
   useEffect(() => {
-    void window.craftdbApi?.app?.getVersion().then(setAppVersion);
+    void window.unwalldbApi?.app?.getVersion().then(setAppVersion);
   }, []);
   // One quiet check, late enough not to compete with startup; failures show nothing
   const [update, setUpdate] = useState<{ version: string; url: string } | null>(null);
   useEffect(() => {
     const timer = setTimeout(() => {
-      window.craftdbApi?.app
+      window.unwalldbApi?.app
         ?.checkForUpdates?.()
         .then((result) => {
           if (result.status !== 'update-available') return;
@@ -475,7 +475,7 @@ const AppContent: React.FC = () => {
     // the message of an attempt that failed before
     updateStatusBar({ statusMessage: 'Ready' });
     try {
-      const res = await window.craftdbApi.query.openSqlFile();
+      const res = await window.unwalldbApi.query.openSqlFile();
       if (res.success && typeof res.content === 'string') {
         const { data, statusMessage } = readSqlFile({ content: res.content, filePath: res.filePath });
         const title = res.filePath?.split(/[/\\]/).pop() || 'SQL file';
@@ -654,7 +654,7 @@ const AppContent: React.FC = () => {
   const [connectionTransfer, setConnectionTransfer] = useState<ConnectionTransferRequest | null>(null);
   // A connect with a password that was never entered opens the connection to ask for it
   const askForSecrets = useCallback(async (profile: ConnectionProfile) => {
-    const missing = await window.craftdbApi.connection.missingSecrets(profile.id);
+    const missing = await window.unwalldbApi.connection.missingSecrets(profile.id);
     if (missing.length === 0) return false;
     setProfileToEdit(profile);
     setAskFor(missing);
@@ -1348,7 +1348,7 @@ const AppContent: React.FC = () => {
         version={appVersion}
         onAboutClick={() => setIsAboutOpen(true)}
         updateVersion={update?.version}
-        onUpdateClick={() => update && void window.craftdbApi.app.openReleasePage(update.url)}
+        onUpdateClick={() => update && void window.unwalldbApi.app.openReleasePage(update.url)}
         onUpdateDismiss={dismissUpdate}
       />
 

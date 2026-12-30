@@ -12,7 +12,7 @@ describe('Tier 4 Scenario 1: SQLite Full Local Workflow & Acceptance Criteria', 
 
   beforeEach(() => {
     const runId = crypto.randomUUID();
-    const tempDir = path.join(os.tmpdir(), `craftdb-e2e-${runId}`);
+    const tempDir = path.join(os.tmpdir(), `unwalldb-e2e-${runId}`);
     fs.mkdirSync(tempDir, { recursive: true });
 
     const mainDbPath = path.join(tempDir, 'main-workflow.db');
@@ -117,7 +117,7 @@ describe('Tier 4 Scenario 1: SQLite Full Local Workflow & Acceptance Criteria', 
     // Generate 100 customers
     const customerRows = Array.from({ length: 100 }, (_, i) => ({
       name: `Customer ${i + 1}`,
-      email: `customer_${i + 1}@craftdb.dev`,
+      email: `customer_${i + 1}@unwalldb.dev`,
       created_at: new Date(2026, 0, 1 + (i % 30)).toISOString(),
     }));
     const insertedCustomers = mainDb.insert('customers', customerRows);

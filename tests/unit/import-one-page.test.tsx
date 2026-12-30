@@ -26,18 +26,18 @@ let importData: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   previewImport = vi.fn(async () => preview());
   importData = vi.fn(async () => done);
-  const api = (window as any).craftdbApi;
-  (window as any).craftdbApi = {
+  const api = (window as any).unwalldbApi;
+  (window as any).unwalldbApi = {
     ...api,
     wizards: { previewImport, importData },
     dialog: { ...api.dialog, pickOpenFile: vi.fn(async () => ({ canceled: false, filePath: FILE })) },
   };
-  vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([
     { name: 'customers', kind: 'table' },
     { name: 'orders', kind: 'table' },
     { name: 'v_sales', kind: 'view' },
   ] as any);
-  vi.spyOn(window.craftdbApi.designer, 'getTableSchema').mockResolvedValue({
+  vi.spyOn(window.unwalldbApi.designer, 'getTableSchema').mockResolvedValue({
     columns: [
       { name: 'id', type: 'int', primaryKey: true },
       { name: 'name', type: 'varchar(50)', primaryKey: false },
@@ -120,7 +120,7 @@ describe('Import wizard on one page', () => {
   it('lists the tables of the database, not its views, under "Import Into Table"', async () => {
     await open();
     expect(screen.getByLabelText('Import Into Table')).toBe(tableSelect());
-    expect(window.craftdbApi.table.listObjects).toHaveBeenCalledWith('s1', 'shop');
+    expect(window.unwalldbApi.table.listObjects).toHaveBeenCalledWith('s1', 'shop');
     expect(Array.from(tableSelect().options, (o) => [o.value, o.textContent])).toEqual([
       ['', '-- Choose a table --'],
       ['customers', 'customers'],
@@ -133,7 +133,7 @@ describe('Import wizard on one page', () => {
   it('preselects the table it was opened from', async () => {
     await open('s1', 'orders');
     expect(tableSelect()).toHaveValue('orders');
-    expect(window.craftdbApi.designer.getTableSchema).toHaveBeenCalledWith('s1', 'shop', 'orders');
+    expect(window.unwalldbApi.designer.getTableSchema).toHaveBeenCalledWith('s1', 'shop', 'orders');
     expect(get('imp-wiz-map-row-0')).toHaveTextContent('id');
   });
 
@@ -142,12 +142,12 @@ describe('Import wizard on one page', () => {
     await click('imp-wiz-browse-btn');
     expect(tableSelect()).toHaveValue('');
     expect(query('imp-wiz-mapping-table')).not.toBeInTheDocument();
-    expect(window.craftdbApi.designer.getTableSchema).not.toHaveBeenCalled();
+    expect(window.unwalldbApi.designer.getTableSchema).not.toHaveBeenCalled();
     expectBlocked('Choose the target table.');
   });
 
   it('a database without tables says to create one first', async () => {
-    vi.mocked(window.craftdbApi.table.listObjects!).mockResolvedValue([] as any);
+    vi.mocked(window.unwalldbApi.table.listObjects!).mockResolvedValue([] as any);
     await open();
     await click('imp-wiz-browse-btn');
     expect(get('imp-wiz-no-tables')).toHaveTextContent(
@@ -159,7 +159,7 @@ describe('Import wizard on one page', () => {
 
   it('waits for the table list before Start, and says so', async () => {
     let resolveList: (v: any) => void = () => {};
-    vi.mocked(window.craftdbApi.table.listObjects!).mockReturnValue(new Promise((r) => (resolveList = r)));
+    vi.mocked(window.unwalldbApi.table.listObjects!).mockReturnValue(new Promise((r) => (resolveList = r)));
     await open();
     await click('imp-wiz-browse-btn');
     expect(tableSelect()).toBeDisabled();
@@ -494,7 +494,7 @@ describe('Import wizard on one page', () => {
   const holdSchema = () => {
     let resolve!: (v: any) => void;
     let reject!: (e: Error) => void;
-    vi.mocked(window.craftdbApi.designer.getTableSchema!).mockReturnValueOnce(
+    vi.mocked(window.unwalldbApi.designer.getTableSchema!).mockReturnValueOnce(
       new Promise((res, rej) => {
         resolve = res;
         reject = rej;
@@ -552,7 +552,7 @@ describe('Import wizard on one page', () => {
   });
 
   it('says why the tables could not be loaded instead of "no tables"', async () => {
-    vi.mocked(window.craftdbApi.table.listObjects!).mockRejectedValue(new Error('connection lost'));
+    vi.mocked(window.unwalldbApi.table.listObjects!).mockRejectedValue(new Error('connection lost'));
     await open();
     expect(get('imp-wiz-tables-error')).toHaveTextContent('Could not load the tables: connection lost');
     expect(query('imp-wiz-no-tables')).not.toBeInTheDocument();
@@ -574,7 +574,7 @@ describe('Import wizard on one page', () => {
   });
 
   it('a table whose columns come back empty cannot be imported into', async () => {
-    vi.mocked(window.craftdbApi.designer.getTableSchema!).mockResolvedValue({ columns: [] } as any);
+    vi.mocked(window.unwalldbApi.designer.getTableSchema!).mockResolvedValue({ columns: [] } as any);
     await openWithFile();
     await change(get('imp-wiz-target-table-select'), 'customers');
     expectBlocked('The table has no columns to import into.');
@@ -644,7 +644,7 @@ describe('Import wizard on one page', () => {
   });
 
   it('warns that a table without a primary key needs a Key that identifies one row', async () => {
-    vi.mocked(window.craftdbApi.designer.getTableSchema!).mockResolvedValue({
+    vi.mocked(window.unwalldbApi.designer.getTableSchema!).mockResolvedValue({
       columns: [
         { name: 'id', type: 'int', primaryKey: false },
         { name: 'name', type: 'text', primaryKey: false },

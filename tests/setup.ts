@@ -16,9 +16,9 @@ beforeEach(() => {
     window.localStorage.clear();
   }
 
-  // Polyfill window.craftdbApi in JSDOM renderer test environment
+  // Polyfill window.unwalldbApi in JSDOM renderer test environment
   if (typeof window !== 'undefined') {
-    (window as any).craftdbApi = createElectronMock();
+    (window as any).unwalldbApi = createElectronMock();
 
     // Polyfill matchMedia for theme detection in JSDOM
     if (!window.matchMedia) {

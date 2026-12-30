@@ -218,13 +218,13 @@ export const AdminDiagnosticsModal: React.FC<AdminDiagnosticsModalProps> = ({
   }, [historyResult, logFilter]);
 
   const handleRefreshMonitor = useCallback(async () => {
-    if (!window.craftdbApi?.phase6?.getServerMonitor || monitorLoadingRef.current === sessionId) return;
+    if (!window.unwalldbApi?.phase6?.getServerMonitor || monitorLoadingRef.current === sessionId) return;
     monitorLoadingRef.current = sessionId;
     setIsBusy(true);
     setErrorMsg(null);
     setKillStatus(null);
     try {
-      const res = await window.craftdbApi.phase6.getServerMonitor(
+      const res = await window.unwalldbApi.phase6.getServerMonitor(
         sessionId,
         database || undefined
       );
@@ -241,11 +241,11 @@ export const AdminDiagnosticsModal: React.FC<AdminDiagnosticsModalProps> = ({
 
   const handleKillProcess = useCallback(
     async (processId: string | number) => {
-      if (!window.craftdbApi?.phase6?.killProcess) return;
+      if (!window.unwalldbApi?.phase6?.killProcess) return;
       setIsBusy(true);
       setErrorMsg(null);
       try {
-        const res = await window.craftdbApi.phase6.killProcess(sessionId, processId);
+        const res = await window.unwalldbApi.phase6.killProcess(sessionId, processId);
         if (sessionIdRef.current !== sessionId) return;
         if (res.success) {
           setKillStatus(res.message || `Killed process ${processId}`);
@@ -272,11 +272,11 @@ export const AdminDiagnosticsModal: React.FC<AdminDiagnosticsModalProps> = ({
   }, [findIsRegex, findQuery]);
 
   const handleFindInDb = useCallback(async () => {
-    if (!findQuery.trim() || regexValidationError || !window.craftdbApi?.phase6?.findInDatabase) return;
+    if (!findQuery.trim() || regexValidationError || !window.unwalldbApi?.phase6?.findInDatabase) return;
     setIsBusy(true);
     setErrorMsg(null);
     try {
-      const res = await window.craftdbApi.phase6.findInDatabase({
+      const res = await window.unwalldbApi.phase6.findInDatabase({
         sessionId,
         database,
         query: findQuery,
@@ -294,12 +294,12 @@ export const AdminDiagnosticsModal: React.FC<AdminDiagnosticsModalProps> = ({
   }, [sessionId, database, findQuery, findIsRegex, findCaseSensitive]);
 
   const handleCreateBackup = useCallback(async () => {
-    if (!window.craftdbApi?.phase6?.createBackup) return;
+    if (!window.unwalldbApi?.phase6?.createBackup) return;
     setIsBusy(true);
     setErrorMsg(null);
     setRestoreResult(null);
     try {
-      const res = await window.craftdbApi.phase6.createBackup({
+      const res = await window.unwalldbApi.phase6.createBackup({
         sessionId,
         database,
         comment: backupComment || undefined,
@@ -315,7 +315,7 @@ export const AdminDiagnosticsModal: React.FC<AdminDiagnosticsModalProps> = ({
   }, [sessionId, database, backupComment, backupFilePath]);
 
   const handleRestoreBackup = useCallback(async () => {
-    if (!window.craftdbApi?.phase6?.restoreBackup) return;
+    if (!window.unwalldbApi?.phase6?.restoreBackup) return;
     const warning =
       (restoreDropExisting ? '\n\nExisting tables with the same names will be deleted.' : '') +
       '\n\nBackups hold tables, data, indexes and triggers only, not views, routines, events or grants. Older backup files may hold no triggers.';
@@ -324,7 +324,7 @@ export const AdminDiagnosticsModal: React.FC<AdminDiagnosticsModalProps> = ({
     setErrorMsg(null);
     setBackupResult(null);
     try {
-      const res = await window.craftdbApi.phase6.restoreBackup({
+      const res = await window.unwalldbApi.phase6.restoreBackup({
         sessionId,
         database,
         filePath: restoreFilePath,
@@ -347,11 +347,11 @@ export const AdminDiagnosticsModal: React.FC<AdminDiagnosticsModalProps> = ({
   }, []);
 
   const handleManagePrivilege = useCallback(async () => {
-    if (!window.craftdbApi?.phase6?.managePrivilege) return;
+    if (!window.unwalldbApi?.phase6?.managePrivilege) return;
     setIsBusy(true);
     setErrorMsg(null);
     try {
-      const res = await window.craftdbApi.phase6.managePrivilege({
+      const res = await window.unwalldbApi.phase6.managePrivilege({
         sessionId,
         action: privAction,
         username: privUsername,
@@ -382,11 +382,11 @@ export const AdminDiagnosticsModal: React.FC<AdminDiagnosticsModalProps> = ({
   ]);
 
   const handleRefreshHistoryLog = useCallback(async () => {
-    if (!window.craftdbApi?.phase6?.getHistoryLogs) return;
+    if (!window.unwalldbApi?.phase6?.getHistoryLogs) return;
     setIsBusy(true);
     setErrorMsg(null);
     try {
-      const res = await window.craftdbApi.phase6.getHistoryLogs();
+      const res = await window.unwalldbApi.phase6.getHistoryLogs();
       setHistoryResult(res);
       if (!res.success && res.error) setErrorMsg(res.error);
     } catch (err: any) {
@@ -397,11 +397,11 @@ export const AdminDiagnosticsModal: React.FC<AdminDiagnosticsModalProps> = ({
   }, []);
 
   const handleClearHistoryLog = useCallback(async () => {
-    if (!window.craftdbApi?.phase6?.clearHistoryLogs) return;
+    if (!window.unwalldbApi?.phase6?.clearHistoryLogs) return;
     setIsBusy(true);
     setErrorMsg(null);
     try {
-      const res = await window.craftdbApi.phase6.clearHistoryLogs();
+      const res = await window.unwalldbApi.phase6.clearHistoryLogs();
       if (res.success) {
         setHistoryResult((prev) => ({
           success: true,
@@ -433,8 +433,8 @@ export const AdminDiagnosticsModal: React.FC<AdminDiagnosticsModalProps> = ({
   }, [inTab, isActive, connected, handleRefreshMonitor, handleRefreshHistoryLog]);
 
   const handlePickBackupSave = async () => {
-    if (isBusy || !window.craftdbApi?.dialog?.pickSaveFile) return;
-    const picked = await window.craftdbApi.dialog.pickSaveFile({
+    if (isBusy || !window.unwalldbApi?.dialog?.pickSaveFile) return;
+    const picked = await window.unwalldbApi.dialog.pickSaveFile({
       title: 'Save Snapshot Backup',
       defaultPath: `${database || 'database'}_snapshot.dbbak`,
       filters: [
@@ -446,8 +446,8 @@ export const AdminDiagnosticsModal: React.FC<AdminDiagnosticsModalProps> = ({
   };
 
   const handlePickRestoreOpen = async () => {
-    if (isBusy || !window.craftdbApi?.dialog?.pickOpenFile) return;
-    const picked = await window.craftdbApi.dialog.pickOpenFile({
+    if (isBusy || !window.unwalldbApi?.dialog?.pickOpenFile) return;
+    const picked = await window.unwalldbApi.dialog.pickOpenFile({
       title: 'Select Snapshot Backup to Restore',
       filters: [
         { name: 'UnwallDB Snapshot (*.dbbak)', extensions: ['dbbak'] },

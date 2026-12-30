@@ -23,9 +23,9 @@ describe('New table: the database it is created in', () => {
   });
 
   it('with no database in view, asks for one before Apply and creates the table there', async () => {
-    vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['shop_db', 'hr_db']);
+    vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['shop_db', 'hr_db']);
     const apply = vi
-      .spyOn(window.craftdbApi.designer, 'applySchemaDiff')
+      .spyOn(window.unwalldbApi.designer, 'applySchemaDiff')
       .mockResolvedValue({ success: true, executedCount: 1 });
     render(<TableSchemaDesigner tab={newTableTab()} />);
 

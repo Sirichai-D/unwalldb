@@ -191,8 +191,8 @@ describe('Unit: Phase 6 UI Modals (AdminDiagnosticsModal & SyncAndModelingModal)
   beforeEach(() => {
     vi.clearAllMocks();
     mockPhase6Api = createMockPhase6Api();
-    (window as any).craftdbApi = {
-      ...(window as any).craftdbApi,
+    (window as any).unwalldbApi = {
+      ...(window as any).unwalldbApi,
       phase6: mockPhase6Api,
     };
   });

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { BackupCleanupDialog } from '../../src/renderer/components/dialogs/BackupCleanupDialog';
 
-const api = () => window.craftdbApi;
+const api = () => window.unwalldbApi;
 const dropped = () => vi.mocked(api().query.execute).mock.calls.map((c) => c[0]);
 
 async function open(dialect: 'mysql' | 'postgres' = 'mysql', onDropped = vi.fn()) {

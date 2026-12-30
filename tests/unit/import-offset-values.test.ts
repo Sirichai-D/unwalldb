@@ -25,7 +25,7 @@ const TYPES = {
 
 describe('Import of values that carry a UTC offset', () => {
   let dir: string;
-  beforeEach(() => (dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-import-offset-'))));
+  beforeEach(() => (dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-import-offset-'))));
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
   /** Import against a stub session on a +07:00 server; returns the SQL it ran. No database is involved. */

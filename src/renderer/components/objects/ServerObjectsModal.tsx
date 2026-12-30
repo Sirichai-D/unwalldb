@@ -163,12 +163,12 @@ export const ServerObjectsModal: React.FC<ServerObjectsModalProps> = ({
   }, [isOpen, dialect, initialTab]);
 
   useEffect(() => {
-    if (!isOpen || !sessionId || !database || !window.craftdbApi?.table?.listObjects) {
+    if (!isOpen || !sessionId || !database || !window.unwalldbApi?.table?.listObjects) {
       setAvailableTables([]);
       return;
     }
     let cancelled = false;
-    void window.craftdbApi.table
+    void window.unwalldbApi.table
       .listObjects(sessionId, database)
       .then((objs) => {
         if (cancelled) return;
@@ -188,9 +188,9 @@ export const ServerObjectsModal: React.FC<ServerObjectsModalProps> = ({
   const [schema, setSchema] = useState<string>(initialSchema || 'public');
 
   useEffect(() => {
-    if (!isOpen || dialect !== 'postgres' || !sessionId || !window.craftdbApi?.query?.execute) return;
+    if (!isOpen || dialect !== 'postgres' || !sessionId || !window.unwalldbApi?.query?.execute) return;
     let cancelled = false;
-    void window.craftdbApi.query
+    void window.unwalldbApi.query
       .execute({
         sessionId,
         database: database || undefined,
@@ -219,7 +219,7 @@ export const ServerObjectsModal: React.FC<ServerObjectsModalProps> = ({
     return dialect === 'postgres' && schemaKnown && typed && !typed.includes('.') ? `${schema}.${typed}` : typed;
   };
 
-  const objectsApi = window.craftdbApi?.objects;
+  const objectsApi = window.unwalldbApi?.objects;
   const definitionKind =
     initialTab === 'views' ? 'view' : initialTab === 'routines' ? 'routine' : initialTab === 'triggers' ? 'trigger' : null;
   const showDefinition = Boolean(objectName && definitionKind && activeTab === initialTab);

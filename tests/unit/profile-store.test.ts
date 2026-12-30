@@ -13,7 +13,7 @@ describe('Unit: ProfileStore Encryption & Storage', () => {
   beforeEach(() => {
     tempDir = path.join(
       os.tmpdir(),
-      `craftdb-unit-store-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      `unwalldb-unit-store-${Date.now()}-${Math.random().toString(36).slice(2)}`
     );
     fs.mkdirSync(tempDir, { recursive: true });
     store = new ProfileStore({ storageDir: tempDir });
@@ -94,7 +94,7 @@ describe('Unit: ProfileStore Encryption & Storage', () => {
   });
 
   it('encrypts and decrypts Thai Unicode and special character passwords with byte fidelity', async () => {
-    const thaiPassword = 'รหัสผ่าน_craftdb_ทดสอบ#555!@$';
+    const thaiPassword = 'รหัสผ่าน_unwalldb_ทดสอบ#555!@$';
     const profile: ConnectionProfile = {
       id: 'thai-prof',
       name: 'Thai Connection',

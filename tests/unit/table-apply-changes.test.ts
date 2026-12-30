@@ -27,7 +27,7 @@ const DDL = {
   ],
 } as const;
 
-const URLS = { mysql: process.env.CRAFTDB_TEST_MYSQL_URL, postgres: process.env.CRAFTDB_TEST_PG_URL, sqlite: 'file' };
+const URLS = { mysql: process.env.UNWALLDB_TEST_MYSQL_URL, postgres: process.env.UNWALLDB_TEST_PG_URL, sqlite: 'file' };
 
 for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
   const url = URLS[dialect];
@@ -37,7 +37,7 @@ for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
     let tables: TableManager;
     let tempDir: string;
     let sessionId: string;
-    const database = dialect === 'sqlite' ? 'main' : 'craftdb_stress_tmp';
+    const database = dialect === 'sqlite' ? 'main' : 'unwalldb_stress_tmp';
 
     const sql = (s: string, p?: any[]) => manager.getSession(sessionId)!.adapter.query<any>(s, p);
     const rows = async (table: string, order: string) => (await sql(`SELECT * FROM ${table} ORDER BY ${order}`)).rows;
@@ -45,7 +45,7 @@ for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
       tables.applyTableChanges({ sessionId, database, table, operations });
 
     beforeEach(async () => {
-      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-apply-changes-'));
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-apply-changes-'));
       manager = new ConnectionManager();
       const u = dialect === 'sqlite' ? undefined : new URL(url!);
       const file = path.join(tempDir, 'ac.sqlite');

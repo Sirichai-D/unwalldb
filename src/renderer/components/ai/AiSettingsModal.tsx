@@ -81,7 +81,7 @@ export const AiSettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
 
   useEffect(() => {
     let alive = true;
-    window.craftdbApi.ai.getConfig().then(
+    window.unwalldbApi.ai.getConfig().then(
       (loaded) => {
         if (!alive) return;
         setConfig(loaded);
@@ -129,7 +129,7 @@ export const AiSettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
     setRowModels((all) => ({ ...all, [providerId]: { loading: true } }));
     let next: RowModels;
     try {
-      const res = await window.craftdbApi.ai.fetchModels(providerId);
+      const res = await window.unwalldbApi.ai.fetchModels(providerId);
       next = !res.ok
         ? { loading: false, error: res.error || 'Could not fetch models' }
         : res.models.length === 0
@@ -184,7 +184,7 @@ export const AiSettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
   /** A model picked in the table is remembered for that provider; Active puts it in use */
   const pickRowModel = (p: AiProviderSummary, model: string) =>
     runSave(
-      () => window.craftdbApi.ai.setProviderModel({ providerId: p.id, model }),
+      () => window.unwalldbApi.ai.setProviderModel({ providerId: p.id, model }),
       () => `${p.name}: ${model} saved. Click Active to use it`
     );
 
@@ -196,7 +196,7 @@ export const AiSettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
     setTestStatus(null);
     let status: Status;
     try {
-      const res = await window.craftdbApi.ai.testConnection({
+      const res = await window.unwalldbApi.ai.testConnection({
         providerId: inUse.id,
         model: config.settings.model,
         timeoutSec,
@@ -216,7 +216,7 @@ export const AiSettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
   const saveSettings = () => {
     if (!draft) return;
     return runSave(
-      () => window.craftdbApi.ai.saveSettings({ timeoutSec, schemaPolicy: draft.schemaPolicy }),
+      () => window.unwalldbApi.ai.saveSettings({ timeoutSec, schemaPolicy: draft.schemaPolicy }),
       (saved) => {
         setDraft(draftOf(saved.settings));
         return 'Settings saved';
@@ -228,7 +228,7 @@ export const AiSettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
     if (!config) return;
     clearTest();
     return runSave(
-      () => window.craftdbApi.ai.setActive({ providerId: p.id, model }),
+      () => window.unwalldbApi.ai.setActive({ providerId: p.id, model }),
       (saved) => {
         // An unsaved timeout stays; the policy only when it had to change
         if (saved.settings.schemaPolicy !== config.settings.schemaPolicy) {
@@ -263,7 +263,7 @@ export const AiSettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
     setCheckStatus(null);
     let status: Status;
     try {
-      const res = await window.craftdbApi.ai.checkProvider(formInput(form));
+      const res = await window.unwalldbApi.ai.checkProvider(formInput(form));
       status = res.ok
         ? { ok: true, text: `Connected: ${res.models.length} model${res.models.length === 1 ? '' : 's'} found` }
         : { ok: false, text: res.error || 'Connection failed' };
@@ -316,7 +316,7 @@ export const AiSettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
     setBusy(true);
     setFormError('');
     try {
-      const res = await window.craftdbApi.ai.saveProvider(formInput(form));
+      const res = await window.unwalldbApi.ai.saveProvider(formInput(form));
       if (res.ok) {
         setConfig(res.config);
         // Its URL or key may have changed, so what was fetched and tested no longer holds
@@ -337,7 +337,7 @@ export const AiSettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
     setBusy(true);
     setDeleteError('');
     try {
-      const res = await window.craftdbApi.ai.deleteProvider(id);
+      const res = await window.unwalldbApi.ai.deleteProvider(id);
       if (res.ok) {
         setConfig(res.config);
         clearRowModels(id);

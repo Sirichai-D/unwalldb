@@ -15,16 +15,16 @@ let find: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   window.localStorage.clear();
   let sessions = 0;
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
     { id: 'p1', name: 'Local', dialect: 'sqlite', filePath: 'a.db', database: 'main' },
   ] as any);
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockImplementation(
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockImplementation(
     async () => ({ sessionId: `s${++sessions}`, serverInfo: { dialect: 'sqlite' } }) as any
   );
-  vi.spyOn(window.craftdbApi.connection, 'disconnect').mockResolvedValue(undefined as any);
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['main', 'other']);
-  vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([{ name: 'alpha', kind: 'table' }] as any);
-  find = vi.spyOn(window.craftdbApi.phase6, 'findInDatabase').mockResolvedValue({
+  vi.spyOn(window.unwalldbApi.connection, 'disconnect').mockResolvedValue(undefined as any);
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['main', 'other']);
+  vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([{ name: 'alpha', kind: 'table' }] as any);
+  find = vi.spyOn(window.unwalldbApi.phase6, 'findInDatabase').mockResolvedValue({
     success: true,
     query: 'ann',
     totalMatches: 1,

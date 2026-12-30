@@ -20,7 +20,7 @@ describe('Unit: ProfileStore "save password" switched off', () => {
   });
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-save-password-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-save-password-'));
   });
 
   afterEach(() => {

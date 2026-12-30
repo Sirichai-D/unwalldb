@@ -15,8 +15,8 @@
  * (CONNECTION_* and the log handlers write the app's own files, not a database.)
  * OBJECTS_RUN_AGGREGATION cannot write: its builder accepts only reading stages.
  *
- * Needs throwaway servers in CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL; creates and drops only
- * objects prefixed `craftdb_r2_`. There is no MongoDB test server: a recording adapter stands in.
+ * Needs throwaway servers in UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL; creates and drops only
+ * objects prefixed `unwalldb_r2_`. There is no MongoDB test server: a recording adapter stands in.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { EventEmitter } from 'node:events';
@@ -42,16 +42,16 @@ import { AdminDiagnosticsService } from '../../src/main/services/admin/admin-dia
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
 /** Where the servers are reached; this file works in a database of its own */
-const SHARED = 'craftdb_stress_tmp';
-const DB = 'craftdb_r2_ro_db';
-const T = 'craftdb_r2_ro';
-const VIEW = 'craftdb_r2_ro_view';
-const FN = 'craftdb_r2_ro_fn';
-const PROC = 'craftdb_r2_ro_proc';
-const USER = 'craftdb_r2_ro_user';
-const NEWDB = 'craftdb_r2_ro_newdb';
+const SHARED = 'unwalldb_stress_tmp';
+const DB = 'unwalldb_r2_ro_db';
+const T = 'unwalldb_r2_ro';
+const VIEW = 'unwalldb_r2_ro_view';
+const FN = 'unwalldb_r2_ro_fn';
+const PROC = 'unwalldb_r2_ro_proc';
+const USER = 'unwalldb_r2_ro_user';
+const NEWDB = 'unwalldb_r2_ro_newdb';
 /** The only database DATABASE_DROP is aimed at: this file's own, never the shared one */
-const DOOMED = 'craftdb_r2_ro_doomed';
+const DOOMED = 'unwalldb_r2_ro_doomed';
 const BLOCKED = /Blocked by Read-Only mode/;
 
 /** The call must be refused: a thrown error or a result that is not a success, naming Read-Only */
@@ -99,8 +99,8 @@ const serverProfile = (url: string, database: string) => {
 };
 
 const TARGETS = [
-  { dialect: 'mysql' as const, url: process.env.CRAFTDB_TEST_MYSQL_URL },
-  { dialect: 'postgres' as const, url: process.env.CRAFTDB_TEST_PG_URL },
+  { dialect: 'mysql' as const, url: process.env.UNWALLDB_TEST_MYSQL_URL },
+  { dialect: 'postgres' as const, url: process.env.UNWALLDB_TEST_PG_URL },
   { dialect: 'sqlite' as const, url: 'file' },
 ];
 
@@ -168,11 +168,11 @@ for (const { dialect, url } of TARGETS) {
         data,
         otherData: dialect === 'postgres' ? (await other(`SELECT * FROM ${T} ORDER BY id`)).rows : [],
         columns: await rows(`SELECT table_name, column_name FROM information_schema.columns
-          WHERE ${schema} AND table_name LIKE 'craftdb_r2_ro%' ORDER BY 1, 2`),
+          WHERE ${schema} AND table_name LIKE 'unwalldb_r2_ro%' ORDER BY 1, 2`),
         routines: await rows(`SELECT routine_name FROM information_schema.routines
-          WHERE routine_name LIKE 'craftdb_r2_ro%' ORDER BY 1`),
+          WHERE routine_name LIKE 'unwalldb_r2_ro%' ORDER BY 1`),
         triggers: await rows(`SELECT trigger_name FROM information_schema.triggers
-          WHERE trigger_name LIKE 'craftdb_r2_ro%' ORDER BY 1`),
+          WHERE trigger_name LIKE 'unwalldb_r2_ro%' ORDER BY 1`),
         users: await rows(dialect === 'mysql'
           ? `SELECT user FROM mysql.user WHERE user = '${USER}'`
           : `SELECT rolname FROM pg_roles WHERE rolname = '${USER}'`),
@@ -186,7 +186,7 @@ for (const { dialect, url } of TARGETS) {
     };
 
     beforeAll(async () => {
-      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-ro-'));
+      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-ro-'));
       manager = new ConnectionManager();
       s = services(manager, dir);
       await ownDatabase(`DROP DATABASE IF EXISTS ${DB}`);
@@ -317,7 +317,7 @@ for (const { dialect, url } of TARGETS) {
         ['PHASE6_KILL_PROCESS', () => s.admin.killProcess(ro, 999999999)],
         ['PHASE6_MANAGE_PRIVILEGE', () =>
           s.admin.managePrivilege({
-            sessionId: ro, action: 'create_user', username: USER, password: 'craftdb_test',
+            sessionId: ro, action: 'create_user', username: USER, password: 'unwalldb_test',
             privileges: ['SELECT'], applyImmediately: true,
           })]
       );
@@ -508,7 +508,7 @@ describe('Read-Only profile (mongodb, recording adapter)', () => {
   let ro: string;
 
   beforeAll(async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-ro-mongo-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-ro-mongo-'));
     manager = new ConnectionManager({ adapterFactory: () => new FakeMongo() as any });
     s = services(manager, dir);
     await manager.saveProfile({

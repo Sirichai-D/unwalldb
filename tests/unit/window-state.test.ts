@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { fitToScreens, readWindowState, writeWindowState } from '../../src/main/window-state';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-winstate-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-winstate-'));
 const file = path.join(dir, 'window-state.json');
 afterEach(() => fs.rmSync(file, { force: true }));
 

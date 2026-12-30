@@ -9,9 +9,9 @@ import { ProfileStore } from '../../src/main/services/storage/profile-store';
 import { QueryExecutor } from '../../src/main/services/query/query-executor';
 import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 
-const url = process.env.CRAFTDB_TEST_MONGO_URL;
-const A = 'craftdb_r3_a'; // the profile's database
-const B = 'craftdb_r3_b'; // the one selected in the UI
+const url = process.env.UNWALLDB_TEST_MONGO_URL;
+const A = 'unwalldb_r3_a'; // the profile's database
+const B = 'unwalldb_r3_b'; // the one selected in the UI
 
 describe.skipIf(!url)('MongoDB: commands go to the selected database', () => {
   let tempDir: string;
@@ -31,7 +31,7 @@ describe.skipIf(!url)('MongoDB: commands go to the selected database', () => {
   };
 
   beforeAll(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-mongo-db-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-mongo-db-'));
     raw = await new MongoClient(url!).connect();
     manager = new ConnectionManager({ profileStore: new ProfileStore({ storageDir: tempDir }) });
     executor = new QueryExecutor(manager, new HistoryLogger({ logDirectory: tempDir }));

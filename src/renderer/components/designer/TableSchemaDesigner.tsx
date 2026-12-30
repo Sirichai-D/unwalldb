@@ -284,7 +284,7 @@ export const TableSchemaDesigner: React.FC<TableSchemaDesignerProps> = ({
   useEffect(() => {
     if (!needsDatabase) return;
     let alive = true;
-    window.craftdbApi.connection
+    window.unwalldbApi.connection
       .listDatabases(sessionId)
       .then((dbs) => {
         if (!alive) return;
@@ -337,9 +337,9 @@ export const TableSchemaDesigner: React.FC<TableSchemaDesignerProps> = ({
     let isMounted = true;
     const wouldLoseEdits = () => hasEditsRef.current;
     const nothingToLoad = originalRef.current === null && !hasExistingTable;
-    if (isActive && !initialSchema && !nothingToLoad && !wouldLoseEdits() && window.craftdbApi?.designer) {
+    if (isActive && !initialSchema && !nothingToLoad && !wouldLoseEdits() && window.unwalldbApi?.designer) {
       if (!originalRef.current) setIsLoading(true);
-      window.craftdbApi.designer
+      window.unwalldbApi.designer
         .getTableSchema(sessionId, database, savedNameRef.current)
         .then((schema) => {
           if (isMounted && schema && !wouldLoseEdits()) {
@@ -367,7 +367,7 @@ export const TableSchemaDesigner: React.FC<TableSchemaDesignerProps> = ({
   const handleApplyChanges = useCallback(async (): Promise<boolean> => {
     if (applyInFlightRef.current) return applyInFlightRef.current;
 
-    if (!window.craftdbApi?.designer?.applySchemaDiff) {
+    if (!window.unwalldbApi?.designer?.applySchemaDiff) {
       setStatusMessage({ text: 'Designer API not available', type: 'error' });
       return false;
     }
@@ -417,7 +417,7 @@ export const TableSchemaDesigner: React.FC<TableSchemaDesignerProps> = ({
       setStatusMessage(null);
 
       try {
-        const res = await window.craftdbApi.designer.applySchemaDiff(sessionId, executableStatements, database);
+        const res = await window.unwalldbApi.designer.applySchemaDiff(sessionId, executableStatements, database);
         if (res.success) {
           const saved = schemaAfterApply(dialect, originalSchema, shownSchema);
           // A renamed PostgreSQL table stays in its schema, which the typed name may not repeat

@@ -92,7 +92,7 @@ export async function readPostgresStructure(session: ActiveSession, name: string
   const before = [...schemas].map((schema) => `CREATE SCHEMA IF NOT EXISTS ${pgName(schema)}`);
   for (const e of enums) {
     before.push(
-      `DO $craftdb$ BEGIN CREATE TYPE ${e.name} AS ENUM (${e.labels}); EXCEPTION WHEN duplicate_object THEN NULL; END $craftdb$`
+      `DO $unwalldb$ BEGIN CREATE TYPE ${e.name} AS ENUM (${e.labels}); EXCEPTION WHEN duplicate_object THEN NULL; END $unwalldb$`
     );
   }
 

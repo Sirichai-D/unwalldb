@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createElectronMock, CraftdbApi } from '../../mocks/electron-mock';
+import { createElectronMock, UnwalldbApi } from '../../mocks/electron-mock';
 import {
   createDatabaseFixtureHarness,
   DatabaseFixtureHarness,
@@ -9,7 +9,7 @@ import {
 } from '../../fixtures/database-fixtures';
 
 describe('Tier 4 Scenario 3: Database Management & DDL Preview Across Dialects', () => {
-  let mockApi: CraftdbApi & { _mockState: any };
+  let mockApi: UnwalldbApi & { _mockState: any };
   let harness: DatabaseFixtureHarness;
 
   beforeEach(() => {
@@ -52,12 +52,12 @@ describe('Tier 4 Scenario 3: Database Management & DDL Preview Across Dialects',
   it('4.3.3 should generate valid SQLite creation & attach DDL preview (acceptance scenario)', async () => {
     const preview = await mockApi.database.generateCreateDDL('sqlite', {
       name: 'main_db',
-      filePath: 'D:/data/craftdb.sqlite',
+      filePath: 'D:/data/unwalldb.sqlite',
     });
 
     expect(preview.isValid).toBe(true);
     expect(preview.dialect).toBe('sqlite');
-    expect(preview.sql).toBe("ATTACH DATABASE 'D:/data/craftdb.sqlite' AS \"main_db\";");
+    expect(preview.sql).toBe("ATTACH DATABASE 'D:/data/unwalldb.sqlite' AS \"main_db\";");
   });
 
   it('4.3.4 should execute generated MySQL DDL statement against live session and verify catalog update', async () => {

@@ -72,12 +72,12 @@ function useOptionalConnection(): ConnectionContextValue | null {
 }
 
 const toLf = (text: string) => text.replace(/\r\n?/g, '\n');
-const AI_ENABLED_KEY = 'craftdb:ai-enabled';
+const AI_ENABLED_KEY = 'unwalldb:ai-enabled';
 /** Count a result cut at the row limit by itself; on unless turned off */
-const AUTO_COUNT_KEY = 'craftdb:auto-count';
+const AUTO_COUNT_KEY = 'unwalldb:auto-count';
 
-const HISTORY_KEY = 'craftdb:query-history';
-const SNIPPETS_KEY = 'craftdb:saved-queries';
+const HISTORY_KEY = 'unwalldb:query-history';
+const SNIPPETS_KEY = 'unwalldb:saved-queries';
 
 /** `masked` entries had a password replaced, so running them again would set it to *** */
 const toEnvironment = (tag?: string): EnvironmentType => {
@@ -169,7 +169,7 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
 
   const [resultPaneHeight, setResultPaneHeight] = useState<number>(() => {
     try {
-      const saved = typeof window !== 'undefined' ? window.localStorage?.getItem('craftdb:query-result-height') : null;
+      const saved = typeof window !== 'undefined' ? window.localStorage?.getItem('unwalldb:query-result-height') : null;
       const num = saved ? Number(saved) : 280;
       return Number.isFinite(num) && num >= 200 && num <= 600 ? num : 280;
     } catch {
@@ -261,7 +261,7 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
       setIsResizingResult(false);
       resizeStartRef.current = null;
       try {
-        window.localStorage?.setItem('craftdb:query-result-height', String(resultPaneHeight));
+        window.localStorage?.setItem('unwalldb:query-result-height', String(resultPaneHeight));
       } catch {}
     };
     window.addEventListener('mousemove', handleMouseMove);
@@ -329,18 +329,18 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
     if (!sessionId) return;
     return () => {
       connectionDbRef.current = undefined;
-      window.craftdbApi?.query?.releaseEditor?.(sessionId, tab.id)?.catch(() => {});
+      window.unwalldbApi?.query?.releaseEditor?.(sessionId, tab.id)?.catch(() => {});
     };
   }, [sessionId, tab.id]);
 
   // Load database catalog for the selected session
   useEffect(() => {
     let cancelled = false;
-    if (!sessionId || !window.craftdbApi?.connection?.listDatabases) {
+    if (!sessionId || !window.unwalldbApi?.connection?.listDatabases) {
       return;
     }
 
-    window.craftdbApi.connection
+    window.unwalldbApi.connection
       .listDatabases(sessionId)
       .then((dbs) => {
         if (!cancelled && isMountedRef.current && Array.isArray(dbs)) {
@@ -520,7 +520,7 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
     void guardedSwitch('database', change, () => {
       // now, not at the next run: until then the transaction would keep its locks
       connectionDbRef.current = undefined;
-      window.craftdbApi?.query?.releaseEditor?.(sessionId, tab.id)?.catch(() => {});
+      window.unwalldbApi?.query?.releaseEditor?.(sessionId, tab.id)?.catch(() => {});
       change();
     });
   };
@@ -542,9 +542,9 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
       let views: string[] = [];
       const estimates: Record<string, number | undefined> = {};
 
-      if (typeof window.craftdbApi?.table?.listObjects === 'function') {
+      if (typeof window.unwalldbApi?.table?.listObjects === 'function') {
         try {
-          const objs = await window.craftdbApi.table.listObjects(sessionId, database || '');
+          const objs = await window.unwalldbApi.table.listObjects(sessionId, database || '');
           if (Array.isArray(objs)) {
             tables = objs.filter((o) => o.kind === 'table' || o.kind === 'collection').map((o) => o.name);
             views = objs.filter((o) => o.kind === 'view').map((o) => o.name);
@@ -574,10 +574,10 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
     const columns = columnsRef.current;
     const known = columns.get(table);
     if (known) return Array.isArray(known) ? undefined : known;
-    if (!sessionId || typeof window.craftdbApi?.designer?.getTableSchema !== 'function') return;
+    if (!sessionId || typeof window.unwalldbApi?.designer?.getTableSchema !== 'function') return;
     const load = (async () => {
       try {
-        const schema = await window.craftdbApi.designer.getTableSchema(sessionId, database || '', table);
+        const schema = await window.unwalldbApi.designer.getTableSchema(sessionId, database || '', table);
         columns.set(table, schema?.columns?.map((c) => c.name) ?? []);
       } catch {
         columns.set(table, []);
@@ -612,7 +612,7 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
 
   const executeSqlNow = useCallback(
     async (targetSql: string, confirmedDangerous = false, isRetry = false) => {
-      if (!targetSql.trim() || !window.craftdbApi?.query?.execute) {
+      if (!targetSql.trim() || !window.unwalldbApi?.query?.execute) {
         return;
       }
 
@@ -639,7 +639,7 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
 
       try {
         connectionDbRef.current = database || connectionDbRef.current || activeProfile?.database;
-        const res = await window.craftdbApi.query.execute({
+        const res = await window.unwalldbApi.query.execute({
           queryId,
           sessionId,
           editorId: tab.id,
@@ -756,7 +756,7 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
     workspaceCtx?.updateStatusBar({ isQueryRunning: true, statusMessage: 'Explaining...' });
     try {
       connectionDbRef.current = database || connectionDbRef.current || activeProfile?.database;
-      const res = await window.craftdbApi.query.explain({
+      const res = await window.unwalldbApi.query.explain({
         queryId,
         sessionId,
         editorId: tab.id,
@@ -817,7 +817,7 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
 
   const handleExplain = useCallback(() => {
     const targetSql = resolveTargetSql();
-    if (!targetSql.trim() || isRunning || !window.craftdbApi?.query?.explain) {
+    if (!targetSql.trim() || isRunning || !window.unwalldbApi?.query?.explain) {
       return;
     }
     editorRef.current?.closeCompletion();
@@ -847,9 +847,9 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
   );
 
   const handleOpenSqlFile = useCallback(async () => {
-    if (!window.craftdbApi?.query?.openSqlFile) return;
+    if (!window.unwalldbApi?.query?.openSqlFile) return;
     try {
-      const res = await window.craftdbApi.query.openSqlFile();
+      const res = await window.unwalldbApi.query.openSqlFile();
       if (!isMountedRef.current) return;
       if (res.success && typeof res.content === 'string') {
         const file = { content: res.content, filePath: res.filePath };
@@ -870,14 +870,14 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
 
   /** Writes to the tab's file, or asks for one; false if the text is still not all saved */
   const saveSqlFile = async (saveAs: boolean): Promise<boolean> => {
-    if (!window.craftdbApi?.query?.saveSqlFile) return false;
+    if (!window.unwalldbApi?.query?.saveSqlFile) return false;
     const text = sqlRef.current;
     const { data, title } = tabRef.current;
     const filePath = typeof data?.filePath === 'string' ? data.filePath : undefined;
     // a title can hold a connection name, and that can hold what a file name cannot; or it is a file name
     const defaultFileName = filePath ?? `${(title || 'query').replace(/\.sql$/i, '').replace(/[\\/:*?"<>|]/g, '_')}.sql`;
     try {
-      const res = await window.craftdbApi.query.saveSqlFile({
+      const res = await window.unwalldbApi.query.saveSqlFile({
         content: data?.crlf ? text.replace(/\r?\n/g, '\r\n') : text,
         filePath: saveAs ? undefined : filePath,
         defaultFileName,
@@ -924,8 +924,8 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
 
   const handleCancel = useCallback(async () => {
     const qid = activeQueryIdRef.current;
-    if (!qid || !window.craftdbApi?.query?.cancel) return;
-    await window.craftdbApi.query.cancel(qid);
+    if (!qid || !window.unwalldbApi?.query?.cancel) return;
+    await window.unwalldbApi.query.cancel(qid);
   }, []);
 
   const handleFormat = useCallback(() => {
@@ -1581,7 +1581,7 @@ export const SQLEditorPane: React.FC<SQLEditorPaneProps> = ({ tab, initialSql })
           getTargetSql={resolveTargetSql}
           getExplainNodes={getExplainNodes}
           onApply={applyAiSql}
-          onOpenSettings={() => window.dispatchEvent(new CustomEvent('craftdb:open-ai-settings'))}
+          onOpenSettings={() => window.dispatchEvent(new CustomEvent('unwalldb:open-ai-settings'))}
           onClose={() => setAiEnabled(false)}
           fixRequest={aiFixRequest}
         />

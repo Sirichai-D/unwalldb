@@ -79,8 +79,8 @@ describe('binary cells are read-only', () => {
 
   it('names a binary key in hex when Apply fails, and sends the bytes themselves', async () => {
     const applyTableChanges = vi.fn(async () => ({ success: false, failedIndex: 0, error: 'boom', appliedCount: 0 }));
-    const api = (window as any).craftdbApi;
-    (window as any).craftdbApi = { ...api, table: { ...api.table, applyTableChanges } };
+    const api = (window as any).unwalldbApi;
+    (window as any).unwalldbApi = { ...api, table: { ...api.table, applyTableChanges } };
     grid([{ id: bytes(), payload: null, note: 'a' }]);
     fireEvent.doubleClick(cell(0, 'note'));
     fireEvent.change(editor()!, { target: { value: 'b' } });
@@ -185,8 +185,8 @@ describe('binary text is hex everywhere', () => {
 describe('binary values in spreadsheet export', () => {
   it('hands the writer hex, truncated as hex rather than as JSON', async () => {
     const exportResult = vi.fn(async () => ({ success: true, rowCount: 1, filePath: 'f' }));
-    const api = (window as any).craftdbApi;
-    (window as any).craftdbApi = { ...api, export: { ...api.export, exportResult } };
+    const api = (window as any).unwalldbApi;
+    (window as any).unwalldbApi = { ...api, export: { ...api.export, exportResult } };
     const response = {
       queryId: 'q',
       success: true,

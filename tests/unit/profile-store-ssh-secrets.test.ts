@@ -43,7 +43,7 @@ describe('Unit: ProfileStore SSH secrets', () => {
     fs.writeFileSync(file('profiles.json'), JSON.stringify(profiles), 'utf8');
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-ssh-secrets-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-ssh-secrets-'));
   });
 
   afterEach(() => {

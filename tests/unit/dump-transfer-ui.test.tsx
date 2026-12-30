@@ -41,7 +41,7 @@ describe('Unit: Phase 4/6 Staged UI Wizards (DumpSql, ExecuteSql, DataTransfer)'
       fireEvent.click(screen.getByTestId('dump-start-btn'));
     });
 
-    expect(window.craftdbApi.dumpTransfer.dumpSql).toHaveBeenCalledWith(
+    expect(window.unwalldbApi.dumpTransfer.dumpSql).toHaveBeenCalledWith(
       expect.objectContaining({
         sessionId: 'sess-1',
         database: 'sample_db',
@@ -76,7 +76,7 @@ describe('Unit: Phase 4/6 Staged UI Wizards (DumpSql, ExecuteSql, DataTransfer)'
       fireEvent.click(screen.getByTestId('exec-start-btn'));
     });
 
-    expect(window.craftdbApi.dumpTransfer.executeSqlFile).toHaveBeenCalledWith(
+    expect(window.unwalldbApi.dumpTransfer.executeSqlFile).toHaveBeenCalledWith(
       expect.objectContaining({
         sessionId: 'sess-1',
         database: 'main',
@@ -113,7 +113,7 @@ describe('Unit: Phase 4/6 Staged UI Wizards (DumpSql, ExecuteSql, DataTransfer)'
       fireEvent.click(screen.getByTestId('transfer-start-btn'));
     });
 
-    expect(window.craftdbApi.dumpTransfer.transferData).toHaveBeenCalledWith(
+    expect(window.unwalldbApi.dumpTransfer.transferData).toHaveBeenCalledWith(
       expect.objectContaining({
         sourceSessionId: 'sess-src',
         sourceDatabase: 'src_db',
@@ -131,7 +131,7 @@ describe('Unit: Phase 4/6 Staged UI Wizards (DumpSql, ExecuteSql, DataTransfer)'
   });
 
   it('DataTransferWizard lists the tables of a source database picked after opening, not the opening ones', async () => {
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockImplementation(async (_s: string, db: string) =>
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockImplementation(async (_s: string, db: string) =>
       (db === 'other_db' ? ['customers', 'orders'] : ['users']).map((name) => ({ name, kind: 'table' }) as any)
     );
     render(
@@ -153,7 +153,7 @@ describe('Unit: Phase 4/6 Staged UI Wizards (DumpSql, ExecuteSql, DataTransfer)'
     await act(async () => {
       fireEvent.click(screen.getByTestId('transfer-start-btn'));
     });
-    expect(window.craftdbApi.dumpTransfer.transferData).toHaveBeenCalledWith(
+    expect(window.unwalldbApi.dumpTransfer.transferData).toHaveBeenCalledWith(
       expect.objectContaining({ sourceDatabase: 'other_db', tables: ['customers', 'orders'] })
     );
   });
@@ -162,23 +162,23 @@ describe('Unit: Phase 4/6 Staged UI Wizards (DumpSql, ExecuteSql, DataTransfer)'
     let progressCb: ((p: any) => void) | null = null;
     let resolveTransfer: ((val: any) => void) | null = null;
 
-    (window.craftdbApi.dumpTransfer as any).onTransferProgress = vi.fn((cb: (p: any) => void) => {
+    (window.unwalldbApi.dumpTransfer as any).onTransferProgress = vi.fn((cb: (p: any) => void) => {
       progressCb = cb;
       return () => {
         progressCb = null;
       };
     });
-    vi.mocked(window.craftdbApi.dumpTransfer.transferData).mockImplementationOnce(
+    vi.mocked(window.unwalldbApi.dumpTransfer.transferData).mockImplementationOnce(
       () =>
         new Promise((resolve) => {
           resolveTransfer = resolve;
         })
     );
-    (window.craftdbApi as any).dialog = {
+    (window.unwalldbApi as any).dialog = {
       pickSaveFile: vi.fn().mockResolvedValue({ canceled: false, filePath: 'D:\\logs\\xfer.log' }),
       revealFile: vi.fn().mockResolvedValue({ success: true }),
     };
-    const saveSqlSpy = vi.spyOn(window.craftdbApi.query, 'saveSqlFile').mockResolvedValue({
+    const saveSqlSpy = vi.spyOn(window.unwalldbApi.query, 'saveSqlFile').mockResolvedValue({
       success: true,
       filePath: 'D:\\logs\\xfer.log',
     });
@@ -208,7 +208,7 @@ describe('Unit: Phase 4/6 Staged UI Wizards (DumpSql, ExecuteSql, DataTransfer)'
       fireEvent.click(screen.getByTestId('transfer-start-btn'));
     });
 
-    const callArg = vi.mocked(window.craftdbApi.dumpTransfer.transferData).mock.calls[0][0];
+    const callArg = vi.mocked(window.unwalldbApi.dumpTransfer.transferData).mock.calls[0][0];
     expect(callArg.logFilePath).toBe('D:\\logs\\auto-xfer.log');
 
     expect(screen.getByTestId('transfer-progress-bar')).toBeInTheDocument();
@@ -268,7 +268,7 @@ describe('Unit: Phase 4/6 Staged UI Wizards (DumpSql, ExecuteSql, DataTransfer)'
   describe('DataTransferWizard on one page', () => {
     // No connection context in these tests, so the destination is typed in
     const renderToDb = async (targetTables: string[]) => {
-      vi.spyOn(window.craftdbApi.table, 'listObjects').mockImplementation(async (_s: string, db: string) =>
+      vi.spyOn(window.unwalldbApi.table, 'listObjects').mockImplementation(async (_s: string, db: string) =>
         (db === 'dst_db' ? targetTables : ['users', 'orders']).map((name) => ({ name, kind: 'table' }) as any)
       );
       render(
@@ -290,7 +290,7 @@ describe('Unit: Phase 4/6 Staged UI Wizards (DumpSql, ExecuteSql, DataTransfer)'
       await act(async () => {
         fireEvent.click(screen.getByTestId('transfer-start-btn'));
       });
-      return vi.mocked(window.craftdbApi.dumpTransfer.transferData).mock.calls[0]?.[0];
+      return vi.mocked(window.unwalldbApi.dumpTransfer.transferData).mock.calls[0]?.[0];
     };
 
     it('starts straight away when nothing clashes, and never drops', async () => {

@@ -16,7 +16,7 @@ let disconnect: ReturnType<typeof vi.spyOn>;
 let openTransactions: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   window.localStorage.clear();
-  const { connection, table } = window.craftdbApi;
+  const { connection, table } = window.unwalldbApi;
   vi.spyOn(connection, 'listProfiles').mockResolvedValue([
     { id: 'p1', name: 'Local', dialect: 'mysql', host: 'h', port: 3306, database: 'main' },
   ] as any);

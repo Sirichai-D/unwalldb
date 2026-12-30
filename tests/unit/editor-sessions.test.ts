@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * A2 / A3 / C6: each SQL editor tab runs on a connection of its own. Needs throwaway servers in
- * CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL; creates and drops only objects prefixed `craftdb_r2_`.
+ * UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL; creates and drops only objects prefixed `unwalldb_r2_`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -16,9 +16,9 @@ import type { QueryExecuteOptions } from '../../src/shared/types/query';
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
-const DB = 'craftdb_stress_tmp';
-const OTHER = 'craftdb_r2_other';
-const T = 'craftdb_r2_editor';
+const DB = 'unwalldb_stress_tmp';
+const OTHER = 'unwalldb_r2_other';
+const T = 'unwalldb_r2_editor';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const eventually = async (check: () => Promise<boolean>, ms = 3000) => {
   const end = Date.now() + ms;
@@ -31,14 +31,14 @@ const eventually = async (check: () => Promise<boolean>, ms = 3000) => {
 
 const TARGETS = {
   mysql: {
-    url: process.env.CRAFTDB_TEST_MYSQL_URL,
+    url: process.env.UNWALLDB_TEST_MYSQL_URL,
     id: 'SELECT CONNECTION_ID() AS id',
     sleep: 'SELECT SLEEP(10) AS s',
     sleeping: "SELECT COUNT(*) AS n FROM information_schema.processlist WHERE info LIKE 'SELECT SLEEP(10)%'",
     kill: (id: number) => `KILL ${id}`,
   },
   postgres: {
-    url: process.env.CRAFTDB_TEST_PG_URL,
+    url: process.env.UNWALLDB_TEST_PG_URL,
     id: 'SELECT pg_backend_pid() AS id',
     sleep: 'SELECT pg_sleep(10)',
     sleeping: "SELECT COUNT(*) AS n FROM pg_stat_activity WHERE state = 'active' AND query LIKE 'SELECT pg_sleep(10)%'",
@@ -81,7 +81,7 @@ for (const dialect of ['mysql', 'postgres'] as const) {
     };
 
     beforeEach(async () => {
-      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-editor-'));
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-editor-'));
       manager = new ConnectionManager();
       executor = new QueryExecutor(manager, new HistoryLogger({ logDirectory: tempDir, logFileName: 'LogHistory.txt' }));
       await connect();
@@ -237,8 +237,8 @@ for (const dialect of ['mysql', 'postgres'] as const) {
 
     it('explains and exports on the editor connection, without ending its transaction', async () => {
       await run(`BEGIN; UPDATE ${T} SET v = 99 WHERE id = 1`);
-      await run('CREATE TEMPORARY TABLE craftdb_r2_temp (x INT); INSERT INTO craftdb_r2_temp VALUES (7)');
-      const explained = await executor.explain({ sessionId, database: DB, editorId: 'tab1', sql: 'SELECT x FROM craftdb_r2_temp' });
+      await run('CREATE TEMPORARY TABLE unwalldb_r2_temp (x INT); INSERT INTO unwalldb_r2_temp VALUES (7)');
+      const explained = await executor.explain({ sessionId, database: DB, editorId: 'tab1', sql: 'SELECT x FROM unwalldb_r2_temp' });
       expect(explained.error).toBeUndefined();
 
       const file = path.join(tempDir, 'out.csv');
@@ -248,7 +248,7 @@ for (const dialect of ['mysql', 'postgres'] as const) {
         editorId: 'tab1',
         format: 'csv',
         filePath: file,
-        sql: `SELECT v, x FROM ${T}, craftdb_r2_temp`,
+        sql: `SELECT v, x FROM ${T}, unwalldb_r2_temp`,
       });
       expect(exported.error).toBeUndefined();
       expect(fs.readFileSync(file, 'utf8')).toContain('99,7');
@@ -352,9 +352,9 @@ for (const dialect of ['mysql', 'postgres'] as const) {
 
       it('runs nothing when the database cannot be selected', async () => {
         for (const editorId of ['tab1', undefined]) {
-          const res = await run(`UPDATE ${DB}.${T} SET v = 0`, { database: 'craftdb_r2_missing', editorId });
+          const res = await run(`UPDATE ${DB}.${T} SET v = 0`, { database: 'unwalldb_r2_missing', editorId });
           expect(res.success).toBe(false);
-          expect(res.error).toMatch(/craftdb_r2_missing/);
+          expect(res.error).toMatch(/unwalldb_r2_missing/);
         }
         expect((await shared(`SELECT v FROM ${DB}.${T}`)).rows[0].v).toBe(10);
       });
@@ -362,9 +362,9 @@ for (const dialect of ['mysql', 'postgres'] as const) {
       it('a statement whose database cannot be selected never runs in the current one', async () => {
         await createOther();
         await shared(`USE ${OTHER}`);
-        const adapter = manager.getSessionFor(sessionId, 'craftdb_r2_missing')!.adapter;
-        await expect(adapter.query(`UPDATE ${T} SET v = 0`)).rejects.toThrow(/craftdb_r2_missing/);
-        await expect(adapter.queryWithCancelToken!(`UPDATE ${T} SET v = 0`, undefined, 'q')).rejects.toThrow(/craftdb_r2_missing/);
+        const adapter = manager.getSessionFor(sessionId, 'unwalldb_r2_missing')!.adapter;
+        await expect(adapter.query(`UPDATE ${T} SET v = 0`)).rejects.toThrow(/unwalldb_r2_missing/);
+        await expect(adapter.queryWithCancelToken!(`UPDATE ${T} SET v = 0`, undefined, 'q')).rejects.toThrow(/unwalldb_r2_missing/);
         expect((await shared(`SELECT v FROM ${OTHER}.${T}`)).rows[0].v).toBe(77);
       });
 
@@ -380,24 +380,24 @@ for (const dialect of ['mysql', 'postgres'] as const) {
       });
 
       it('CALL shows the first result set of a procedure', async () => {
-        await shared(`DROP PROCEDURE IF EXISTS craftdb_r2_two`);
-        await shared(`DROP PROCEDURE IF EXISTS craftdb_r2_none`);
+        await shared(`DROP PROCEDURE IF EXISTS unwalldb_r2_two`);
+        await shared(`DROP PROCEDURE IF EXISTS unwalldb_r2_none`);
         await shared(
-          `CREATE PROCEDURE craftdb_r2_two() BEGIN UPDATE ${T} SET v = 10; SELECT v AS first FROM ${T}; SELECT 2 AS second; END`
+          `CREATE PROCEDURE unwalldb_r2_two() BEGIN UPDATE ${T} SET v = 10; SELECT v AS first FROM ${T}; SELECT 2 AS second; END`
         );
-        await shared(`CREATE PROCEDURE craftdb_r2_none() UPDATE ${T} SET v = 12`);
+        await shared(`CREATE PROCEDURE unwalldb_r2_none() UPDATE ${T} SET v = 12`);
         try {
           for (const editorId of ['tab1', undefined]) {
-            const res = await run('CALL craftdb_r2_two()', { editorId });
+            const res = await run('CALL unwalldb_r2_two()', { editorId });
             expect(res.error).toBeUndefined();
             expect(res.results[0].rows).toEqual([{ first: 10 }]);
             expect(res.results[0].columns.map((c) => c.name)).toEqual(['first']);
           }
-          const none = await run('CALL craftdb_r2_none()');
+          const none = await run('CALL unwalldb_r2_none()');
           expect(none.results[0]).toMatchObject({ rows: [], affectedRows: 1 });
         } finally {
-          await shared(`DROP PROCEDURE IF EXISTS craftdb_r2_two`);
-          await shared(`DROP PROCEDURE IF EXISTS craftdb_r2_none`);
+          await shared(`DROP PROCEDURE IF EXISTS unwalldb_r2_two`);
+          await shared(`DROP PROCEDURE IF EXISTS unwalldb_r2_none`);
         }
       });
     } else {

@@ -53,8 +53,8 @@ function setup(counts: number[] = COLUMN_COUNTS) {
     ddlScript: '',
     executionTimeMs: 1,
   }));
-  const api = (window as any).craftdbApi;
-  (window as any).craftdbApi = {
+  const api = (window as any).unwalldbApi;
+  (window as any).unwalldbApi = {
     ...api,
     table: { ...api.table, listObjects },
     phase6: { ...api.phase6, buildERDiagram },

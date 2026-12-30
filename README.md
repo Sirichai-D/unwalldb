@@ -59,9 +59,9 @@ npm test           # run the test suite (Vitest)
 Tests against real MySQL, PostgreSQL or MongoDB servers are skipped unless you point them at **throwaway** servers:
 
 ```bash
-CRAFTDB_TEST_MYSQL_URL=mysql://root:password@127.0.0.1:13306
-CRAFTDB_TEST_PG_URL=postgres://postgres:password@127.0.0.1:15432/postgres
-CRAFTDB_TEST_MONGO_URL=mongodb://root:password@127.0.0.1:27018/?authSource=admin
+UNWALLDB_TEST_MYSQL_URL=mysql://root:password@127.0.0.1:13306
+UNWALLDB_TEST_PG_URL=postgres://postgres:password@127.0.0.1:15432/postgres
+UNWALLDB_TEST_MONGO_URL=mongodb://root:password@127.0.0.1:27018/?authSource=admin
 ```
 
 These tests create and drop their own databases, so never use a server that holds real data.
@@ -69,7 +69,7 @@ These tests create and drop their own databases, so never use a server that hold
 ## Project layout
 
 - `src/main/` — Electron main process: one service per feature, database adapters, IPC handlers
-- `src/preload/` — the `window.craftdbApi` bridge
+- `src/preload/` — the `window.unwalldbApi` bridge
 - `src/renderer/` — React UI
 - `src/shared/` — IPC channel names, shared types and DDL generation
 - `tests/` — unit, end-to-end and adversarial test suites

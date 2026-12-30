@@ -49,9 +49,9 @@ async function open(edges: ERDiagramEdge[] = [edge]) {
 }
 
 beforeEach(() => {
-  localStorage.removeItem('craftdb:er-rel-panel');
-  const api = (window as any).craftdbApi;
-  (window as any).craftdbApi = {
+  localStorage.removeItem('unwalldb:er-rel-panel');
+  const api = (window as any).unwalldbApi;
+  (window as any).unwalldbApi = {
     ...api,
     table: { ...api.table, listObjects: async () => [{ name: 'start', kind: 'table' }] },
     phase6: {
@@ -73,14 +73,14 @@ describe('ER Model: the relationships panel', () => {
     expect(screen.getByTestId('er-rel-panel')).toContainElement(screen.getByTestId('btn-er-hide-rel-panel'));
     fireEvent.click(screen.getByTestId('btn-er-hide-rel-panel'));
     expect(screen.queryByTestId('er-rel-panel')).toBeNull();
-    expect(localStorage.getItem('craftdb:er-rel-panel')).toBe('false');
+    expect(localStorage.getItem('unwalldb:er-rel-panel')).toBe('false');
 
     // folded, a thin strip on the right shows how many there are and opens it again
     expect(screen.getByTestId('er-rel-strip')).toHaveTextContent('1');
     fireEvent.click(screen.getByTestId('btn-er-show-rel-panel'));
     expect(screen.getByTestId('er-rel-panel')).toBeInTheDocument();
     expect(screen.queryByTestId('er-rel-strip')).toBeNull();
-    expect(localStorage.getItem('craftdb:er-rel-panel')).toBe('true');
+    expect(localStorage.getItem('unwalldb:er-rel-panel')).toBe('true');
   });
 
   it("a line's popup is the app's own, not the system's", async () => {

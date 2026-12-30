@@ -1,16 +1,16 @@
 // @vitest-environment node
 /**
  * Dedicated (editor / one-off job) connections on MySQL and PostgreSQL. Needs throwaway servers in
- * CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL; creates and drops the MySQL databases `craftdb_r2_a`
- * and `craftdb_r2_b` and the table `craftdb_r2_ded` in craftdb_stress_tmp.
+ * UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL; creates and drops the MySQL databases `unwalldb_r2_a`
+ * and `unwalldb_r2_b` and the table `unwalldb_r2_ded` in unwalldb_stress_tmp.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ConnectionManager } from '../../src/main/services/connection/connection-manager';
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
-const DB = 'craftdb_stress_tmp';
-const T = 'craftdb_r2_ded';
+const DB = 'unwalldb_stress_tmp';
+const T = 'unwalldb_r2_ded';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Resolves to true once `check` holds, false after 3 s */
 const eventually = async (check: () => Promise<boolean>) => {
@@ -23,7 +23,7 @@ const eventually = async (check: () => Promise<boolean>) => {
 
 const TARGETS = {
   mysql: {
-    url: process.env.CRAFTDB_TEST_MYSQL_URL,
+    url: process.env.UNWALLDB_TEST_MYSQL_URL,
     id: 'SELECT CONNECTION_ID() AS id',
     alive: (id: number) => `SELECT COUNT(*) AS n FROM information_schema.processlist WHERE id = ${id}`,
     running: (id: number) =>
@@ -31,7 +31,7 @@ const TARGETS = {
     sleep: 'SELECT SLEEP(5) AS s',
   },
   postgres: {
-    url: process.env.CRAFTDB_TEST_PG_URL,
+    url: process.env.UNWALLDB_TEST_PG_URL,
     id: 'SELECT pg_backend_pid() AS id',
     alive: (id: number) => `SELECT COUNT(*) AS n FROM pg_stat_activity WHERE pid = ${id}`,
     running: (id: number) => `SELECT COUNT(*) AS n FROM pg_stat_activity WHERE pid = ${id} AND state = 'active'`,
@@ -77,8 +77,8 @@ for (const dialect of ['mysql', 'postgres'] as const) {
       sessionId = (await manager.connect(`r2-ded-${dialect}`)).sessionId;
       await shared(`DROP TABLE IF EXISTS ${T}`);
       if (dialect === 'mysql') {
-        await shared('DROP DATABASE IF EXISTS craftdb_r2_a');
-        await shared('DROP DATABASE IF EXISTS craftdb_r2_b');
+        await shared('DROP DATABASE IF EXISTS unwalldb_r2_a');
+        await shared('DROP DATABASE IF EXISTS unwalldb_r2_b');
       }
       await manager.disconnectAll();
     });
@@ -108,13 +108,13 @@ for (const dialect of ['mysql', 'postgres'] as const) {
 
     it('keeps a transaction and temp table on the editor while the shared connection is used', async () => {
       const a = await editor('a');
-      await a.query('CREATE TEMPORARY TABLE craftdb_r2_tmp (x INT)');
-      await a.query('INSERT INTO craftdb_r2_tmp VALUES (1)');
+      await a.query('CREATE TEMPORARY TABLE unwalldb_r2_tmp (x INT)');
+      await a.query('INSERT INTO unwalldb_r2_tmp VALUES (1)');
       await a.query('BEGIN');
       await a.query(`UPDATE ${T} SET v = 99 WHERE id = 1`);
       for (let i = 0; i < 3; i++) expect((await shared(`SELECT v FROM ${T}`)).rows[0].v).toBe(10);
       expect((await a.query(`SELECT v FROM ${T}`)).rows[0].v).toBe(99);
-      expect((await a.query('SELECT x FROM craftdb_r2_tmp')).rows).toEqual([{ x: 1 }]);
+      expect((await a.query('SELECT x FROM unwalldb_r2_tmp')).rows).toEqual([{ x: 1 }]);
       await a.query('ROLLBACK');
       expect((await shared(`SELECT v FROM ${T}`)).rows[0].v).toBe(10);
     });
@@ -200,17 +200,17 @@ for (const dialect of ['mysql', 'postgres'] as const) {
 
     if (dialect === 'mysql') {
       it('keeps the editor database when another tab changes the shared one, across database arguments', async () => {
-        await shared('CREATE DATABASE IF NOT EXISTS craftdb_r2_a');
-        await shared('CREATE DATABASE IF NOT EXISTS craftdb_r2_b');
+        await shared('CREATE DATABASE IF NOT EXISTS unwalldb_r2_a');
+        await shared('CREATE DATABASE IF NOT EXISTS unwalldb_r2_b');
         const a = await editor('a');
         const current = async () => (await a.query('SELECT DATABASE() AS d')).rows[0].d;
         expect(await current()).toBe(DB);
-        await a.query('USE craftdb_r2_a');
-        await shared('USE craftdb_r2_b');
-        expect(await current()).toBe('craftdb_r2_a');
+        await a.query('USE unwalldb_r2_a');
+        await shared('USE unwalldb_r2_b');
+        expect(await current()).toBe('unwalldb_r2_a');
         // the caller switches with USE; a different argument keeps the same connection
-        expect(await editor('a', 'craftdb_r2_b')).toBe(a);
-        expect(await current()).toBe('craftdb_r2_a');
+        expect(await editor('a', 'unwalldb_r2_b')).toBe(a);
+        expect(await current()).toBe('unwalldb_r2_a');
         // a new editor without a database starts in the profile's, not the shared connection's
         expect((await (await editor('b')).query('SELECT DATABASE() AS d')).rows[0].d).toBe(DB);
       });

@@ -22,7 +22,7 @@ describe('Grid Page Up / Page Down / Ctrl+Home / Ctrl+End', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('moves the selected cell a screenful, or to the first and last row', async () => {
-    vi.spyOn(window.craftdbApi.table, 'queryTableData').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockResolvedValue({
       rows: Array.from({ length: 50 }, (_, i) => ({ id: i + 1, name: `n${i + 1}` })),
       columns: [
         { name: 'id', type: 'INTEGER', nullable: false, isPrimaryKey: true },

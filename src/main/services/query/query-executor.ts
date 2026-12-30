@@ -908,7 +908,7 @@ export class QueryExecutor {
     const base =
       isSelect && applySafeSelectLimit(sql, dialect, 1).applied
         ? sql
-        : `SELECT * FROM (\n${sql}\n) AS craftdb_export`;
+        : `SELECT * FROM (\n${sql}\n) AS unwalldb_export`;
 
     for (let offset = 0; ; offset += EXPORT_CHUNK_SIZE) {
       if (signal.aborted) throw new Error('Query cancelled');

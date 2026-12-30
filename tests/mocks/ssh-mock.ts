@@ -1,4 +1,4 @@
-// High-Fidelity ssh2.Client Mock for craftdb SSH Tunnel Testing
+// High-Fidelity ssh2.Client Mock for unwalldb SSH Tunnel Testing
 import { EventEmitter } from 'node:events';
 import { Duplex, PassThrough } from 'node:stream';
 

@@ -126,13 +126,13 @@ export class AiProviderStore {
   constructor(options: AiProviderStoreOptions = {}) {
     const dir =
       options.storageDir ??
-      (process.env.VITEST ? path.join(os.tmpdir(), `craftdb-vitest-ai-${process.pid}`) : app.getPath('userData'));
+      (process.env.VITEST ? path.join(os.tmpdir(), `unwalldb-vitest-ai-${process.pid}`) : app.getPath('userData'));
     this.providersPath = path.join(dir, 'ai-providers.json');
     this.settingsPath = path.join(dir, 'ai-settings.json');
     this.vaultPath = path.join(dir, 'ai-vault.enc');
     this.fallbackKey =
       options.fallbackKey ??
-      crypto.createHash('sha256').update(`${os.hostname()}-${os.platform()}-${os.arch()}-craftdb-salt`).digest();
+      crypto.createHash('sha256').update(`${os.hostname()}-${os.platform()}-${os.arch()}-unwalldb-salt`).digest();
 
     this.providers = (this.readJson(this.providersPath, isProviderList) as StoredProvider[] | undefined) ?? [];
     const builtin = builtinOllama(new Date().toISOString());

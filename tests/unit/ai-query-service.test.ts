@@ -23,7 +23,7 @@ describe('AiQueryService', () => {
   let resolveActiveTarget: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-aiq-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-aiq-'));
     profile = { id: 'p', name: 'lite', dialect: 'sqlite', filePath: path.join(dir, 'a.db') };
     adapter = new SQLiteAdapter();
     await adapter.connect(profile);

@@ -211,7 +211,7 @@ async function saveMysql(session: ActiveSession, current: ObjectDefinition, sql:
     if (current.sqlMode !== undefined) await conn.query('SET SESSION sql_mode = ?', [current.sqlMode]);
     if (current.type !== 'trigger') {
       // MySQL has no OR REPLACE here: create the new text under a scratch name before dropping anything
-      const scratch = mysqlId(`craftdb_trial_${Date.now().toString(36)}`);
+      const scratch = mysqlId(`unwalldb_trial_${Date.now().toString(36)}`);
       const { code, start, end } = assertCreates(sql, current, 'mysql');
       await conn.query(code.slice(0, start) + scratch + code.slice(end));
       await conn.query(`DROP ${what} ${scratch}`);
@@ -264,15 +264,15 @@ async function saveSqlite(session: ActiveSession, current: ObjectDefinition, sql
     current.type === 'view'
       ? (await adapter.query<any>(`SELECT sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ? COLLATE NOCASE`, [current.name])).rows
       : [];
-  await adapter.query('SAVEPOINT craftdb_definition');
+  await adapter.query('SAVEPOINT unwalldb_definition');
   try {
     await adapter.query(`DROP ${current.type.toUpperCase()} ${quoted(current.name)}`);
     await adapter.query(sql);
     for (const trigger of triggers) await adapter.query(trigger.sql);
-    await adapter.query('RELEASE craftdb_definition');
+    await adapter.query('RELEASE unwalldb_definition');
   } catch (err) {
-    await adapter.query('ROLLBACK TO craftdb_definition');
-    await adapter.query('RELEASE craftdb_definition');
+    await adapter.query('ROLLBACK TO unwalldb_definition');
+    await adapter.query('RELEASE unwalldb_definition');
     throw err;
   }
 }

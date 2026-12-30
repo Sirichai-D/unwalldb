@@ -26,7 +26,7 @@ let write: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   window.localStorage.clear();
   let sessions = 0;
-  const { connection, table, phase6, dialog, query } = window.craftdbApi;
+  const { connection, table, phase6, dialog, query } = window.unwalldbApi;
   vi.spyOn(connection, 'listProfiles').mockResolvedValue([
     { id: 'p1', name: 'Local', dialect: 'sqlite', filePath: 'a.db', database: 'main' },
   ] as any);
@@ -268,7 +268,7 @@ describe('unsaved ER diagram', () => {
   });
 
   it('writes a .craftmodel file that opens again as it was', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'craftdb-er-tab-'));
+    const dir = mkdtempSync(join(tmpdir(), 'unwalldb-er-tab-'));
     try {
       const filePath = join(dir, 'main.craftmodel');
       pick.mockResolvedValue({ canceled: false, filePath });
@@ -288,7 +288,7 @@ describe('unsaved ER diagram', () => {
 
       const bytes = readFileSync(filePath);
       const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-      expect(JSON.parse(text).format).toBe('craftdb-er-model');
+      expect(JSON.parse(text).format).toBe('unwalldb-er-model');
       const boxes = () => [...erTab().querySelectorAll<HTMLElement>('.p6-er-node')].map((el) => [el.style.left, el.style.top]);
       const saved = boxes();
       await click('btn-auto-layout-er');

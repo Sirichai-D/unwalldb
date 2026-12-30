@@ -98,7 +98,7 @@ export class DatabaseManager {
           if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
           const dbSync = new DatabaseSync(resolved);
           dbSync.exec(`PRAGMA page_size = ${options.pageSize || 4096};`);
-          dbSync.exec(`PRAGMA journal_mode = ${options.journalMode || 'WAL'};`);
+          dbSync.exec(`PRAGMA journal_mode = ${options.journalMode || 'DELETE'};`);
           dbSync.exec('PRAGMA synchronous = NORMAL;');
           dbSync.close();
         }

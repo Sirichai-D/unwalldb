@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'craftdb:recent-objects';
+const STORAGE_KEY = 'unwalldb:recent-objects';
 const MAX_STORED_OBJECTS = 50;
 
 /** A database whose Objects page was opened or, with `table`, a table or collection whose data was */

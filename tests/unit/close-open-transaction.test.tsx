@@ -28,7 +28,7 @@ const originalConfirm = window.confirm;
 beforeEach(() => {
   window.confirm = () => true; // a vi mock would skip the dialog
   openTransactions = vi.fn(async () => ({ editorIds: [], shared: false }));
-  (window.craftdbApi.connection as any).openTransactions = openTransactions;
+  (window.unwalldbApi.connection as any).openTransactions = openTransactions;
 });
 afterEach(() => {
   window.confirm = originalConfirm;
@@ -72,7 +72,7 @@ describe('Closing tabs with an open transaction', () => {
     expect(dialog()).toHaveTextContent('"a" has an open transaction.');
     expect(dialog()).toHaveTextContent('Saving does not commit.');
     await click('unsaved-save-btn');
-    expect(window.craftdbApi.query.saveSqlFile).toHaveBeenCalledTimes(1);
+    expect(window.unwalldbApi.query.saveSqlFile).toHaveBeenCalledTimes(1);
     expect(dialog()).toBeNull();
     expect(ids()).toEqual(left);
   });
@@ -129,8 +129,8 @@ describe('Closing tabs with an open transaction', () => {
 
 describe('Closing the app with an open transaction', () => {
   const requestClose = (open?: unknown) =>
-    act(async () => (vi.mocked(window.craftdbApi.window.onCloseRequest).mock.lastCall![0] as any)(open));
-  const confirmClose = () => window.craftdbApi.window.confirmClose;
+    act(async () => (vi.mocked(window.unwalldbApi.window.onCloseRequest).mock.lastCall![0] as any)(open));
+  const confirmClose = () => window.unwalldbApi.window.confirmClose;
 
   it('asks although no tab is dirty; Cancel keeps the window', async () => {
     start(tab('a'));
@@ -159,7 +159,7 @@ describe('Closing the app with an open transaction', () => {
 
   it('tells the main process when nobody is left to answer', () => {
     const { unmount } = start(tab('a'));
-    const told = vi.mocked(window.craftdbApi.window.setUnsaved);
+    const told = vi.mocked(window.unwalldbApi.window.setUnsaved);
     expect(told.mock.lastCall).toEqual([false]);
     unmount();
     expect(told.mock.lastCall).toEqual([null]);

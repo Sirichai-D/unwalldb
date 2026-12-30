@@ -22,8 +22,8 @@ describe('Data Grid font size', () => {
     }
   });
   beforeEach(() => {
-    localStorage.removeItem('craftdb:grid-font-scale');
-    vi.spyOn(window.craftdbApi.table, 'queryTableData').mockImplementation(async () => ({
+    localStorage.removeItem('unwalldb:grid-font-scale');
+    vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockImplementation(async () => ({
       rows: [{ id: 1 }, { id: 2 }],
       columns: [{ name: 'id', type: 'INTEGER', nullable: false, isPrimaryKey: true }],
       primaryKeys: ['id'],
@@ -79,18 +79,18 @@ describe('Data Grid font size', () => {
   it('remembers the size and applies it to every open grid', async () => {
     await mount(['t1', 't2']);
     fireEvent.click(screen.getAllByTestId('grid-font-smaller')[0]);
-    expect(localStorage.getItem('craftdb:grid-font-scale')).toBe('90');
+    expect(localStorage.getItem('unwalldb:grid-font-scale')).toBe('90');
     for (const label of screen.getAllByTestId('grid-font-scale')) expect(label).toHaveTextContent('90%');
   });
 
   it('opens at the remembered size and ignores a bad value', async () => {
-    localStorage.setItem('craftdb:grid-font-scale', '80');
+    localStorage.setItem('unwalldb:grid-font-scale', '80');
     await mount();
     expect(screen.getByTestId('grid-font-scale')).toHaveTextContent('80%');
   });
 
   it('ignores a stored value outside 80–120', async () => {
-    localStorage.setItem('craftdb:grid-font-scale', '300');
+    localStorage.setItem('unwalldb:grid-font-scale', '300');
     await mount();
     expect(screen.getByTestId('grid-font-scale')).toHaveTextContent('100%');
   });

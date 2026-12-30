@@ -12,7 +12,7 @@ const def = { type: 'procedure', name: 'p', database: 'db', ddl: 'CREATE PROCEDU
 let save: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
-  const api: any = window.craftdbApi.objects;
+  const api: any = window.unwalldbApi.objects;
   api.getObjectDefinitions = vi.fn(async () => ({ success: true, definitions: [def] }));
   api.saveObjectDefinition = save = vi.fn(async () => ({ success: true, sqlExecuted: 'x', executionTimeMs: 1 }));
 });
@@ -21,10 +21,10 @@ afterEach(() => vi.restoreAllMocks());
 const click = (id: string) => act(async () => void fireEvent.click(screen.getByTestId(id)));
 
 async function openModal(environment: string, objectName: string | undefined = 'p') {
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
     { id: 'p1', name: 'Shop', dialect: 'mysql', environment },
   ] as any);
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
   const Connected = () => {
     const { profiles, activeSessions, connect } = useConnection();
     if (!activeSessions.has('s1')) {
@@ -58,7 +58,7 @@ describe('D6 Server Objects definition editor', () => {
   });
 
   it('shows the reason, not an empty form, when the code cannot be read', async () => {
-    (window.craftdbApi.objects as any).getObjectDefinitions = vi.fn(async () => ({
+    (window.unwalldbApi.objects as any).getObjectDefinitions = vi.fn(async () => ({
       success: false,
       definitions: [],
       error: 'no privilege',
@@ -75,7 +75,7 @@ describe('D6 New forms', () => {
     act(async () => void fireEvent.change(screen.getByTestId(id), { target: { value } }));
 
   it('"Or replace" on production asks before a routine or a trigger is applied', async () => {
-    const api: any = window.craftdbApi.objects;
+    const api: any = window.unwalldbApi.objects;
     const routine = vi.spyOn(api, 'applyRoutine');
     const trigger = vi.spyOn(api, 'applyTrigger');
     await openModal('production', '');
@@ -99,12 +99,12 @@ describe('D6 New forms', () => {
 
 describe('D6 sidebar', () => {
   it('lists each trigger once and opens its definition', async () => {
-    vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+    vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
       { id: 'p1', name: 'Shop', dialect: 'postgres', database: 'shop' },
     ] as any);
-    vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
-    vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['shop']);
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([
+    vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
+    vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['shop']);
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([
       { name: 'tr', kind: 'trigger', schema: 'public' },
       { name: 'tr', kind: 'trigger', schema: 'public' },
     ] as any);
@@ -131,12 +131,12 @@ describe('D6 sidebar', () => {
 describe('D6 in the app', () => {
   it('double-clicking a routine in the sidebar shows its code', async () => {
     window.localStorage.clear();
-    vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+    vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
       { id: 'p1', name: 'Shop', dialect: 'mysql', database: 'db' },
     ] as any);
-    vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
-    vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['db']);
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([{ name: 'p', kind: 'routine' }] as any);
+    vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
+    vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['db']);
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([{ name: 'p', kind: 'routine' }] as any);
     await act(async () => void render(<ThemeProvider><App /></ThemeProvider>));
     await act(async () => void fireEvent.doubleClick(screen.getByTestId('sidebar-conn-p1')));
     await act(async () => void fireEvent.doubleClick(screen.getByTestId('sidebar-db-p1-db')));
@@ -145,6 +145,6 @@ describe('D6 in the app', () => {
     await act(() => vi.dynamicImportSettled());
 
     expect(screen.getByTestId<HTMLTextAreaElement>('obj-definition-input').value).toBe(def.ddl);
-    expect(window.craftdbApi.objects.getObjectDefinitions).toHaveBeenCalledWith('s1', 'routine', 'p', 'db');
+    expect(window.unwalldbApi.objects.getObjectDefinitions).toHaveBeenCalledWith('s1', 'routine', 'p', 'db');
   });
 });

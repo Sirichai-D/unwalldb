@@ -93,7 +93,7 @@ export interface VirtualDataGridProps {
 }
 
 /** Property on an unsaved new row holding its staging key; never sent to the server */
-const DRAFT_KEY = '__craftdbDraftKey';
+const DRAFT_KEY = '__unwalldbDraftKey';
 
 const stripDraftKey = (row: Record<string, any>) => {
   const { [DRAFT_KEY]: _draft, ...rest } = row;
@@ -181,7 +181,7 @@ export const VirtualDataGrid: React.FC<VirtualDataGridProps> = ({
   const database = (tab.database as string) || '';
 
   // The page size last chosen for this table, All Rows (0) included, is used again when it is opened
-  const pageSizeKey = tab.profileId && !initialRows ? `craftdb:page-size:${tab.profileId}:${database}:${tableName}` : null;
+  const pageSizeKey = tab.profileId && !initialRows ? `unwalldb:page-size:${tab.profileId}:${database}:${tableName}` : null;
   const [startLimit] = useState(() => {
     const stored = pageSizeKey ? window.localStorage?.getItem(pageSizeKey) : null;
     const saved = stored ? Number(stored) : NaN; // nothing saved is not 0 (All Rows)
@@ -233,6 +233,7 @@ export const VirtualDataGrid: React.FC<VirtualDataGridProps> = ({
     totalRowCount,
     setTotalRowCount,
     isEstimatedCount,
+    isCounting,
     page,
     setPage,
     limit,
@@ -683,7 +684,7 @@ export const VirtualDataGrid: React.FC<VirtualDataGridProps> = ({
         // Sorted or filtered, or an estimate: the shown total is not the table's exact row count
         if (isEstimatedCount || orderBy.length > 0 || activeExportFilters.length > 0) {
           try {
-            const res = await window.craftdbApi.table.queryTableData({
+            const res = await window.unwalldbApi.table.queryTableData({
               sessionId,
               database,
               table: tableName,
@@ -750,7 +751,7 @@ export const VirtualDataGrid: React.FC<VirtualDataGridProps> = ({
     setIsApplying(true);
     setApplyError(null);
     try {
-      const res = await window.craftdbApi.table.applyTableChanges({ sessionId, database, table: tableName, operations });
+      const res = await window.unwalldbApi.table.applyTableChanges({ sessionId, database, table: tableName, operations });
       if (!res.success) {
         const failed = res.failedIndex !== undefined ? sources[res.failedIndex] : undefined;
         const where = failed ? `${describeStagedRow(failed)}: ` : '';
@@ -1009,9 +1010,9 @@ export const VirtualDataGrid: React.FC<VirtualDataGridProps> = ({
 
   // Load column stats for inspector
   const loadColumnStats = async () => {
-    if (!window.craftdbApi?.table?.getTableStats) return;
+    if (!window.unwalldbApi?.table?.getTableStats) return;
     try {
-      const stats = await window.craftdbApi.table.getTableStats(sessionId, database, tableName);
+      const stats = await window.unwalldbApi.table.getTableStats(sessionId, database, tableName);
       if (stats?.columnStats) {
         setColumnStatsMap(stats.columnStats);
       }
@@ -1789,7 +1790,12 @@ export const VirtualDataGrid: React.FC<VirtualDataGridProps> = ({
       <div className="grid-pagination-bar" data-testid="grid-pagination-bar">
         <div className="pagination-left" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span>
-            {isEstimatedCount ? (
+            {isCounting ? (
+              <>
+                Total: <strong>loading<span className="grid-loading-dots" /></strong> (Showing{' '}
+                {rows.length.toLocaleString()} rows)
+              </>
+            ) : isEstimatedCount ? (
               <>
                 Total: <strong>~{totalRowCount.toLocaleString()}</strong> rows (est.) (Showing{' '}
                 {rows.length.toLocaleString()} rows)
@@ -1807,7 +1813,7 @@ export const VirtualDataGrid: React.FC<VirtualDataGridProps> = ({
               className="fluent-btn-subtle btn-xs"
               data-testid="grid-exact-count-btn"
               onClick={() => void fetchData({ exactCount: true })}
-              disabled={isLoading}
+              disabled={isLoading || isCounting}
               style={{ height: 22, fontSize: 11, padding: '0 6px' }}
             >
               Exact Count

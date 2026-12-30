@@ -13,7 +13,7 @@ const ROWS = 100_000;
 let dir: string;
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-export-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-export-'));
 });
 afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
@@ -154,7 +154,7 @@ describe('Streaming export (SQLite)', () => {
       return { result, send };
     }
 
-    const sent = (rowCount: number) => ['craftdb:result:export-query-progress', { queryId: 'exp-p', rowCount }];
+    const sent = (rowCount: number) => ['unwalldb:result:export-query-progress', { queryId: 'exp-p', rowCount }];
 
     it('sends the first batch at once, then at most one update per 250 ms', async () => {
       const { result, send } = await progressFor([1000, 1100, 1250, 1400, 1500], 'exp-p');
@@ -248,7 +248,7 @@ function profileFromUrl(url: string, dialect: 'mysql' | 'postgres'): ConnectionP
 const servers = [
   {
     dialect: 'mysql' as const,
-    url: process.env.CRAFTDB_TEST_MYSQL_URL,
+    url: process.env.UNWALLDB_TEST_MYSQL_URL,
     create: () => new MySQLAdapter(),
     sleep: 'SELECT SLEEP(20)',
     shortSleep: 'SELECT SLEEP(0.02)',
@@ -260,7 +260,7 @@ const servers = [
   },
   {
     dialect: 'postgres' as const,
-    url: process.env.CRAFTDB_TEST_PG_URL,
+    url: process.env.UNWALLDB_TEST_PG_URL,
     create: () => new PostgresAdapter(),
     sleep: 'SELECT pg_sleep(20)',
     shortSleep: 'SELECT pg_sleep(0.02)',

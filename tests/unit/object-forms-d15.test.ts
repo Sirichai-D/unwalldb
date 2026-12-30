@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * D15: SQLite view "Or replace" and view editing keep the view and its INSTEAD OF triggers.
- * The PostgreSQL case needs a throwaway server in CRAFTDB_TEST_PG_URL.
+ * The PostgreSQL case needs a throwaway server in UNWALLDB_TEST_PG_URL.
  */
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vitest';
 import * as fs from 'node:fs';
@@ -16,7 +16,7 @@ import { ProfileStore } from '../../src/main/services/storage/profile-store';
 import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 import type { ConnectionProfile } from '../../src/shared/types/connection';
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-d15-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-d15-'));
 const manager = new ConnectionManager({ profileStore: new ProfileStore({ storageDir: path.join(tmp, 'store') }) });
 const service = new ServerObjectsService(manager, new HistoryLogger(path.join(tmp, 'logs')));
 afterAll(async () => {
@@ -62,10 +62,10 @@ describe('D15 SQLite view replace', () => {
   });
 });
 
-const pgUrl = process.env.CRAFTDB_TEST_PG_URL;
+const pgUrl = process.env.UNWALLDB_TEST_PG_URL;
 describe.skipIf(!pgUrl)('D15 PostgreSQL picked schema', () => {
-  const schema = 'craftdb_r4_d15';
-  const name = 'craftdb_r4_d15_v';
+  const schema = 'unwalldb_r4_d15';
+  const name = 'unwalldb_r4_d15_v';
   const database = pgUrl ? new URL(pgUrl).pathname.slice(1) : '';
   let sessionId: string;
   const run = (sql: string) => manager.getSessionFor(sessionId, database)!.adapter.query<any>(sql);

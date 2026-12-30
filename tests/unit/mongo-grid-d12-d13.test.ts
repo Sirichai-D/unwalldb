@@ -10,9 +10,9 @@ import { TableManager } from '../../src/main/services/table/table-manager';
 import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 import { resolveRowKey } from '../../src/shared/types/table';
 
-const url = process.env.CRAFTDB_TEST_MONGO_URL;
-const DB = 'craftdb_r4_x';
-const APP_DB = 'craftdb_r4_app';
+const url = process.env.UNWALLDB_TEST_MONGO_URL;
+const DB = 'unwalldb_r4_x';
+const APP_DB = 'unwalldb_r4_app';
 
 describe.skipIf(!url)('MongoDB: table grid and auth database', () => {
   let tempDir: string;
@@ -37,7 +37,7 @@ describe.skipIf(!url)('MongoDB: table grid and auth database', () => {
   const password = () => decodeURIComponent(new URL(url!).password);
 
   beforeAll(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-mongo-grid-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-mongo-grid-'));
     raw = await new MongoClient(url!).connect();
     for (const name of [DB, APP_DB]) await raw.db(name).dropDatabase();
     await raw.db(DB).collection('items').insertMany([
@@ -140,8 +140,8 @@ describe.skipIf(!url)('MongoDB: table grid and auth database', () => {
   });
 
   it('still signs in a user made in the profile database, and reports the first failure', async () => {
-    await raw.db(APP_DB).command({ createUser: 'craftdb_r4_user', pwd: 'r4-secret', roles: ['readWrite'] });
-    const profile = { ...hostProfile(APP_DB, 'craftdb_r4_user'), name: 'app' };
+    await raw.db(APP_DB).command({ createUser: 'unwalldb_r4_user', pwd: 'r4-secret', roles: ['readWrite'] });
+    const profile = { ...hostProfile(APP_DB, 'unwalldb_r4_user'), name: 'app' };
 
     expect((await manager.testConnection(profile, 'r4-secret')).error).toBeUndefined();
     expect((await manager.testConnection(profile, 'wrong')).error).toMatch(/authentication failed/i);

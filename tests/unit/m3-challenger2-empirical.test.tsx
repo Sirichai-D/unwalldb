@@ -187,7 +187,7 @@ describe('Milestone 3 Challenger 2 Empirical Verification Suite', () => {
 
     it('1.3.1 Workspace open tabs collision check detects tabs, scopes by connectionId, and closes them on drop', async () => {
       const mockDropDatabase = vi.fn().mockResolvedValue({ success: true, message: 'Dropped' });
-      (window as any).craftdbApi = {
+      (window as any).unwalldbApi = {
         database: {
           dropDatabase: mockDropDatabase,
         },
@@ -286,7 +286,7 @@ describe('Milestone 3 Challenger 2 Empirical Verification Suite', () => {
           message: 'Database payroll dropped successfully',
         });
 
-      (window as any).craftdbApi = {
+      (window as any).unwalldbApi = {
         database: { dropDatabase: mockDrop },
       };
 
@@ -370,7 +370,7 @@ describe('Milestone 3 Challenger 2 Empirical Verification Suite', () => {
     });
 
     it('1.4.4 Translates MySQL 1008 error in DropDatabaseDialog UI into actionable message', async () => {
-      (window as any).craftdbApi = {
+      (window as any).unwalldbApi = {
         database: {
           dropDatabase: vi.fn().mockResolvedValue({
             success: false,
@@ -406,7 +406,7 @@ describe('Milestone 3 Challenger 2 Empirical Verification Suite', () => {
     });
 
     it('1.4.5 Translates PROTECTED_SYSTEM_DATABASE in DropDatabaseDialog UI', async () => {
-      (window as any).craftdbApi = {
+      (window as any).unwalldbApi = {
         database: {
           dropDatabase: vi.fn().mockResolvedValue({
             success: false,

@@ -9,8 +9,8 @@ import { ProfileStore } from '../../src/main/services/storage/profile-store';
 import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 import { MongoDocumentService } from '../../src/main/services/table/mongo-document-service';
 
-const url = process.env.CRAFTDB_TEST_MONGO_URL;
-const DB = 'craftdb_r4_docs';
+const url = process.env.UNWALLDB_TEST_MONGO_URL;
+const DB = 'unwalldb_r4_docs';
 
 describe.skipIf(!url)('MongoDB document service', () => {
   let tempDir: string;
@@ -50,7 +50,7 @@ describe.skipIf(!url)('MongoDB document service', () => {
   };
 
   beforeAll(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-mongo-docs-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-mongo-docs-'));
     raw = await new MongoClient(url!).connect();
     manager = new ConnectionManager({ profileStore: new ProfileStore({ storageDir: tempDir }) });
     service = new MongoDocumentService(manager, new HistoryLogger({ logDirectory: tempDir }));
@@ -127,8 +127,8 @@ describe.skipIf(!url)('MongoDB document service', () => {
     });
     expect((await service.insert({ ...target(), text })).error).toMatch(/duplicate/i);
     // the server's message quotes the value, so it stays out of the log
-    await expect.poll(() => fs.readFileSync(path.join(tempDir, 'LogHistory.txt'), 'utf8')).toContain('failed (11000)');
-    expect(fs.readFileSync(path.join(tempDir, 'LogHistory.txt'), 'utf8')).not.toContain('dup key');
+    await expect.poll(() => fs.readFileSync(path.join(tempDir, 'history.log'), 'utf8')).toContain('failed (11000)');
+    expect(fs.readFileSync(path.join(tempDir, 'history.log'), 'utf8')).not.toContain('dup key');
 
     const ids = (await load()).documents.map((d) => d.id);
     expect(await service.delete({ ...target(), ids })).toEqual({ success: true, deleted: 2 });

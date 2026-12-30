@@ -12,11 +12,11 @@ import {
   validatePemFormat,
   loadKeyFile,
 } from '../../fixtures/database-fixtures';
-import { createElectronMock, CraftdbApi } from '../../mocks/electron-mock';
+import { createElectronMock, UnwalldbApi } from '../../mocks/electron-mock';
 
 describe('Tier 2: Connection Management Boundary & Corner Cases', () => {
   let harness: DatabaseFixtureHarness;
-  let mockApi: CraftdbApi & { _mockState: any };
+  let mockApi: UnwalldbApi & { _mockState: any };
 
   beforeEach(() => {
     harness = createDatabaseFixtureHarness();
@@ -93,7 +93,7 @@ describe('Tier 2: Connection Management Boundary & Corner Cases', () => {
   // =========================================================================
   describe('Unicode & Special Credentials', () => {
     it('2.2.3 should preserve Thai Unicode and complex passwords in profile store', async () => {
-      const thaiPassword = 'รหัสผ่าน_craftdb_ทดสอบ#555!@$';
+      const thaiPassword = 'รหัสผ่าน_unwalldb_ทดสอบ#555!@$';
       const profile = createMockMySQLProfile({
         name: 'Thai Password Profile',
         username: 'thai_user',
@@ -180,8 +180,8 @@ describe('Tier 2: Connection Management Boundary & Corner Cases', () => {
     });
 
     it('2.2.11 should accept valid standard MongoDB URIs', () => {
-      expect(validateMongoUri('mongodb://127.0.0.1:27017/craftdb').isValid).toBe(true);
-      expect(validateMongoUri('mongodb+srv://cluster0.example.mongodb.net/craftdb').isValid).toBe(true);
+      expect(validateMongoUri('mongodb://127.0.0.1:27017/unwalldb').isValid).toBe(true);
+      expect(validateMongoUri('mongodb+srv://cluster0.example.mongodb.net/unwalldb').isValid).toBe(true);
     });
   });
 

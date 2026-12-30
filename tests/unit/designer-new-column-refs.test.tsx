@@ -15,7 +15,7 @@ let applied: ReturnType<typeof vi.fn>;
 let dirty: boolean | undefined;
 
 beforeEach(() => {
-  apply = vi.spyOn(window.craftdbApi.designer, 'applySchemaDiff').mockResolvedValue({ success: true, executedCount: 1 } as any);
+  apply = vi.spyOn(window.unwalldbApi.designer, 'applySchemaDiff').mockResolvedValue({ success: true, executedCount: 1 } as any);
   applied = vi.fn();
 });
 afterEach(() => vi.restoreAllMocks());

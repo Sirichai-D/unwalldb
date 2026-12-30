@@ -9,7 +9,7 @@ export const backupLines = (file: string): any[] =>
  * back with JSON.stringify it is a format 1 file.
  */
 export function readBackup(file: string): any {
-  const [{ craftdbBackup: _v, tables: _names, ...header }, ...items] = backupLines(file);
+  const [{ unwalldbBackup: _v, tables: _names, ...header }, ...items] = backupLines(file);
   const tables: any[] = [];
   for (const item of items) {
     if (item.table) tables.push({ ...item.table, rows: [] });

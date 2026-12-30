@@ -13,6 +13,9 @@ export const toActiveFilters = (filters: FilterCondition[], enabled: boolean): T
         .map((f) => ({ column: f.column, operator: f.operator, value: f.value ?? '' }))
     : [];
 
+/** A table estimated this large is only counted when asked: COUNT(*) reads all of it */
+const AUTO_COUNT_BELOW = 1_000_000;
+
 /** The rows of a table grid: which page, order and filter, loading them, and reloading when they are out of date */
 export function useTableData({
   tab,
@@ -62,6 +65,11 @@ export function useTableData({
   const [limit, setLimit] = useState<number>(initialLimit);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
+  // The exact total of a table whose pages only come with an estimate, counted after the rows show
+  const [counted, setCounted] = useState<{ key: string; total: number | null } | null>(null);
+  // Bumped when the rows may have changed, so the table is counted again
+  const [countRun, setCountRun] = useState(0);
+
   // Sorting
   const [orderBy, setOrderBy] = useState<TableSortRule[]>([]);
 
@@ -98,7 +106,9 @@ export function useTableData({
     ) {
       return;
     }
-    if (!window.craftdbApi?.table?.queryTableData) return;
+    if (!window.unwalldbApi?.table?.queryTableData) return;
+    // Refresh, save and import count again; another page, order or filter does not
+    if (!fetchOpts?.keepEdits && !fetchOpts?.exactCount) setCountRun((n) => n + 1);
 
     const seq = ++requestSeqRef.current;
     const queryId = `grid_${seq}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -107,7 +117,7 @@ export function useTableData({
     try {
       const activeFilters = toActiveFilters(filters, filterEnabled);
 
-      const request = window.craftdbApi.table.queryTableData({
+      const request = window.unwalldbApi.table.queryTableData({
         queryId,
         sessionId,
         database,
@@ -176,7 +186,7 @@ export function useTableData({
     setIsLoading(false);
     for (const [queryId, stop] of runningLoadsRef.current) {
       stop();
-      void window.craftdbApi.query.cancel(queryId).catch(() => {});
+      void window.unwalldbApi.query.cancel(queryId).catch(() => {});
     }
     updateStatusBar({
       statusMessage:
@@ -238,15 +248,46 @@ export function useTableData({
     else void fetchData({ force: true, keepEdits: true });
   }, [queryKey]);
 
+  const countKey = JSON.stringify([sessionId, database, tableName, countRun]);
+  const count = counted?.key === countKey ? counted.total : undefined;
+  const countable = isEstimatedCount && totalRowCount < AUTO_COUNT_BELOW;
+  // A page load stops the count: on MySQL both take turns on one connection
+  const needsCount = countable && isActive && !isLoading && count === undefined;
+
+  useEffect(() => {
+    if (!needsCount) return;
+    let over = false;
+    const queryId = `grid_count_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const finish = (total: number | null) => {
+      if (over) return;
+      over = true;
+      setCounted({ key: countKey, total });
+    };
+    window.unwalldbApi.table
+      .queryTableData({ queryId, sessionId, database, table: tableName, limit: 1, exactCount: true })
+      .then(
+        (res) => finish(res.isEstimatedCount ? null : res.totalRowCount),
+        () => finish(null) // the estimate stays, with the button to try again
+      );
+    return () => {
+      if (over) return;
+      over = true;
+      void window.unwalldbApi.query?.cancel(queryId)?.catch(() => {});
+    };
+  }, [needsCount, countKey]);
+
+  const exact = isEstimatedCount && typeof count === 'number' ? count : null;
+
   return {
     rows,
     setRows,
     columns,
     primaryKeys,
     setPrimaryKeys,
-    totalRowCount,
+    totalRowCount: exact ?? totalRowCount,
     setTotalRowCount,
-    isEstimatedCount,
+    isEstimatedCount: isEstimatedCount && exact === null,
+    isCounting: countable && count === undefined,
     hasMore,
     page,
     setPage,

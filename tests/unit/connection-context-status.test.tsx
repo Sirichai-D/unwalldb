@@ -8,11 +8,11 @@ afterEach(() => vi.restoreAllMocks());
 
 function setup() {
   const listeners = new Set<(event: ConnectionStatusEvent) => void>();
-  const subscribe = vi.spyOn(window.craftdbApi.connection, 'onStatusChange').mockImplementation((listener) => {
+  const subscribe = vi.spyOn(window.unwalldbApi.connection, 'onStatusChange').mockImplementation((listener) => {
     listeners.add(listener);
     return () => void listeners.delete(listener);
   });
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockImplementation(async (id) => ({ sessionId: `s-${id}`, serverInfo: {} }) as any);
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockImplementation(async (id) => ({ sessionId: `s-${id}`, serverInfo: {} }) as any);
   const { result, unmount } = renderHook(useConnection, { wrapper: ConnectionProvider });
   const connect = (id: string) => act(async () => void (await result.current.connect(id)));
   const disconnected = (sessionId: string) =>

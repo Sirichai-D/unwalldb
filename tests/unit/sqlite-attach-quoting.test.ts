@@ -18,7 +18,7 @@ describe('SQLite ATTACH with quotes in path and alias', () => {
   });
 
   it("attaches a file under O'Brien with a quote in the alias", async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-attach-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-attach-'));
     const dbDir = path.join(tempDir, "O'Brien");
     fs.mkdirSync(dbDir);
     const logger = new HistoryLogger({ customPath: path.join(tempDir, 'LogHistory.txt') });

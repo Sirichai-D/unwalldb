@@ -45,7 +45,7 @@ export const BackupCleanupDialog: React.FC<BackupCleanupDialogProps> = ({ sessio
 
   const load = useCallback(async () => {
     try {
-      const objects = (await window.craftdbApi.table?.listObjects?.(sessionId, database)) ?? [];
+      const objects = (await window.unwalldbApi.table?.listObjects?.(sessionId, database)) ?? [];
       setBackups(backupsOf(objects, profile.dialect));
     } catch (err) {
       setBackups([]);
@@ -74,7 +74,7 @@ export const BackupCleanupDialog: React.FC<BackupCleanupDialogProps> = ({ sessio
     let dropped = 0;
     try {
       for (const { object, label } of backups.filter((b) => selected.has(b.label))) {
-        const res = await window.craftdbApi.query.execute({
+        const res = await window.unwalldbApi.query.execute({
           sessionId,
           database,
           sql: `DROP TABLE ${quoteObjectName(profile.dialect, object.name, object.schema)};`,

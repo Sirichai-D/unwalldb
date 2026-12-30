@@ -24,7 +24,7 @@ const bytes = () => [Buffer.from([0x01, 0xab]), new Uint8Array([0x01, 0xab])];
 const xmlCells = (xml: string) => [...xml.matchAll(/<Data[^>]*>([^<]*)<\/Data>/g)].map((m) => m[1]);
 
 describe('Binary values in exports', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-bin-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-bin-'));
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
   it('writes Buffer and Uint8Array as hex in CSV, JSON and SQL literals', () => {
@@ -45,7 +45,7 @@ describe('Binary values in exports', () => {
       expect(xmlCells(exporter.generateXls(payload))).toEqual(['b', '01ab']);
 
       for (const format of ['xlsx', 'xls'] as const) {
-        const file = path.join(os.tmpdir(), `craftdb-bin-stream-${process.pid}.${format}`);
+        const file = path.join(os.tmpdir(), `unwalldb-bin-stream-${process.pid}.${format}`);
         const handle = await fs.promises.open(file, 'w');
         const writer = await createSpreadsheetWriter(format, handle, { tableName: 't' });
         await writer.writeRows(['b'], [{ b: value }]);

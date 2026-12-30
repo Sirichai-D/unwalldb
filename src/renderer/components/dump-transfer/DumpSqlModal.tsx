@@ -72,9 +72,9 @@ export const DumpSqlModal: React.FC<DumpSqlModalProps> = ({
 
     let cancelled = false;
     const loadObjects = async () => {
-      if (window.craftdbApi?.table?.listObjects) {
+      if (window.unwalldbApi?.table?.listObjects) {
         try {
-          const objs = await window.craftdbApi.table.listObjects(sessionId, database);
+          const objs = await window.unwalldbApi.table.listObjects(sessionId, database);
           if (cancelled) return;
           const names = objs
             .filter((o) => o.kind === 'table' || o.kind === 'view' || o.kind === 'collection')
@@ -87,13 +87,13 @@ export const DumpSqlModal: React.FC<DumpSqlModalProps> = ({
         }
       }
 
-      if (!window.craftdbApi?.query?.execute) return;
+      if (!window.unwalldbApi?.query?.execute) return;
       const sql =
         database === 'main'
           ? `SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;`
           : `SHOW FULL TABLES FROM \`${database.replace(/`/g, '``')}\`;`;
       try {
-        const res = await window.craftdbApi.query.execute({ sessionId, database, sql });
+        const res = await window.unwalldbApi.query.execute({ sessionId, database, sql });
         if (cancelled || !res.success || !res.results?.[0]?.rows) return;
         const names = res.results[0].rows
           .map((row: Record<string, any>) => {
@@ -128,8 +128,8 @@ export const DumpSqlModal: React.FC<DumpSqlModalProps> = ({
   };
 
   const handleBrowseSave = async () => {
-    if (isRunning || !window.craftdbApi?.dialog?.pickSaveFile) return;
-    const picked = await window.craftdbApi.dialog.pickSaveFile({
+    if (isRunning || !window.unwalldbApi?.dialog?.pickSaveFile) return;
+    const picked = await window.unwalldbApi.dialog.pickSaveFile({
       title: 'Save SQL Dump File',
       defaultPath: `${database || 'database'}_dump.sql`,
       filters: [
@@ -144,8 +144,8 @@ export const DumpSqlModal: React.FC<DumpSqlModalProps> = ({
 
   const handleRevealFile = async () => {
     const target = result?.filePath || filePath.trim();
-    if (!target || !window.craftdbApi?.dialog?.revealFile) return;
-    await window.craftdbApi.dialog.revealFile(target);
+    if (!target || !window.unwalldbApi?.dialog?.revealFile) return;
+    await window.unwalldbApi.dialog.revealFile(target);
   };
 
   // An empty selection must never reach the service: it would dump every table
@@ -157,7 +157,7 @@ export const DumpSqlModal: React.FC<DumpSqlModalProps> = ({
 
   const handleStart = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (isRunning || startBlocker !== null || !window.craftdbApi?.dumpTransfer?.dumpSql) {
+    if (isRunning || startBlocker !== null || !window.unwalldbApi?.dumpTransfer?.dumpSql) {
       return;
     }
 
@@ -169,7 +169,7 @@ export const DumpSqlModal: React.FC<DumpSqlModalProps> = ({
     setView('progress');
 
     try {
-      const res = await window.craftdbApi.dumpTransfer.dumpSql({
+      const res = await window.unwalldbApi.dumpTransfer.dumpSql({
         jobId,
         sessionId,
         database: database || undefined,
@@ -201,8 +201,8 @@ export const DumpSqlModal: React.FC<DumpSqlModalProps> = ({
 
   const handleCancelJob = async () => {
     const jobId = activeJobIdRef.current;
-    if (!jobId || !window.craftdbApi?.dumpTransfer?.controlJob) return;
-    const ctrl = await window.craftdbApi.dumpTransfer.controlJob(jobId, 'cancel');
+    if (!jobId || !window.unwalldbApi?.dumpTransfer?.controlJob) return;
+    const ctrl = await window.unwalldbApi.dumpTransfer.controlJob(jobId, 'cancel');
     if (ctrl.applied) {
       setControlMessage('Cancellation requested...');
     } else {
@@ -475,7 +475,7 @@ export const DumpSqlModal: React.FC<DumpSqlModalProps> = ({
                   Dumped {result.tableCount} table(s), {result.rowCount} row(s) to{' '}
                   {result.filePath || 'file'} ({result.elapsedMs} ms)
                 </div>
-                {result.filePath && Boolean(window.craftdbApi?.dialog) && (
+                {result.filePath && Boolean(window.unwalldbApi?.dialog) && (
                   <div>
                     <button
                       type="button"

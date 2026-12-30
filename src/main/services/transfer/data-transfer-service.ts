@@ -768,7 +768,7 @@ export class DataTransferService {
         const labels = (type.labels ?? []).map((l) => formatSqlValue(l, 'postgres')).join(', ');
         // a script may meet a database that has the type already
         await emitStatement(
-          `DO $craftdb$ BEGIN CREATE TYPE ${name} AS ENUM (${labels}); EXCEPTION WHEN duplicate_object THEN NULL; END $craftdb$;`
+          `DO $unwalldb$ BEGIN CREATE TYPE ${name} AS ENUM (${labels}); EXCEPTION WHEN duplicate_object THEN NULL; END $unwalldb$;`
         );
       }
       // added once every table is there and has its rows

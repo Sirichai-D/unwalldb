@@ -16,11 +16,11 @@ describe('E2E Root Runner: SQLite Local Workflow Acceptance', () => {
 
   beforeEach(() => {
     const runId = crypto.randomUUID();
-    const tempDir = path.join(os.tmpdir(), `craftdb-root-sqlite-${runId}`);
+    const tempDir = path.join(os.tmpdir(), `unwalldb-root-sqlite-${runId}`);
     fs.mkdirSync(tempDir, { recursive: true });
 
-    const mainDbPath = path.join(tempDir, 'craftdb-primary.db');
-    attachedDbPath = path.join(tempDir, 'craftdb-attached.db');
+    const mainDbPath = path.join(tempDir, 'unwalldb-primary.db');
+    attachedDbPath = path.join(tempDir, 'unwalldb-attached.db');
 
     db = createSQLiteFixture({
       filePath: mainDbPath,

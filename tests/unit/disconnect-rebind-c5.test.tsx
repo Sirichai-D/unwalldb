@@ -24,14 +24,14 @@ beforeEach(() => {
   window.localStorage.clear();
   sessions = 0;
   profile = { id: 'p1', name: 'Local', dialect: 'sqlite', filePath: 'a.db', database: 'main' };
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockImplementation(async () => [{ ...profile }]);
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockImplementation(
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockImplementation(async () => [{ ...profile }]);
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockImplementation(
     async () => ({ sessionId: `s${++sessions}`, serverInfo: { dialect: 'sqlite' } }) as any
   );
-  disconnect = vi.spyOn(window.craftdbApi.connection, 'disconnect').mockResolvedValue(undefined as any);
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['main']);
-  vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([{ name: 'alpha', kind: 'table' }] as any);
-  vi.spyOn(window.craftdbApi.table, 'queryTableData').mockResolvedValue({
+  disconnect = vi.spyOn(window.unwalldbApi.connection, 'disconnect').mockResolvedValue(undefined as any);
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['main']);
+  vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([{ name: 'alpha', kind: 'table' }] as any);
+  vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockResolvedValue({
     rows: [{ id: 1, name: 'alpha-row' }],
     columns: [
       { name: 'id', type: 'INTEGER', nullable: false, isPrimaryKey: true },
@@ -44,10 +44,10 @@ beforeEach(() => {
     executionTimeMs: 1,
   } as any);
   apply = vi
-    .spyOn(window.craftdbApi.table, 'applyTableChanges')
+    .spyOn(window.unwalldbApi.table, 'applyTableChanges')
     .mockResolvedValue({ success: true, appliedCount: 1, statements: [] } as any);
-  execute = vi.spyOn(window.craftdbApi.query, 'execute');
-  vi.spyOn(window.craftdbApi.designer, 'getTableSchema').mockImplementation(
+  execute = vi.spyOn(window.unwalldbApi.query, 'execute');
+  vi.spyOn(window.unwalldbApi.designer, 'getTableSchema').mockImplementation(
     async () =>
       ({
         tableName: 'alpha',
@@ -161,7 +161,7 @@ describe('C5 disconnect and reconnect', () => {
     ['query', 'sql-run-btn', 'execute'],
     ['Explain', 'sql-explain-btn', 'explain'],
   ] as const)('warns while a %s is running', async (_what, button, method) => {
-    vi.spyOn(window.craftdbApi.query, method).mockImplementation(() => new Promise(() => {}) as any);
+    vi.spyOn(window.unwalldbApi.query, method).mockImplementation(() => new Promise(() => {}) as any);
     await openTable();
     await click('tab-add-button');
     typeSql('SELECT 1', screen.getByTestId('sql-code-editor'));
@@ -173,7 +173,7 @@ describe('C5 disconnect and reconnect', () => {
 
   it('keeps a designer draft, and applies it on the new session', async () => {
     const applyDiff = vi
-      .spyOn(window.craftdbApi.designer, 'applySchemaDiff')
+      .spyOn(window.unwalldbApi.designer, 'applySchemaDiff')
       .mockResolvedValue({ success: true, executedCount: 1 } as any);
     await openTable();
     await click('tab-item-browser_s1_main');

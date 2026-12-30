@@ -175,7 +175,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
       await act(async () => {
         fireEvent.click(screen.getByTestId('sql-run-btn'));
       });
-      expect(window.craftdbApi.query.execute).toHaveBeenCalledWith(
+      expect(window.unwalldbApi.query.execute).toHaveBeenCalledWith(
         expect.objectContaining({
           sessionId: 'sess-1',
           database: 'main',
@@ -186,7 +186,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
       await act(async () => {
         press({ key: 'F5', code: 'F5' });
       });
-      expect(window.craftdbApi.query.execute).toHaveBeenCalledTimes(2);
+      expect(window.unwalldbApi.query.execute).toHaveBeenCalledTimes(2);
     });
 
     it('executes selected text or statement at cursor on Ctrl+Enter and Run Selection', async () => {
@@ -199,7 +199,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
       await act(async () => {
         press({ key: 'Enter', ctrlKey: true });
       });
-      expect(window.craftdbApi.query.execute).toHaveBeenLastCalledWith(
+      expect(window.unwalldbApi.query.execute).toHaveBeenLastCalledWith(
         expect.objectContaining({ sql: 'SELECT * FROM orders WHERE id = 5' })
       );
 
@@ -208,14 +208,14 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
       await act(async () => {
         fireEvent.click(screen.getByTestId('sql-run-selection-btn'));
       });
-      expect(window.craftdbApi.query.execute).toHaveBeenLastCalledWith(
+      expect(window.unwalldbApi.query.execute).toHaveBeenLastCalledWith(
         expect.objectContaining({ sql: 'SELECT 1' })
       );
     });
 
-    it('invokes window.craftdbApi.query.cancel when Cancel is clicked during execution', async () => {
+    it('invokes window.unwalldbApi.query.cancel when Cancel is clicked during execution', async () => {
       let resolveExec!: (res: QueryExecutionResponse) => void;
-      (window.craftdbApi.query.execute as any).mockImplementationOnce(
+      (window.unwalldbApi.query.execute as any).mockImplementationOnce(
         () =>
           new Promise<QueryExecutionResponse>((resolve) => {
             resolveExec = resolve;
@@ -232,9 +232,9 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
       await waitFor(() => expect(cancelBtn).not.toBeDisabled());
       fireEvent.click(cancelBtn);
 
-      expect(window.craftdbApi.query.cancel).toHaveBeenCalledTimes(1);
-      const sentQueryId = (window.craftdbApi.query.execute as any).mock.calls[0][0].queryId;
-      expect(window.craftdbApi.query.cancel).toHaveBeenCalledWith(sentQueryId);
+      expect(window.unwalldbApi.query.cancel).toHaveBeenCalledTimes(1);
+      const sentQueryId = (window.unwalldbApi.query.execute as any).mock.calls[0][0].queryId;
+      expect(window.unwalldbApi.query.cancel).toHaveBeenCalledWith(sentQueryId);
 
       await act(async () => {
         resolveExec({
@@ -251,7 +251,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
     });
 
     it('populates database dropdown from session and passes selected database on execute', async () => {
-      vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValueOnce([
+      vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValueOnce([
         'main',
         'analytics',
         'reporting',
@@ -273,17 +273,17 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
         fireEvent.click(screen.getByTestId('sql-run-btn'));
       });
 
-      expect(window.craftdbApi.query.execute).toHaveBeenCalledWith(
+      expect(window.unwalldbApi.query.execute).toHaveBeenCalledWith(
         expect.objectContaining({ database: 'analytics' })
       );
     });
 
     it('switches active session via sql-session-select when multiple sessions exist', async () => {
-      vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+      vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
         { id: 'prof-1', name: 'Dev SQLite', dialect: 'sqlite', database: 'main', environment: 'dev' },
         { id: 'prof-2', name: 'Staging PG', dialect: 'postgres', database: 'app', environment: 'staging' },
       ]);
-      vi.spyOn(window.craftdbApi.connection, 'connect')
+      vi.spyOn(window.unwalldbApi.connection, 'connect')
         .mockResolvedValueOnce({
           sessionId: 'sess-a',
           serverInfo: { version: '3.45', dialect: 'sqlite' },
@@ -292,7 +292,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
           sessionId: 'sess-b',
           serverInfo: { version: '16.1', dialect: 'postgres' },
         });
-      vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['main']);
+      vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['main']);
 
       const ConnectHarness = () => {
         const { connect } = useConnection();
@@ -335,7 +335,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
         fireEvent.click(screen.getByTestId('sql-run-btn'));
       });
 
-      expect(window.craftdbApi.query.execute).toHaveBeenCalledWith(
+      expect(window.unwalldbApi.query.execute).toHaveBeenCalledWith(
         expect.objectContaining({ sessionId: 'sess-b' })
       );
     });
@@ -353,12 +353,12 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
       const modal = screen.getByTestId('safety-guardrail-modal');
       expect(modal).toBeInTheDocument();
       expect(modal).toHaveTextContent('DELETE without WHERE');
-      expect(window.craftdbApi.query.execute).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.query.execute).not.toHaveBeenCalled();
 
       // Cancel aborts execution
       fireEvent.click(screen.getByTestId('guardrail-cancel-btn'));
       expect(screen.queryByTestId('safety-guardrail-modal')).not.toBeInTheDocument();
-      expect(window.craftdbApi.query.execute).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.query.execute).not.toHaveBeenCalled();
 
       // Re-run and confirm proceeds with execution
       fireEvent.click(screen.getByTestId('sql-run-btn'));
@@ -368,7 +368,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
         fireEvent.click(screen.getByTestId('guardrail-confirm-btn'));
       });
       expect(screen.queryByTestId('safety-guardrail-modal')).not.toBeInTheDocument();
-      expect(window.craftdbApi.query.execute).toHaveBeenCalledWith(
+      expect(window.unwalldbApi.query.execute).toHaveBeenCalledWith(
         expect.objectContaining({ sql: 'DELETE FROM customers;' })
       );
     });
@@ -411,7 +411,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
         ],
         rawRows: [{ id: 0, detail: 'SCAN users' }],
       };
-      vi.spyOn(window.craftdbApi.query, 'explain').mockResolvedValue(mockExplain);
+      vi.spyOn(window.unwalldbApi.query, 'explain').mockResolvedValue(mockExplain);
 
       render(<SQLEditorPane tab={devTab} initialSql="SELECT 1; SELECT * FROM users;" />);
 
@@ -421,7 +421,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
         fireEvent.click(screen.getByTestId('sql-explain-btn'));
       });
 
-      expect(window.craftdbApi.query.explain).toHaveBeenCalledWith({
+      expect(window.unwalldbApi.query.explain).toHaveBeenCalledWith({
         sessionId: 'sess-1',
         queryId: expect.any(String),
         database: 'main',
@@ -437,7 +437,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
     });
 
     it('opens a .sql file via sql-open-file-btn and updates editor content', async () => {
-      vi.spyOn(window.craftdbApi.query, 'openSqlFile').mockResolvedValueOnce({
+      vi.spyOn(window.unwalldbApi.query, 'openSqlFile').mockResolvedValueOnce({
         success: true,
         filePath: 'C:/queries/report.sql',
         content: 'SELECT count(*) FROM invoices;',
@@ -453,12 +453,12 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
         fireEvent.click(screen.getByTestId('sql-open-file-btn'));
       });
 
-      expect(window.craftdbApi.query.openSqlFile).toHaveBeenCalledTimes(1);
+      expect(window.unwalldbApi.query.openSqlFile).toHaveBeenCalledTimes(1);
       expect(getValue()).toBe('SELECT count(*) FROM invoices;');
     });
 
     it('saves current SQL via sql-save-file-btn with tab title defaultFileName', async () => {
-      vi.spyOn(window.craftdbApi.query, 'saveSqlFile').mockResolvedValueOnce({
+      vi.spyOn(window.unwalldbApi.query, 'saveSqlFile').mockResolvedValueOnce({
         success: true,
         filePath: 'C:/queries/Query 1.sql',
         fileSizeBytes: 21,
@@ -474,14 +474,14 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
         fireEvent.click(screen.getByTestId('sql-save-file-btn'));
       });
 
-      expect(window.craftdbApi.query.saveSqlFile).toHaveBeenCalledWith({
+      expect(window.unwalldbApi.query.saveSqlFile).toHaveBeenCalledWith({
         content: 'SELECT * FROM orders;',
         defaultFileName: 'Query 1.sql',
       });
     });
 
     it('Ctrl+S in the editor saves once', async () => {
-      const save = vi.spyOn(window.craftdbApi.query, 'saveSqlFile');
+      const save = vi.spyOn(window.unwalldbApi.query, 'saveSqlFile');
       render(
         <WorkspaceProvider initialTabs={[devTab]}>
           <SQLEditorPane tab={devTab} initialSql="SELECT 1;" />
@@ -498,7 +498,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
     });
 
     it('Ctrl+S works with focus outside the editor, and only for the tab in front', async () => {
-      const save = vi.spyOn(window.craftdbApi.query, 'saveSqlFile');
+      const save = vi.spyOn(window.unwalldbApi.query, 'saveSqlFile');
       render(
         <WorkspaceProvider initialTabs={[devTab, prodTab]}>
           <SQLEditorPane tab={devTab} initialSql="SELECT 1;" />
@@ -515,7 +515,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
     });
 
     it('Ctrl+S works with the Thai layout, and typing ś with AltGr+S on the Polish one saves nothing', async () => {
-      const save = vi.spyOn(window.craftdbApi.query, 'saveSqlFile');
+      const save = vi.spyOn(window.unwalldbApi.query, 'saveSqlFile');
       render(
         <WorkspaceProvider initialTabs={[devTab]}>
           <SQLEditorPane tab={devTab} initialSql="SELECT 1;" />
@@ -530,7 +530,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
     });
 
     it('Ctrl+S on empty SQL saves nothing, like the disabled button', async () => {
-      const save = vi.spyOn(window.craftdbApi.query, 'saveSqlFile');
+      const save = vi.spyOn(window.unwalldbApi.query, 'saveSqlFile');
       render(
         <WorkspaceProvider initialTabs={[devTab]}>
           <SQLEditorPane tab={devTab} initialSql={'  \n'} />
@@ -573,7 +573,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
 
   describe('6b. CodeMirror editor', () => {
     it('keeps the tab clean when a file is opened, and undo cannot bring the old text back', async () => {
-      vi.spyOn(window.craftdbApi.query, 'openSqlFile').mockResolvedValueOnce({
+      vi.spyOn(window.unwalldbApi.query, 'openSqlFile').mockResolvedValueOnce({
         success: true,
         filePath: 'C:/q.sql',
         content: 'SELECT 2;\r\nSELECT 3;',
@@ -629,7 +629,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
       });
       expect(screen.getByTestId('safety-guardrail-modal')).toBeInTheDocument();
       expect(getValue()).toBe('DROP TABLE t');
-      expect(window.craftdbApi.query.execute).not.toHaveBeenCalled();
+      expect(window.unwalldbApi.query.execute).not.toHaveBeenCalled();
     });
 
     it.each([false, true])('keeps the production warning on Tab (Shift: %s) and moves to its buttons', async (shiftKey) => {
@@ -667,7 +667,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
     });
 
     it('discovers tables via table.listObjects and suggests them after FROM ', async () => {
-      vi.spyOn(window.craftdbApi.table, 'listObjects' as any).mockResolvedValueOnce([
+      vi.spyOn(window.unwalldbApi.table, 'listObjects' as any).mockResolvedValueOnce([
         { name: 'customers', kind: 'table' },
         { name: 'invoices', kind: 'table' },
         { name: 'active_customers_view', kind: 'view' },
@@ -691,7 +691,7 @@ describe('Unit: SQLEditorPane, SQL Formatter & Safety Guardrail', () => {
     });
 
     it('supports multi-line SQL autocomplete: Enter takes the highlighted suggestion, ArrowDown + Enter the next', async () => {
-      vi.spyOn(window.craftdbApi.table, 'listObjects' as any).mockResolvedValueOnce([
+      vi.spyOn(window.unwalldbApi.table, 'listObjects' as any).mockResolvedValueOnce([
         { name: 'users', kind: 'table' },
         { name: 'user_roles', kind: 'table' },
       ]);

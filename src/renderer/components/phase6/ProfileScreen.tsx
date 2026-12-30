@@ -37,9 +37,9 @@ export function useProfileScreen({ isOpen, sessionId: openedSessionId, database:
 
   useEffect(() => {
     setAvailableDbs([]);
-    if (!isOpen || !active || !sessionId || !window.craftdbApi?.connection?.listDatabases) return;
+    if (!isOpen || !active || !sessionId || !window.unwalldbApi?.connection?.listDatabases) return;
     let cancelled = false;
-    void window.craftdbApi.connection
+    void window.unwalldbApi.connection
       .listDatabases(sessionId)
       .then((dbs) => {
         if (cancelled) return;
@@ -54,9 +54,9 @@ export function useProfileScreen({ isOpen, sessionId: openedSessionId, database:
 
   useEffect(() => {
     setAvailableTables([]);
-    if (!isOpen || !active || !sessionId || !database || !window.craftdbApi?.table?.listObjects) return;
+    if (!isOpen || !active || !sessionId || !database || !window.unwalldbApi?.table?.listObjects) return;
     let cancelled = false;
-    void window.craftdbApi.table
+    void window.unwalldbApi.table
       .listObjects(sessionId, database)
       .then((objs) => {
         if (cancelled) return;
@@ -71,12 +71,12 @@ export function useProfileScreen({ isOpen, sessionId: openedSessionId, database:
   }, [isOpen, active, sessionId, database]);
 
   useEffect(() => {
-    if (!isOpen || !active || !sessionId || !profileTable.trim() || !window.craftdbApi?.designer?.getTableSchema) {
+    if (!isOpen || !active || !sessionId || !profileTable.trim() || !window.unwalldbApi?.designer?.getTableSchema) {
       setAvailableColumns([]);
       return;
     }
     let cancelled = false;
-    void window.craftdbApi.designer
+    void window.unwalldbApi.designer
       .getTableSchema(sessionId, database || '', profileTable.trim())
       .then((schema) => {
         if (cancelled || !schema?.columns) return;
@@ -92,7 +92,7 @@ export function useProfileScreen({ isOpen, sessionId: openedSessionId, database:
     };
   }, [isOpen, active, sessionId, database, profileTable]);
 
-  const phase6Api = window.craftdbApi?.phase6;
+  const phase6Api = window.unwalldbApi?.phase6;
 
   // Column Profiling handlers
   const handleProfileColumn = async () => {

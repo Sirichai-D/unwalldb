@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * F7: a SQL dump carries views and triggers. SQLite uses temp files; MySQL and PostgreSQL need
- * throwaway servers in CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL and create and drop only
- * `craftdb_r5_f7*`.
+ * throwaway servers in UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL and create and drop only
+ * `unwalldb_r5_f7*`.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs';
@@ -17,12 +17,12 @@ import { SqlDumpService } from '../../src/main/services/dump/sql-dump-service';
 import { SqlBatchExecutor } from '../../src/main/services/dump/sql-batch-executor';
 import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 
-const mysqlUrl = process.env.CRAFTDB_TEST_MYSQL_URL;
-const pgUrl = process.env.CRAFTDB_TEST_PG_URL;
-const SRC = 'craftdb_r5_f7_src';
-const COPY = 'craftdb_r5_f7_copy';
-const OTHER = 'craftdb_r5_f7_other';
-const USER = 'craftdb_r5_f7_user';
+const mysqlUrl = process.env.UNWALLDB_TEST_MYSQL_URL;
+const pgUrl = process.env.UNWALLDB_TEST_PG_URL;
+const SRC = 'unwalldb_r5_f7_src';
+const COPY = 'unwalldb_r5_f7_copy';
+const OTHER = 'unwalldb_r5_f7_other';
+const USER = 'unwalldb_r5_f7_user';
 
 let dir: string;
 let file: string;
@@ -32,7 +32,7 @@ let batch: SqlBatchExecutor;
 const ids: Record<string, string> = {};
 
 async function setUp() {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-f7-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-f7-'));
   file = path.join(dir, 'dump.sql');
   manager = new ConnectionManager();
   const logger = new HistoryLogger(path.join(dir, 'logs'));
@@ -140,7 +140,7 @@ describe.skipIf(!mysqlUrl)('MySQL dump with views and triggers', () => {
 
   beforeEach(async () => {
     await setUp();
-    await openUrl('admin', 'mysql', mysqlUrl!, 'craftdb_stress_tmp');
+    await openUrl('admin', 'mysql', mysqlUrl!, 'unwalldb_stress_tmp');
     await dropAll();
     for (const db of [SRC, COPY]) await run('admin', `CREATE DATABASE ${db}`);
     await openUrl('src', 'mysql', mysqlUrl!, SRC);
@@ -223,10 +223,10 @@ describe.skipIf(!mysqlUrl)('MySQL dump with views and triggers', () => {
   });
 
   it('fails, naming the view, when the account may not read it', async () => {
-    await apply('admin', [`CREATE USER ${USER} IDENTIFIED BY 'craftdb_test'`, `GRANT SELECT ON ${SRC}.* TO ${USER}`]);
+    await apply('admin', [`CREATE USER ${USER} IDENTIFIED BY 'unwalldb_test'`, `GRANT SELECT ON ${SRC}.* TO ${USER}`]);
     const u = new URL(mysqlUrl!);
     u.username = USER;
-    u.password = 'craftdb_test';
+    u.password = 'unwalldb_test';
     await openUrl('limited', 'mysql', u.toString(), SRC);
     const result = await dump.dumpSql({ sessionId: ids.limited, database: SRC, mode: 'structure_only', filePath: file });
     expect(result.success).toBe(false);
@@ -241,7 +241,7 @@ describe.skipIf(!pgUrl)('PostgreSQL dump with views and triggers', () => {
 
   beforeEach(async () => {
     await setUp();
-    await openUrl('admin', 'postgres', pgUrl!, 'craftdb_stress_tmp');
+    await openUrl('admin', 'postgres', pgUrl!, 'unwalldb_stress_tmp');
     await dropAll();
     for (const db of [SRC, COPY]) await run('admin', `CREATE DATABASE ${db}`);
     await openUrl('src', 'postgres', pgUrl!, SRC);

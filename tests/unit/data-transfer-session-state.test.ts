@@ -9,9 +9,9 @@ import { TableManager } from '../../src/main/services/table/table-manager';
 import { DataTransferService } from '../../src/main/services/transfer/data-transfer-service';
 
 const TARGETS = {
-  mysql: { url: process.env.CRAFTDB_TEST_MYSQL_URL, read: 'SELECT @@session.foreign_key_checks AS fk' },
+  mysql: { url: process.env.UNWALLDB_TEST_MYSQL_URL, read: 'SELECT @@session.foreign_key_checks AS fk' },
   postgres: {
-    url: process.env.CRAFTDB_TEST_PG_URL,
+    url: process.env.UNWALLDB_TEST_PG_URL,
     read: "SELECT current_setting('session_replication_role') AS fk",
   },
   sqlite: { url: 'file', read: 'PRAGMA foreign_keys' },
@@ -43,7 +43,7 @@ for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
     };
 
     beforeEach(async () => {
-      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-transfer-state-'));
+      tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-transfer-state-'));
       manager = new ConnectionManager();
       sourceId = await connect(`w1-src-${dialect}`, sqlite('source.sqlite'));
       const u = dialect === 'sqlite' ? undefined : new URL(url!);
@@ -56,7 +56,7 @@ for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
               port: Number(u.port),
               username: decodeURIComponent(u.username),
               password: decodeURIComponent(u.password),
-              database: 'craftdb_stress_tmp',
+              database: 'unwalldb_stress_tmp',
             }
           : sqlite('target.sqlite')
       );
@@ -77,7 +77,7 @@ for (const dialect of ['mysql', 'postgres', 'sqlite'] as const) {
       return new DataTransferService(manager, new TableManager(manager, logger), logger).transferData({
         sourceSessionId: sourceId,
         targetSessionId: targetId,
-        targetDatabase: dialect === 'mysql' ? 'craftdb_stress_tmp' : undefined,
+        targetDatabase: dialect === 'mysql' ? 'unwalldb_stress_tmp' : undefined,
         targetType: 'connection',
         tables: [TABLE],
         createTables: false,

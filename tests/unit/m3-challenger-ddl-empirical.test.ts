@@ -77,7 +77,7 @@ describe('Milestone 3 Challenger Empirical Verification Suite', () => {
       });
 
       it('strictly accepts clean alpha-numeric and standard snake_case names', () => {
-        const valids = ['crm_production', 'app_v2', 'craftdb_2026', 'analytics'];
+        const valids = ['crm_production', 'app_v2', 'unwalldb_2026', 'analytics'];
         valids.forEach((name) => {
           expect(validateMySQLIdentifier(name).isValid).toBe(true);
           const ddl = generateMySQLCreateDDL({ name });
@@ -246,7 +246,7 @@ describe('Milestone 3 Challenger Empirical Verification Suite', () => {
           // Full DDL generator must mark invalid
           const ddl = generateSQLiteCreateDDL({
             name: 'test_db',
-            filePath: `C:\\craftdb\\${dev}.db`,
+            filePath: `C:\\unwalldb\\${dev}.db`,
           });
           expect(ddl.isValid).toBe(false);
           expect(ddl.validationErrors?.[0]).toContain('reserved Windows device name');

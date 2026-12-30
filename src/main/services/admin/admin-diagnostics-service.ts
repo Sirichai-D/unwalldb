@@ -81,7 +81,7 @@ type RowsOf = (table: SnapshotTableEntry) => AsyncIterable<Record<string, any>[]
 const BACKUP_BATCH = 500;
 
 // binary values would come back from JSON as plain objects
-const BINARY = '$craftdbBinary';
+const BINARY = '$unwalldbBinary';
 const encodeBinary = (row: Record<string, any>) => {
   for (const [k, v] of Object.entries(row)) {
     if (v instanceof Uint8Array) row[k] = { [BINARY]: Buffer.from(v).toString('base64') };
@@ -815,7 +815,7 @@ export class AdminDiagnosticsService {
           for (const table of fresh) {
             for (const trigger of table.triggers ?? []) {
               const savepoint = useTx && dialect === 'postgres';
-              if (savepoint) await adapter.query('SAVEPOINT craftdb_trigger');
+              if (savepoint) await adapter.query('SAVEPOINT unwalldb_trigger');
               try {
                 if (dialect === 'mysql') {
                   committedByDdl = true;
@@ -824,7 +824,7 @@ export class AdminDiagnosticsService {
                   for (const sql of trigger.sql ?? []) await adapter.query(sql);
                 }
               } catch (err: any) {
-                if (savepoint) await adapter.query('ROLLBACK TO SAVEPOINT craftdb_trigger');
+                if (savepoint) await adapter.query('ROLLBACK TO SAVEPOINT unwalldb_trigger');
                 failedTriggers.push(`${trigger.name} on ${table.name}: ${err.message}`);
               }
             }

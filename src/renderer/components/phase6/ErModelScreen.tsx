@@ -190,9 +190,9 @@ export function useErModelScreen({ isOpen, sessionId, database, initialTab, acti
     fillAddRelForm(source, fk?.name || 'id', target);
     setShowAddRelForm(true);
   };
-  const [erShowLabels, setErShowLabels] = useState(() => localStorage.getItem('craftdb:er-show-labels') !== 'false');
+  const [erShowLabels, setErShowLabels] = useState(() => localStorage.getItem('unwalldb:er-show-labels') !== 'false');
   const toggleErLabels = () => {
-    localStorage.setItem('craftdb:er-show-labels', String(!erShowLabels));
+    localStorage.setItem('unwalldb:er-show-labels', String(!erShowLabels));
     setErShowLabels(!erShowLabels);
   };
   /** The form, filled in with one relationship, to change it */
@@ -204,9 +204,9 @@ export function useErModelScreen({ isOpen, sessionId, database, initialTab, acti
     setSelectedRelId(edge.id);
     setShowAddRelForm(true);
   };
-  const [erShowRelPanel, setErShowRelPanel] = useState(() => localStorage.getItem('craftdb:er-rel-panel') !== 'false');
+  const [erShowRelPanel, setErShowRelPanel] = useState(() => localStorage.getItem('unwalldb:er-rel-panel') !== 'false');
   const toggleErRelPanel = () => {
-    localStorage.setItem('craftdb:er-rel-panel', String(!erShowRelPanel));
+    localStorage.setItem('unwalldb:er-rel-panel', String(!erShowRelPanel));
     setErShowRelPanel(!erShowRelPanel);
   };
   const [panning, setPanning] = useState(false);
@@ -397,9 +397,9 @@ export function useErModelScreen({ isOpen, sessionId, database, initialTab, acti
       return;
     }
     if (!active || erAutoLoadedRef.current || erModel || !sessionId || !database) return;
-    if (!window.craftdbApi?.phase6?.buildERDiagram || !window.craftdbApi.table?.listObjects) return;
+    if (!window.unwalldbApi?.phase6?.buildERDiagram || !window.unwalldbApi.table?.listObjects) return;
     erAutoLoadedRef.current = true;
-    void window.craftdbApi.table
+    void window.unwalldbApi.table
       .listObjects(sessionId, database)
       .then((objs) => {
         const tables = objs.filter((o) => o.kind === 'table').map((o) => o.name);
@@ -409,7 +409,7 @@ export function useErModelScreen({ isOpen, sessionId, database, initialTab, acti
       .catch(() => {});
   }, [isOpen, active, sessionId, database]);
 
-  const phase6Api = window.craftdbApi?.phase6;
+  const phase6Api = window.unwalldbApi?.phase6;
 
   // ER Diagram & Data Dictionary handlers
   const executeLoadErDiagram = async (selectedTables?: string[], onlyIfEmpty = false) => {
@@ -465,9 +465,9 @@ export function useErModelScreen({ isOpen, sessionId, database, initialTab, acti
   const handleLoadErDiagram = async () => {
     if (!phase6Api?.buildERDiagram || isBusy) return;
     if (!confirmReplaceEr(database || 'the database schema')) return;
-    if (sessionId && database && window.craftdbApi?.table?.listObjects) {
+    if (sessionId && database && window.unwalldbApi?.table?.listObjects) {
       try {
-        const objs = await window.craftdbApi.table.listObjects(sessionId, database);
+        const objs = await window.unwalldbApi.table.listObjects(sessionId, database);
         const tablesOnly = objs.filter((o) => o.kind === 'table').map((o) => o.name);
         if (tablesOnly.length > 0) {
           openErLoadPicker(tablesOnly);
@@ -480,12 +480,12 @@ export function useErModelScreen({ isOpen, sessionId, database, initialTab, acti
 
   const handleOpenAddDbTablesPicker = async () => {
     if (isBusy) return;
-    if (!sessionId || !database || !window.craftdbApi?.table?.listObjects) {
+    if (!sessionId || !database || !window.unwalldbApi?.table?.listObjects) {
       setBanner({ type: 'error', message: 'Connect to a database first to add existing tables.' });
       return;
     }
     try {
-      const objs = await window.craftdbApi.table.listObjects(sessionId, database);
+      const objs = await window.unwalldbApi.table.listObjects(sessionId, database);
       const tablesOnly = objs.filter((o) => o.kind === 'table').map((o) => o.name);
       if (tablesOnly.length === 0) {
         setBanner({ type: 'error', message: `No tables found in "${database}".` });
@@ -1097,7 +1097,7 @@ ${nodeSvgs}
     if (!erModel) return true;
     const payload = JSON.stringify(
       {
-        format: 'craftdb-er-model',
+        format: 'unwalldb-er-model',
         version: 1,
         savedAt: new Date().toISOString(),
         database: erModel.database,
@@ -1140,15 +1140,36 @@ ${nodeSvgs}
   const handleLoadErModelFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
+    if (file) await loadErModelText(file.name, () => file.text());
+  };
+
+  // The app's own dialog, so it opens in the folder last used like every other one
+  const handlePickErModelFile = async () => {
+    const pick = window.unwalldbApi?.dialog?.pickOpenFile;
+    const read = window.unwalldbApi?.query?.openSqlFile;
+    if (!pick || !read) return loadModelInputRef.current?.click();
+    const picked = await pick({
+      title: 'Load ER Model',
+      filters: [{ name: 'ER Model', extensions: ['craftmodel', 'json'] }],
+    });
+    if (picked.canceled || !picked.filePath) return;
+    const filePath = picked.filePath;
+    await loadErModelText(filePath.split(/[\\/]/).pop() || filePath, async () => {
+      const res = await read(filePath);
+      if (!res.success) throw new Error(res.error);
+      return res.content ?? '';
+    });
+  };
+
+  const loadErModelText = async (name: string, readText: () => Promise<string>) => {
     try {
-      const text = await file.text();
+      const text = await readText();
       const parsed = JSON.parse(text);
       if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
         setBanner({ type: 'error', message: 'Invalid model file format: missing nodes or edges.' });
         return;
       }
-      if (!confirmReplaceEr(file.name)) return;
+      if (!confirmReplaceEr(name)) return;
       clearErHistory();
       const loaded: ERDiagramModel = {
         success: true,
@@ -1166,7 +1187,7 @@ ${nodeSvgs}
       setErDdlPreview('');
       setBanner({
         type: 'success',
-        message: `Loaded ER Model "${file.name}" (${parsed.nodes.length} table(s), ${parsed.edges.length} relationship(s)).`,
+        message: `Loaded ER Model "${name}" (${parsed.nodes.length} table(s), ${parsed.edges.length} relationship(s)).`,
       });
     } catch (err: any) {
       setBanner({ type: 'error', message: `Failed to load model file: ${err?.message || String(err)}` });
@@ -1272,7 +1293,7 @@ ${nodeSvgs}
                         disabled={isBusy}
                         onClick={() => {
                           setErMenu(null);
-                          loadModelInputRef.current?.click();
+                          void handlePickErModelFile();
                         }}
                         data-testid="btn-er-load-model"
                       >

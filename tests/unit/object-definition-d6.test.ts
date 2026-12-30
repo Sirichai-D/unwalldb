@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * D6: an existing view, routine or trigger opens as its CREATE statement and saving runs that text.
- * MySQL and PostgreSQL need throwaway servers in CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL.
+ * MySQL and PostgreSQL need throwaway servers in UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL.
  */
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import * as fs from 'node:fs';
@@ -16,7 +16,7 @@ import { ProfileStore } from '../../src/main/services/storage/profile-store';
 import { HistoryLogger } from '../../src/main/services/logger/history-logger';
 import type { ConnectionProfile } from '../../src/shared/types/connection';
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-d6-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-d6-'));
 const manager = new ConnectionManager({ profileStore: new ProfileStore({ storageDir: path.join(tmp, 'store') }) });
 const service = new ServerObjectsService(manager, new HistoryLogger(path.join(tmp, 'logs')));
 afterAll(async () => {
@@ -83,9 +83,9 @@ describe('D6 SQLite', () => {
   });
 });
 
-const mysqlUrl = process.env.CRAFTDB_TEST_MYSQL_URL;
+const mysqlUrl = process.env.UNWALLDB_TEST_MYSQL_URL;
 describe.skipIf(!mysqlUrl)('D6 MySQL', () => {
-  const name = 'craftdb_r4_d6';
+  const name = 'unwalldb_r4_d6';
   let db: Awaited<ReturnType<typeof open>>;
   let root: Awaited<ReturnType<typeof open>>;
   const password = () => new URL(mysqlUrl!).password;
@@ -142,14 +142,14 @@ describe.skipIf(!mysqlUrl)('D6 MySQL', () => {
   });
 
   it('keeps the grants other accounts have on a routine', async () => {
-    const who = "'craftdb_r4_d6_u'@'%'";
+    const who = "'unwalldb_r4_d6_u'@'%'";
     await root.run(`DROP USER IF EXISTS ${who}`);
-    await root.run(`CREATE USER ${who} IDENTIFIED BY 'craftdb_r4_Pw1'`);
+    await root.run(`CREATE USER ${who} IDENTIFIED BY 'unwalldb_r4_Pw1'`);
     try {
       await root.run(`GRANT EXECUTE ON PROCEDURE ${name}.p TO ${who}`);
       const [def] = await load(db.sessionId, 'routine', 'p', name);
       expect((await service.saveObjectDefinition(db.sessionId, def, def.ddl)).error).toBeUndefined();
-      const grants = await root.run(`SELECT Proc_priv AS p FROM mysql.procs_priv WHERE User = 'craftdb_r4_d6_u' AND Db = '${name}'`);
+      const grants = await root.run(`SELECT Proc_priv AS p FROM mysql.procs_priv WHERE User = 'unwalldb_r4_d6_u' AND Db = '${name}'`);
       expect(String(grants.rows[0]?.p)).toContain('Execute');
     } finally {
       await root.run(`DROP USER IF EXISTS ${who}`);
@@ -174,9 +174,9 @@ describe.skipIf(!mysqlUrl)('D6 MySQL', () => {
   });
 });
 
-const pgUrl = process.env.CRAFTDB_TEST_PG_URL;
+const pgUrl = process.env.UNWALLDB_TEST_PG_URL;
 describe.skipIf(!pgUrl)('D6 PostgreSQL', () => {
-  const schema = 'craftdb_r4_d6';
+  const schema = 'unwalldb_r4_d6';
   const database = pgUrl ? new URL(pgUrl).pathname.slice(1) : '';
   let db: Awaited<ReturnType<typeof open>>;
   const password = () => new URL(pgUrl!).password;

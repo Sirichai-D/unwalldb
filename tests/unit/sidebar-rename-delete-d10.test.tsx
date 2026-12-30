@@ -10,20 +10,20 @@ let execute: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   window.localStorage.clear();
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
     { id: 'p', name: 'Live PG', dialect: 'postgres', host: 'h', database: 'shop', environment: 'production' },
   ] as any);
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({
     sessionId: 's1',
     serverInfo: { dialect: 'postgres' },
   } as any);
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['shop']);
-  vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['shop']);
+  vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([
     { name: 'a.b', kind: 'table', schema: 'public' },
     { name: 'sales.orders', kind: 'table', schema: 'sales' },
   ] as any);
   execute = vi
-    .spyOn(window.craftdbApi.query, 'execute')
+    .spyOn(window.unwalldbApi.query, 'execute')
     .mockResolvedValue({ queryId: 'q', success: true, totalExecutionTimeMs: 1, results: [] } as any);
 });
 afterEach(() => vi.restoreAllMocks());

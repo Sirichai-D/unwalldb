@@ -7,7 +7,7 @@ import { WorkspaceProvider, useWorkspace } from '../../src/renderer/contexts/Wor
 import { SQLEditorPane } from '../../src/renderer/components/query/SQLEditorPane';
 import { type as typeSql } from '../helpers/sql-editor';
 
-const api = () => window.craftdbApi;
+const api = () => window.unwalldbApi;
 const released = () => vi.mocked((api().query as any).releaseEditor);
 
 let now = 1_000_000;

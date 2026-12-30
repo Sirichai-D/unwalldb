@@ -11,7 +11,7 @@ describe('MongoDB collection tab: document view', () => {
 
   beforeEach(() => {
     window.localStorage.clear();
-    api = window.craftdbApi as any;
+    api = window.unwalldbApi as any;
     api.connection.listProfiles = vi.fn(async () => [{ id: 'p', name: 'P', dialect: 'mongodb', host: 'h' }]);
     api.connection.connect = vi.fn(async () => ({ sessionId: 's', serverInfo: { version: '7', dialect: 'mongodb' } }));
     api.connection.listDatabases = vi.fn(async () => ['shop']);

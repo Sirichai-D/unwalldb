@@ -2,7 +2,7 @@
 /**
  * A12: index prefixes, primary key order, PostgreSQL expression defaults, indexes and generated
  * columns survive a read and a re-create, and a changed definition produces DDL. Needs throwaway
- * servers in CRAFTDB_TEST_MYSQL_URL / CRAFTDB_TEST_PG_URL; creates and drops only `craftdb_r4_*`.
+ * servers in UNWALLDB_TEST_MYSQL_URL / UNWALLDB_TEST_PG_URL; creates and drops only `unwalldb_r4_*`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -19,9 +19,9 @@ import type { TableColumnDefinition, TableSchema } from '../../src/shared/types/
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
-const SHARED = 'craftdb_stress_tmp';
-const SRC = 'craftdb_r4_a12';
-const COPY = 'craftdb_r4_a12_copy';
+const SHARED = 'unwalldb_stress_tmp';
+const SRC = 'unwalldb_r4_a12';
+const COPY = 'unwalldb_r4_a12_copy';
 
 describe('PostgreSQL typed defaults', () => {
   const column = (defaultValue: string): TableColumnDefinition => ({
@@ -45,7 +45,7 @@ let tables: TableManager;
 let sync: StructureDataSyncService;
 
 function setUp() {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-a12-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-a12-'));
   manager = new ConnectionManager();
   const logger = new HistoryLogger(path.join(dir, 'logs'));
   tables = new TableManager(manager, logger);
@@ -80,7 +80,7 @@ const compare = async (source: string, target: string, sourceDatabase: string, t
   return result;
 };
 
-const mysqlUrl = process.env.CRAFTDB_TEST_MYSQL_URL;
+const mysqlUrl = process.env.UNWALLDB_TEST_MYSQL_URL;
 
 describe.skipIf(!mysqlUrl)('MySQL structure', () => {
   let id: string;
@@ -160,7 +160,7 @@ describe.skipIf(!mysqlUrl)('MySQL structure', () => {
   });
 });
 
-const pgUrl = process.env.CRAFTDB_TEST_PG_URL;
+const pgUrl = process.env.UNWALLDB_TEST_PG_URL;
 
 describe.skipIf(!pgUrl)('PostgreSQL structure', () => {
   let admin: string;

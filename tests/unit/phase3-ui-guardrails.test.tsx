@@ -60,7 +60,7 @@ describe('Unit: Phase 3 Production UI Guardrails', () => {
       } satisfies QueryExecutionResponse;
     });
 
-    (window as any).craftdbApi = {
+    (window as any).unwalldbApi = {
       query: {
         execute: executeSpy,
       },
@@ -134,7 +134,7 @@ describe('Unit: Phase 3 Production UI Guardrails', () => {
       } satisfies QueryExecutionResponse;
     });
 
-    (window as any).craftdbApi = {
+    (window as any).unwalldbApi = {
       query: {
         execute: executeSpy,
       },

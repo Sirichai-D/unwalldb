@@ -19,12 +19,12 @@ describe('Import wizard: picking a file does the first steps', () => {
       ],
       totalRowsDetected: 2,
     }));
-    (window as any).craftdbApi = {
-      ...(window as any).craftdbApi,
+    (window as any).unwalldbApi = {
+      ...(window as any).unwalldbApi,
       wizards: { previewImport, importData: vi.fn() },
-      dialog: { ...(window as any).craftdbApi?.dialog, pickOpenFile: vi.fn(async () => ({ canceled: false, filePath: 'D:\\data\\Sales Report 2026.csv' })) },
+      dialog: { ...(window as any).unwalldbApi?.dialog, pickOpenFile: vi.fn(async () => ({ canceled: false, filePath: 'D:\\data\\Sales Report 2026.csv' })) },
     };
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([{ name: 'customers', kind: 'table' }] as any);
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([{ name: 'customers', kind: 'table' }] as any);
   });
 
   const open = async () => {
@@ -78,7 +78,7 @@ describe('Import wizard: picking a file does the first steps', () => {
       sampleRows: [{ id: 1 }],
       totalRowsDetected: 1,
     }));
-    (window.craftdbApi.dialog as any).pickOpenFile = vi.fn(async () => ({ canceled: false, filePath: 'D:\\data\\book.xls' }));
+    (window.unwalldbApi.dialog as any).pickOpenFile = vi.fn(async () => ({ canceled: false, filePath: 'D:\\data\\book.xls' }));
     await open();
     await act(async () => {
       fireEvent.click(screen.getByTestId('imp-wiz-browse-btn'));

@@ -22,7 +22,7 @@ describe('Add Row scrolls the grid to the new row', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('shows the new row and its editor at the bottom of a long page', async () => {
-    vi.spyOn(window.craftdbApi.table, 'queryTableData').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockResolvedValue({
       rows: Array.from({ length: 200 }, (_, i) => ({ id: i + 1, name: `n${i + 1}` })),
       columns: [
         { name: 'id', type: 'INTEGER', nullable: false, isPrimaryKey: true },

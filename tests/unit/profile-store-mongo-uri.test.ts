@@ -37,7 +37,7 @@ describe('ProfileStore: password in a MongoDB URI', () => {
   };
 
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-mongo-uri-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-mongo-uri-'));
     warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
   afterEach(() => {

@@ -11,11 +11,11 @@ import {
   createMockSSHConfig,
   createMockSSLConfig,
 } from '../../fixtures/database-fixtures';
-import { createElectronMock, CraftdbApi, ConnectionProfile, ConnectionStatusEvent } from '../../mocks/electron-mock';
+import { createElectronMock, UnwalldbApi, ConnectionProfile, ConnectionStatusEvent } from '../../mocks/electron-mock';
 
 describe('Tier 1: Connection Management Feature Coverage', () => {
   let harness: DatabaseFixtureHarness;
-  let mockApi: CraftdbApi & { _mockState: any };
+  let mockApi: UnwalldbApi & { _mockState: any };
 
   beforeEach(() => {
     harness = createDatabaseFixtureHarness();

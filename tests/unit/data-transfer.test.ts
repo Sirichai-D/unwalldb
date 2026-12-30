@@ -34,7 +34,7 @@ describe('Unit: Cross-DBMS Data Transfer Engine (Phase 4 M3)', () => {
   let targetSessionId: string;
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-transfer-test-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-transfer-test-'));
     connectionManager = new ConnectionManager();
     historyLogger = new HistoryLogger({ customPath: path.join(tempDir, 'LogHistory.txt') });
     tableManager = new TableManager(connectionManager, historyLogger);

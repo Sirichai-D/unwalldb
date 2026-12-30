@@ -53,7 +53,7 @@ export const AiPreflightModal: React.FC<AiPreflightModalProps> = (props) => {
     if (!aiOn) return;
     let live = true;
     // A config that cannot be read only hides Deep Review
-    window.craftdbApi.ai.getConfig().then(
+    window.unwalldbApi.ai.getConfig().then(
       (next) => live && setConfig(next),
       () => {},
     );
@@ -69,7 +69,7 @@ export const AiPreflightModal: React.FC<AiPreflightModalProps> = (props) => {
     jobRef.current = null;
     job.answerAck?.(false);
     setReview({ status: 'stopped' });
-    void window.craftdbApi.ai.cancelRequest(job.requestId).catch(() => {});
+    void window.unwalldbApi.ai.cancelRequest(job.requestId).catch(() => {});
   }, []);
 
   // A change of target, AI going off and unmounting all end what is in progress

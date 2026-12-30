@@ -27,7 +27,7 @@ function mockData() {
     hasMore: false,
     executionTimeMs: 1,
   });
-  (window as any).craftdbApi.table.queryTableData = spy;
+  (window as any).unwalldbApi.table.queryTableData = spy;
   return spy;
 }
 

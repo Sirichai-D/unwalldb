@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * D7: a running import or export can be cancelled. SQLite always runs; the MySQL, PostgreSQL and
- * MongoDB cases need throwaway servers in CRAFTDB_TEST_*_URL and create and drop only `craftdb_r4_d7`.
+ * MongoDB cases need throwaway servers in UNWALLDB_TEST_*_URL and create and drop only `unwalldb_r4_d7`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -15,8 +15,8 @@ import { ExportWizardService } from '../../src/main/services/wizard/export-wizar
 vi.mock('electron', () => ({ dialog: {}, BrowserWindow: class {} }));
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
-const DB = 'craftdb_r4_d7';
-const SHARED = 'craftdb_stress_tmp';
+const DB = 'unwalldb_r4_d7';
+const SHARED = 'unwalldb_stress_tmp';
 
 let dir: string;
 let manager: ConnectionManager;
@@ -24,7 +24,7 @@ let importer: ImportWizardService;
 let exporter: ExportWizardService;
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-d7-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-d7-'));
   manager = new ConnectionManager();
   const logger = new HistoryLogger(path.join(dir, 'logs'));
   importer = new ImportWizardService(manager, logger);
@@ -135,7 +135,7 @@ describe('D7 cancel: SQLite', () => {
   });
 });
 
-for (const [dialect, url] of [['mysql', process.env.CRAFTDB_TEST_MYSQL_URL], ['postgres', process.env.CRAFTDB_TEST_PG_URL]] as const) {
+for (const [dialect, url] of [['mysql', process.env.UNWALLDB_TEST_MYSQL_URL], ['postgres', process.env.UNWALLDB_TEST_PG_URL]] as const) {
   describe.skipIf(!url)(`D7 cancel: ${dialect}`, () => {
     let admin: string;
     let db: string;
@@ -216,7 +216,7 @@ for (const [dialect, url] of [['mysql', process.env.CRAFTDB_TEST_MYSQL_URL], ['p
   });
 }
 
-const mongoUrl = process.env.CRAFTDB_TEST_MONGO_URL;
+const mongoUrl = process.env.UNWALLDB_TEST_MONGO_URL;
 
 describe.skipIf(!mongoUrl)('D7 cancel: mongodb', () => {
   let db: string;

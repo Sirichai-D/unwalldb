@@ -14,12 +14,12 @@ beforeAll(() => {
   }
 });
 
-const KEY = 'craftdb:recent-objects';
+const KEY = 'unwalldb:recent-objects';
 let connect: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   window.localStorage.clear();
-  const { connection, table, app } = window.craftdbApi;
+  const { connection, table, app } = window.unwalldbApi;
   vi.spyOn(connection, 'listProfiles').mockResolvedValue([
     { id: 'a', name: 'Files', dialect: 'sqlite', filePath: 'a.db', database: 'main' },
     { id: 'mem', name: 'Scratch', dialect: 'sqlite', filePath: ':memory:', database: 'main' },
@@ -120,7 +120,7 @@ describe('Recently Opened', () => {
     seed({ profileId: 'pg', database: 'shop' });
     await start();
     await dbl('sidebar-conn-pg');
-    vi.spyOn(window.craftdbApi.connection, 'missingSecrets').mockResolvedValue(['password'] as any);
+    vi.spyOn(window.unwalldbApi.connection, 'missingSecrets').mockResolvedValue(['password'] as any);
     await click('welcome-opened-pg/shop');
     expect(connect).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('tab-item-browser_s1_shop')).toBeInTheDocument();
@@ -238,7 +238,7 @@ it('leaves connections to the sidebar: the right side is only for what was opene
 
 describe('Recently Opened, row by row', () => {
   it('shows the environment of each connection', async () => {
-    vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue(
+    vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue(
       (['development', 'staging', 'production', undefined] as const).map((environment, i) => ({
         id: `p${i}`, name: `P${i}`, dialect: 'mysql', host: 'h', environment,
       })) as any
@@ -249,6 +249,11 @@ describe('Recently Opened, row by row', () => {
       screen.getByTestId(`welcome-opened-p${i}/d`).querySelector('.env-dot')!.getAttribute('data-env')
     );
     expect(envs).toEqual(['dev', 'staging', 'prod', 'dev']);
+    // the colour rules have to reach the dot where it now sits
+    const css = readFileSync(resolve('src/renderer/components/shell/WelcomeView.css'), 'utf8');
+    const dot = screen.getByTestId('welcome-opened-p2/d').querySelector('.env-dot')!;
+    const selector = css.match(/^(.*\.env-dot\[data-env='prod'\]) \{/m)![1];
+    expect(dot.matches(selector)).toBe(true);
   });
 
   it('removes one row without opening it, and tells a table from its database', async () => {
@@ -270,6 +275,17 @@ describe('Recently Opened, row by row', () => {
     expect(stored()).toEqual(['pg/shop']);
     expect(connect).not.toHaveBeenCalled();
     expect(screen.getByTestId('welcome-view')).toBeInTheDocument();
+  });
+
+  it('leaves host and port out of a connection name, and keeps the full name in the tooltip', async () => {
+    vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
+      { id: 'a', name: 'Shop (localhost:3307)', dialect: 'mysql', host: 'localhost' },
+      { id: 'b', name: 'Shop (old)', dialect: 'mysql', host: 'localhost' },
+    ] as any);
+    seed({ profileId: 'a', database: 'd', table: 't1' }, { profileId: 'b', database: 'd' });
+    await start();
+    expect(opened()).toEqual(['t1 | Shop › d', 'd | Shop (old)']);
+    expect(document.querySelector('.welcome-opened-where')).toHaveAttribute('title', 'Shop (localhost:3307) › d');
   });
 
   it('Clear empties the list', async () => {

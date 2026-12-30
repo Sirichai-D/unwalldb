@@ -269,7 +269,8 @@ export class MongoAdapter extends BaseAdapter {
     collection: string,
     sort: Map<string, 1 | -1>,
     skip: number,
-    limit: number
+    limit: number,
+    skipCount = false
   ): Promise<{ documents: Record<string, any>[]; total: number }> {
     if (!this.client) {
       throw new Error('MongoDB client is not connected');
@@ -278,7 +279,7 @@ export class MongoAdapter extends BaseAdapter {
     // useBigInt64: an int64 past 2^53 would otherwise be rounded
     const [found, total] = await Promise.all([
       target.find({}, { sort, skip, limit, useBigInt64: true, allowDiskUse: true }).toArray(),
-      target.countDocuments(),
+      skipCount ? 0 : target.countDocuments(),
     ]);
     const documents = found.map((doc) => {
       const plain = toPlain(doc);

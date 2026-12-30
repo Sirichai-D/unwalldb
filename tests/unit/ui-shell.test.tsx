@@ -21,29 +21,29 @@ describe('UI Shell Component Test Suite', () => {
       expect(screen.getByTestId('window-close')).toBeInTheDocument();
     });
 
-    it('invokes window.craftdbApi.window.minimize on minimize click', () => {
+    it('invokes window.unwalldbApi.window.minimize on minimize click', () => {
       render(<WindowControls />);
       fireEvent.click(screen.getByTestId('window-minimize'));
-      expect(window.craftdbApi.window.minimize).toHaveBeenCalledTimes(1);
+      expect(window.unwalldbApi.window.minimize).toHaveBeenCalledTimes(1);
     });
 
-    it('invokes window.craftdbApi.window.maximize on maximize click when unmaximized', async () => {
+    it('invokes window.unwalldbApi.window.maximize on maximize click when unmaximized', async () => {
       render(<WindowControls />);
       await act(async () => {
         fireEvent.click(screen.getByTestId('window-maximize'));
       });
-      expect(window.craftdbApi.window.maximize).toHaveBeenCalledTimes(1);
+      expect(window.unwalldbApi.window.maximize).toHaveBeenCalledTimes(1);
     });
 
-    it('invokes window.craftdbApi.window.close on close click', () => {
+    it('invokes window.unwalldbApi.window.close on close click', () => {
       render(<WindowControls />);
       fireEvent.click(screen.getByTestId('window-close'));
-      expect(window.craftdbApi.window.close).toHaveBeenCalledTimes(1);
+      expect(window.unwalldbApi.window.close).toHaveBeenCalledTimes(1);
     });
 
     it('toggles maximize/restore state when IPC event emits', async () => {
       let maximizeCb: ((isMax: boolean) => void) | undefined;
-      (window.craftdbApi.window.onMaximizeChange as any).mockImplementation(
+      (window.unwalldbApi.window.onMaximizeChange as any).mockImplementation(
         (cb: (isMax: boolean) => void) => {
           maximizeCb = cb;
           return () => {};
@@ -60,7 +60,7 @@ describe('UI Shell Component Test Suite', () => {
       const maxBtn = screen.getByTestId('window-maximize');
       expect(maxBtn).toHaveAttribute('title', 'Restore');
       fireEvent.click(maxBtn);
-      expect(window.craftdbApi.window.unmaximize).toHaveBeenCalledTimes(1);
+      expect(window.unwalldbApi.window.unmaximize).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -117,12 +117,12 @@ describe('UI Shell Component Test Suite', () => {
       fireEvent.click(screen.getByTestId('toggle-theme-btn'));
       expect(screen.getByTestId('current-theme')).toHaveTextContent('light');
       expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-      expect(window.craftdbApi.theme.setTheme).toHaveBeenCalledWith('light');
+      expect(window.unwalldbApi.theme.setTheme).toHaveBeenCalledWith('light');
     });
 
     it('synchronizes system theme when OS theme changes', () => {
       let osThemeCb: ((isDark: boolean) => void) | undefined;
-      (window.craftdbApi.theme.onSystemThemeChange as any).mockImplementation(
+      (window.unwalldbApi.theme.onSystemThemeChange as any).mockImplementation(
         (cb: (isDark: boolean) => void) => {
           osThemeCb = cb;
           return () => {};

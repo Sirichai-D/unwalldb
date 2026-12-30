@@ -29,7 +29,7 @@ export async function tabTransactionsText(
   const answers = await Promise.all(
     sessionIds.map(async (id) => {
       try {
-        return (await window.craftdbApi.connection.openTransactions(id)).editorIds;
+        return (await window.unwalldbApi.connection.openTransactions(id)).editorIds;
       } catch {
         return [];
       }

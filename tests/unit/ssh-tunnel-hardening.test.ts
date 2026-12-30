@@ -78,7 +78,7 @@ describe('Unit: SSH tunnel hardening', () => {
     cleanups = [];
     uncaught = [];
     process.on('uncaughtException', onUncaught);
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-tunnel-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-tunnel-'));
   });
 
   afterEach(async () => {

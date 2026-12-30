@@ -13,8 +13,8 @@ const node = (tableName: string) => ({
 });
 let inDb: string[];
 beforeEach(() => {
-  const api = (window as any).craftdbApi;
-  (window as any).craftdbApi = {
+  const api = (window as any).unwalldbApi;
+  (window as any).unwalldbApi = {
     ...api,
     table: { ...api.table, listObjects: async () => inDb.map((name) => ({ name, kind: 'table' })) },
     phase6: {

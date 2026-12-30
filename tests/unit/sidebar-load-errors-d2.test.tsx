@@ -13,7 +13,7 @@ describe('D2: sidebar table lists', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     lists = { one: ['alpha'], two: ['beta'] };
-    const api = window.craftdbApi as any;
+    const api = window.unwalldbApi as any;
     api.connection.listProfiles = vi.fn(async () => [{ id: 'p', name: 'P', dialect: 'mysql', host: 'h' }]);
     api.connection.connect = vi.fn(async () => ({ sessionId: 's', serverInfo: { version: '8', dialect: 'mysql' } }));
     api.connection.listDatabases = vi.fn(async () => ['one', 'two']);

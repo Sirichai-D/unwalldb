@@ -19,7 +19,7 @@ describe('SQLite Read-Only profile opens the file read-only', () => {
     ({ id: 'ro', name: 'ro', dialect: 'sqlite', filePath, database: filePath, readOnly }) as any;
 
   it('does not switch the file to WAL and refuses writes at the driver', async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-sqlite-ro-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-sqlite-ro-'));
     const file = path.join(dir, 'ro.db');
     const seed = new DatabaseSync(file);
     seed.exec('CREATE TABLE t (id INTEGER); INSERT INTO t VALUES (1);');
@@ -34,7 +34,7 @@ describe('SQLite Read-Only profile opens the file read-only', () => {
   });
 
   it('does not create a missing folder', async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-sqlite-ro-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-sqlite-ro-'));
     const missing = path.join(dir, 'nope', 'ro.db');
     adapter = new SQLiteAdapter();
     await adapter.connect(profile(missing, true)).catch(() => {});

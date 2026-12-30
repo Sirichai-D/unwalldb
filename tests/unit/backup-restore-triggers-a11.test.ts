@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * A11: backup and restore keep MySQL and PostgreSQL triggers, and say so when they cannot; Find in
- * Database reads a whole MongoDB collection. Needs throwaway servers in CRAFTDB_TEST_MYSQL_URL /
- * CRAFTDB_TEST_PG_URL / CRAFTDB_TEST_MONGO_URL; creates and drops only names starting `craftdb_r4_`.
+ * Database reads a whole MongoDB collection. Needs throwaway servers in UNWALLDB_TEST_MYSQL_URL /
+ * UNWALLDB_TEST_PG_URL / UNWALLDB_TEST_MONGO_URL; creates and drops only names starting `unwalldb_r4_`.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -18,9 +18,9 @@ import { AdminDiagnosticsService } from '../../src/main/services/admin/admin-dia
 vi.mock('electron', () => ({ dialog: {}, BrowserWindow: class {} }));
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
-const SHARED = 'craftdb_stress_tmp';
-const SRC = 'craftdb_r4_a11';
-const COPY = 'craftdb_r4_a11_copy';
+const SHARED = 'unwalldb_stress_tmp';
+const SRC = 'unwalldb_r4_a11';
+const COPY = 'unwalldb_r4_a11_copy';
 
 let dir: string;
 let manager: ConnectionManager;
@@ -28,7 +28,7 @@ let admin: AdminDiagnosticsService;
 let file: string;
 
 function setUp() {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-a11-'));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-a11-'));
   file = path.join(dir, 'backup.dbbak');
   manager = new ConnectionManager();
   const logger = new HistoryLogger(path.join(dir, 'logs'));
@@ -69,10 +69,10 @@ function edit(change: (tables: any[]) => void) {
   fs.writeFileSync(file, zlib.gzipSync(Buffer.from(JSON.stringify(payload))));
 }
 
-const mysqlUrl = process.env.CRAFTDB_TEST_MYSQL_URL;
+const mysqlUrl = process.env.UNWALLDB_TEST_MYSQL_URL;
 
 describe.skipIf(!mysqlUrl)('MySQL triggers in backup and restore', () => {
-  const USER = 'craftdb_r4_user';
+  const USER = 'unwalldb_r4_user';
   let id: string;
   const q = (sql: string) => run(id, sql);
   const dropAll = async () => {
@@ -142,19 +142,19 @@ describe.skipIf(!mysqlUrl)('MySQL triggers in backup and restore', () => {
   it('says so when the definer does not exist', async () => {
     await backup(id, SRC);
     edit((tables) => {
-      for (const t of tables) for (const trigger of t.triggers) trigger.definer = 'craftdb_r4_ghost@localhost';
+      for (const t of tables) for (const trigger of t.triggers) trigger.definer = 'unwalldb_r4_ghost@localhost';
     });
     const restored = await restore(id, COPY);
     expect(restored.success).toBe(false);
-    expect(restored.error).toMatch(/DEFINER craftdb_r4_ghost@localhost does not exist/);
+    expect(restored.error).toMatch(/DEFINER unwalldb_r4_ghost@localhost does not exist/);
   });
 
   it('says why when the account may not create them', async () => {
     await backup(id, SRC);
-    await q(`CREATE USER ${USER} IDENTIFIED BY 'craftdb_r4'`);
+    await q(`CREATE USER ${USER} IDENTIFIED BY 'unwalldb_r4'`);
     await q(`GRANT ALL ON ${COPY}.* TO ${USER}`);
     const limited = await open('a11-limited', {
-      ...serverProfile('mysql', mysqlUrl!, COPY), username: USER, password: 'craftdb_r4',
+      ...serverProfile('mysql', mysqlUrl!, COPY), username: USER, password: 'unwalldb_r4',
     });
     const restored = await restore(limited, COPY);
     expect(restored.success).toBe(false);
@@ -183,7 +183,7 @@ describe.skipIf(!mysqlUrl)('MySQL triggers in backup and restore', () => {
   });
 });
 
-const pgUrl = process.env.CRAFTDB_TEST_PG_URL;
+const pgUrl = process.env.UNWALLDB_TEST_PG_URL;
 
 describe.skipIf(!pgUrl)('PostgreSQL triggers in backup and restore', () => {
   let id: string;
@@ -245,7 +245,7 @@ describe.skipIf(!pgUrl)('PostgreSQL triggers in backup and restore', () => {
   });
 });
 
-const mongoUrl = process.env.CRAFTDB_TEST_MONGO_URL;
+const mongoUrl = process.env.UNWALLDB_TEST_MONGO_URL;
 
 describe.skipIf(!mongoUrl)('Find in Database on MongoDB', () => {
   let id: string;

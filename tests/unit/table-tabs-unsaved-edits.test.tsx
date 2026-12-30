@@ -16,16 +16,16 @@ let apply: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   window.localStorage.clear();
-  vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['main']);
-  vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['main']);
+  vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([
     { id: 'p1', name: 'Local', dialect: 'sqlite', filePath: ':memory:', database: 'main' },
   ] as any);
-  vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
-  vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([
+  vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({ sessionId: 's1' } as any);
+  vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([
     { name: 'alpha', kind: 'table' },
     { name: 'beta', kind: 'table' },
   ] as any);
-  query = vi.spyOn(window.craftdbApi.table, 'queryTableData').mockImplementation(async (o) => ({
+  query = vi.spyOn(window.unwalldbApi.table, 'queryTableData').mockImplementation(async (o) => ({
     rows: [{ id: 1, name: `${o.table}-row` }],
     columns: [
       { name: 'id', type: 'INTEGER', nullable: false, isPrimaryKey: true },
@@ -37,7 +37,7 @@ beforeEach(() => {
     limit: 100,
     executionTimeMs: 1,
   }));
-  apply = vi.spyOn(window.craftdbApi.table, 'applyTableChanges').mockResolvedValue({
+  apply = vi.spyOn(window.unwalldbApi.table, 'applyTableChanges').mockResolvedValue({
     success: true,
     appliedCount: 1,
     statements: [],
@@ -136,11 +136,11 @@ describe('Tab close prompt: Save on a table tab', () => {
 
 describe('Closing the window', () => {
   const requestClose = () => {
-    const calls = vi.mocked(window.craftdbApi.window.onCloseRequest).mock.calls;
+    const calls = vi.mocked(window.unwalldbApi.window.onCloseRequest).mock.calls;
     return act(async () => calls[calls.length - 1][0]());
   };
-  const confirmClose = () => window.craftdbApi.window.confirmClose;
-  const lastUnsaved = () => vi.mocked(window.craftdbApi.window.setUnsaved).mock.lastCall?.[0];
+  const confirmClose = () => window.unwalldbApi.window.confirmClose;
+  const lastUnsaved = () => vi.mocked(window.unwalldbApi.window.setUnsaved).mock.lastCall?.[0];
 
   it('reports whether anything is unsaved', async () => {
     await openBoth();

@@ -50,7 +50,7 @@ export function countRowsSql(sql: string, dialect: DatabaseDialect | undefined):
   if (/\b(INSERT|UPDATE|DELETE|MERGE|INTO|LOCK|SHARE)\b/i.test(maskSql(sql, splitDialect))) return null;
   const body = sql.replace(/[\s;]+$/, '');
   // On lines of their own: a trailing line comment would swallow the closing parenthesis
-  return `SELECT COUNT(*) AS craftdb_total FROM (\n${body}\n) craftdb_count`;
+  return `SELECT COUNT(*) AS unwalldb_total FROM (\n${body}\n) unwalldb_count`;
 }
 
 /**
@@ -83,7 +83,7 @@ export function countRowsFallbackSql(sql: string, dialect: DatabaseDialect | und
       ? body.slice(words[from].at)
       : body.slice(words[from].at, words[order].at) + (afterOrder < 0 ? '' : body.slice(words[afterOrder].at));
   const rewritten = `${body.slice(0, words[select].end)} 1 ${tail}`;
-  return `SELECT COUNT(*) AS craftdb_total FROM (\n${rewritten}\n) craftdb_count`;
+  return `SELECT COUNT(*) AS unwalldb_total FROM (\n${rewritten}\n) unwalldb_count`;
 }
 
 function safeJsonReplacer(_key: string, value: any): any {
@@ -274,7 +274,7 @@ export const QueryResultPane: React.FC<QueryResultPaneProps> = ({
     if (!running) return;
     countRef.current = null;
     if (running.timer) clearTimeout(running.timer);
-    void window.craftdbApi?.query?.cancel(running.id);
+    void window.unwalldbApi?.query?.cancel(running.id);
     setCountingIndex(null);
   }, []);
 
@@ -283,7 +283,7 @@ export const QueryResultPane: React.FC<QueryResultPaneProps> = ({
 
   const handleCountRows = useCallback(
     async (auto = false) => {
-      if (!countSql || !sessionId || typeof activeTab !== 'number' || !window.craftdbApi?.query?.execute) return;
+      if (!countSql || !sessionId || typeof activeTab !== 'number' || !window.unwalldbApi?.query?.execute) return;
       const index = activeTab;
       const forResponse = response;
       const id = `count_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -302,12 +302,12 @@ export const QueryResultPane: React.FC<QueryResultPaneProps> = ({
       setCountingIndex(index);
       notifyStatus('Counting rows…');
       try {
-        let res = await window.craftdbApi.query.execute({ queryId: id, sessionId, editorId, database, sql: countSql });
+        let res = await window.unwalldbApi.query.execute({ queryId: id, sessionId, editorId, database, sql: countSql });
         if (!mine()) return;
         // MySQL: two columns of one name in the derived table; count without the select list
         const fallback = activeResult ? countRowsFallbackSql(activeResult.sql, dialect) : null;
         if (fallback && /duplicate column name/i.test(res.results[0]?.error || res.error || '')) {
-          res = await window.craftdbApi.query.execute({ queryId: id, sessionId, editorId, database, sql: fallback });
+          res = await window.unwalldbApi.query.execute({ queryId: id, sessionId, editorId, database, sql: fallback });
           if (!mine()) return;
         }
         const first = res.results[0];
@@ -355,7 +355,7 @@ export const QueryResultPane: React.FC<QueryResultPaneProps> = ({
       try {
         let res;
         if (needsFullQuery) {
-          if (!sessionId || !window.craftdbApi?.export?.exportQueryResult) {
+          if (!sessionId || !window.unwalldbApi?.export?.exportQueryResult) {
             notifyStatus('Export failed: exporting all rows is not available for this result');
             return;
           }
@@ -365,7 +365,7 @@ export const QueryResultPane: React.FC<QueryResultPaneProps> = ({
           notifyStatus(`Exporting all rows (${format.toUpperCase()})…`);
           exportId = queryId;
           runningExports.add(queryId);
-          res = await window.craftdbApi.export.exportQueryResult({
+          res = await window.unwalldbApi.export.exportQueryResult({
             queryId,
             sessionId,
             editorId,
@@ -376,7 +376,7 @@ export const QueryResultPane: React.FC<QueryResultPaneProps> = ({
             dialect,
           });
         } else {
-          if (!window.craftdbApi?.export?.exportResult) return;
+          if (!window.unwalldbApi?.export?.exportResult) return;
           const exportRows = exportRowScope === 'displayed' ? rows : activeResult.rows;
           // Excel sheet limits, header row included: 65,536 (XLS) and 1,048,576 (XLSX)
           if (format === 'xls' && exportRows.length > 65535) {
@@ -393,7 +393,7 @@ export const QueryResultPane: React.FC<QueryResultPaneProps> = ({
               ? truncateExcelCells(binaryCellsAsHex(exportRows), columnNames, safeJsonReplacer)
               : { rows: exportRows, truncatedCells: 0 };
           heldTruncated = cut.truncatedCells;
-          res = await window.craftdbApi.export.exportResult({
+          res = await window.unwalldbApi.export.exportResult({
             format,
             rows: cut.rows,
             columns: columnNames,
@@ -595,7 +595,7 @@ export const QueryResultPane: React.FC<QueryResultPaneProps> = ({
             type="button"
             className="sql-btn"
             data-testid="export-cancel-btn"
-            onClick={() => window.craftdbApi?.query?.cancel(exportingQueryId)}
+            onClick={() => window.unwalldbApi?.query?.cancel(exportingQueryId)}
           >
             Cancel export
           </button>
@@ -1029,13 +1029,13 @@ export const QueryResultPane: React.FC<QueryResultPaneProps> = ({
               </p>
             )}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-              {exportSuccessInfo.filePath && window.craftdbApi?.dialog?.revealFile && (
+              {exportSuccessInfo.filePath && window.unwalldbApi?.dialog?.revealFile && (
                 <button
                   type="button"
                   className="sql-btn"
                   data-testid="export-success-open-folder-btn"
                   onClick={() => {
-                    void window.craftdbApi.dialog?.revealFile(exportSuccessInfo.filePath!);
+                    void window.unwalldbApi.dialog?.revealFile(exportSuccessInfo.filePath!);
                     setExportSuccessInfo(null);
                   }}
                 >

@@ -30,7 +30,7 @@ describe('Unit: AdminDiagnosticsService (Phase 6 Module 14)', () => {
   let sessionId: string;
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-p6-admin-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-p6-admin-'));
     connectionManager = new ConnectionManager();
     historyLogger = new HistoryLogger({ customPath: path.join(tempDir, 'LogHistory.txt') });
     tableManager = new TableManager(connectionManager, historyLogger);
@@ -145,7 +145,7 @@ describe('Unit: AdminDiagnosticsService (Phase 6 Module 14)', () => {
 
     // Verify gzipped JSON lines structure
     const header = JSON.parse(zlib.gunzipSync(fs.readFileSync(backupPath)).toString('utf8').split('\n')[0]);
-    expect(header.craftdbBackup).toBe(2);
+    expect(header.unwalldbBackup).toBe(2);
     expect(header.comment).toBe('Pre-migration snapshot');
     expect(header.tables.length).toBe(2);
 

@@ -65,7 +65,7 @@ describe('Unit: Phase 1 Stability (Safe Limits, Pinned MySQL Pool, Server-Side C
   beforeEach(() => {
     tempDir = path.join(
       os.tmpdir(),
-      `craftdb-phase1-stab-${Date.now()}-${Math.random().toString(36).slice(2)}`
+      `unwalldb-phase1-stab-${Date.now()}-${Math.random().toString(36).slice(2)}`
     );
     fs.mkdirSync(tempDir, { recursive: true });
     vi.clearAllMocks();

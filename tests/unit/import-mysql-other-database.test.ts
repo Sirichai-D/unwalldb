@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * MySQL import into a table of a database that is not the connection's current one, and blank cells
- * into DATE / number columns on a strict server. Needs a throwaway server in CRAFTDB_TEST_MYSQL_URL;
- * only the table `w1_import_otherdb` in craftdb_stress_tmp is created and dropped.
+ * into DATE / number columns on a strict server. Needs a throwaway server in UNWALLDB_TEST_MYSQL_URL;
+ * only the table `w1_import_otherdb` in unwalldb_stress_tmp is created and dropped.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -14,8 +14,8 @@ import { ImportWizardService } from '../../src/main/services/wizard/import-wizar
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
-const URL_ = process.env.CRAFTDB_TEST_MYSQL_URL;
-const DB = 'craftdb_stress_tmp';
+const URL_ = process.env.UNWALLDB_TEST_MYSQL_URL;
+const DB = 'unwalldb_stress_tmp';
 const TABLE = 'w1_import_otherdb';
 
 describe.skipIf(!URL_)('MySQL import into another database', () => {
@@ -26,7 +26,7 @@ describe.skipIf(!URL_)('MySQL import into another database', () => {
   const run = (sql: string) => manager.getSession(sessionId)!.adapter.query(sql);
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-import-otherdb-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-import-otherdb-'));
     manager = new ConnectionManager();
     logger = new HistoryLogger({ logDirectory: tempDir, logFileName: 'LogHistory.txt' });
     const u = new URL(URL_!);

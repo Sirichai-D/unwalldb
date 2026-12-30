@@ -79,8 +79,8 @@ describe('Unit: ServerObjectsModal (Module 13)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockObjectsApi = createMockObjectsApi();
-    (window as any).craftdbApi = {
-      ...(window as any).craftdbApi,
+    (window as any).unwalldbApi = {
+      ...(window as any).unwalldbApi,
       objects: mockObjectsApi,
     };
   });

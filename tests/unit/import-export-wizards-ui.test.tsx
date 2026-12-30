@@ -46,8 +46,8 @@ describe('Unit: Phase 5 Import & Export Wizards UI', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockWizardsApi = createMockWizardsApi();
-    (window as any).craftdbApi = {
-      ...(window as any).craftdbApi,
+    (window as any).unwalldbApi = {
+      ...(window as any).unwalldbApi,
       wizards: mockWizardsApi,
     };
   });
@@ -126,8 +126,8 @@ describe('Unit: Phase 5 Import & Export Wizards UI', () => {
   });
 
   it('ImportWizardModal previews source, populates mapping grid with quick-match buttons, and runs all 6 import modes', async () => {
-    vi.spyOn(window.craftdbApi.table, 'listObjects').mockResolvedValue([{ name: 'users', kind: 'table' }] as any);
-    vi.spyOn(window.craftdbApi.designer, 'getTableSchema').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.table, 'listObjects').mockResolvedValue([{ name: 'users', kind: 'table' }] as any);
+    vi.spyOn(window.unwalldbApi.designer, 'getTableSchema').mockResolvedValue({
       columns: [
         { name: 'id', type: 'int', primaryKey: true },
         { name: 'name', type: 'varchar(50)', primaryKey: false },

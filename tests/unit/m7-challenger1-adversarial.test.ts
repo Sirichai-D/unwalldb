@@ -200,7 +200,7 @@ describe('Adversarial Challenger: Quick Table Operations Suite', () => {
       for (let i = 1; i <= 10; i++) {
         await session.adapter.query(`
           INSERT INTO complex_master (tenant_id, user_id, email, age, role, data_payload)
-          VALUES (1, ${i}, 'user${i}@craftdb.com', ${20 + i}, ${i % 2 === 0 ? "'admin'" : "'standard'"}, 'payload_${i}');
+          VALUES (1, ${i}, 'user${i}@unwalldb.com', ${20 + i}, ${i % 2 === 0 ? "'admin'" : "'standard'"}, 'payload_${i}');
         `);
       }
 

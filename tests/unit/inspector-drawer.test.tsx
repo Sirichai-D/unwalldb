@@ -66,7 +66,7 @@ describe('Unit: InspectorDrawer Component Suite', () => {
 
   describe('Tab 1: Long Text Viewer & Byte Counter', () => {
     it('displays full text, counts characters, lines, and calculates UTF-8 bytes via TextEncoder', () => {
-      const thaiText = 'สวัสดีชาวโลก CraftDB 2026'; // Multi-byte UTF-8 string
+      const thaiText = 'สวัสดีชาวโลก UnwallDB 2026'; // Multi-byte UTF-8 string
       renderDrawer({
         selectedCell: {
           rowIndex: 0,

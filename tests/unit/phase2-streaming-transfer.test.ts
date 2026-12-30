@@ -31,7 +31,7 @@ describe('Unit: Phase 2 Streaming Transfer, Keyset Pagination & SQL Splitter', (
   let dumpService: SqlDumpService;
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-p2-transfer-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-p2-transfer-'));
     connectionManager = new ConnectionManager();
     historyLogger = new HistoryLogger({ customPath: path.join(tempDir, 'LogHistory.txt') });
     tableManager = new TableManager(connectionManager, historyLogger);

@@ -16,7 +16,7 @@ const tab: WorkspaceTab = {
 
 /** Behaves like the executor: caps rows at defaultRowLimit, else displayLimit, else returns all. */
 const mockExecute = (total: number) =>
-  vi.mocked(window.craftdbApi.query.execute).mockImplementation(async (opts) => {
+  vi.mocked(window.unwalldbApi.query.execute).mockImplementation(async (opts) => {
     const limit = opts.defaultRowLimit ?? opts.displayLimit ?? total;
     const rows = Array.from({ length: Math.min(total, limit) }, (_, n) => ({ n }));
     return {
@@ -51,7 +51,7 @@ const runWithLimit = async (value: string | null) => {
   fireEvent.click(screen.getByTestId('sql-run-btn'));
   await screen.findByTestId('export-row-scope');
   // Auto rows may follow the run with a COUNT(*) call, so pick the run itself.
-  return vi.mocked(window.craftdbApi.query.execute).mock.calls.find((c) => c[0].sql === 'SELECT * FROM t')![0];
+  return vi.mocked(window.unwalldbApi.query.execute).mock.calls.find((c) => c[0].sql === 'SELECT * FROM t')![0];
 };
 const rowStats = () => screen.getByTestId('status-row-stats').textContent;
 const scope = () => screen.getByTestId('export-row-scope').textContent;

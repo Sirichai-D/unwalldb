@@ -236,7 +236,7 @@ describe('Unit: Connection Dialog & Context UI Suite', () => {
     });
 
     it('fills the form from a pasted URL, on Enter too, and forgets the URL', async () => {
-      const save = vi.spyOn(window.craftdbApi.connection, 'saveProfile');
+      const save = vi.spyOn(window.unwalldbApi.connection, 'saveProfile');
       await open();
       fireEvent.click(screen.getByTestId('btn-show-paste-url'));
       change('input-paste-url', 'postgres://app:p%40ss@db.example.com:6432/shop?sslmode=require');
@@ -283,8 +283,8 @@ describe('Unit: Connection Dialog & Context UI Suite', () => {
     });
 
     it('Save & Connect to MongoDB uses the password as it was saved: the host can carry another one', async () => {
-      vi.spyOn(window.craftdbApi.connection, 'saveProfile').mockResolvedValue('m');
-      const connect = vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({ sessionId: 's', serverInfo: {} } as any);
+      vi.spyOn(window.unwalldbApi.connection, 'saveProfile').mockResolvedValue('m');
+      const connect = vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({ sessionId: 's', serverInfo: {} } as any);
       await open();
       change('input-connection-name', 'M');
       change('select-dialect', 'mongodb');

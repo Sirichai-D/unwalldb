@@ -138,19 +138,19 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   // servers about open transactions itself
   const hasUnsaved = tabs.some((t) => t.isDirty);
   useEffect(() => {
-    void window.craftdbApi?.window?.setUnsaved?.(hasUnsaved);
+    void window.unwalldbApi?.window?.setUnsaved?.(hasUnsaved);
   }, [hasUnsaved]);
-  useEffect(() => () => void window.craftdbApi?.window?.setUnsaved?.(null), []);
+  useEffect(() => () => void window.unwalldbApi?.window?.setUnsaved?.(null), []);
 
   useEffect(
     () =>
-      window.craftdbApi?.window?.onCloseRequest?.((open) => {
+      window.unwalldbApi?.window?.onCloseRequest?.((open) => {
         const dirtyTabs = tabsRef.current.filter((t) => t.isDirty);
         const holders = titlesOf(tabsRef.current, open?.editorIds ?? []);
         if (open?.shared) holders.push(`${holders.length ? 'a' : 'A'} SQLite connection`);
         const transactions = rollbackText(holders, 'Closing the app');
         if (dirtyTabs.length === 0 && !transactions) {
-          void window.craftdbApi?.window?.confirmClose?.();
+          void window.unwalldbApi?.window?.confirmClose?.();
           return;
         }
         if (!pendingCloseRef.current) setPendingClose({ mode: 'app', dirtyTabs, transactions, resolve: () => {} });
@@ -357,9 +357,9 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
   );
 
   useEffect(() => {
-    if (!window.craftdbApi?.onJobProgress) return;
+    if (!window.unwalldbApi?.onJobProgress) return;
     let clearTimer: ReturnType<typeof setTimeout> | null = null;
-    const unsub = window.craftdbApi.onJobProgress((ev) => {
+    const unsub = window.unwalldbApi.onJobProgress((ev) => {
       const label =
         ev.kind === 'exec-sql'
           ? 'Execute SQL'
@@ -398,7 +398,7 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         return true;
       }
       if (mode === 'all') return closeAllTabs(true);
-      void window.craftdbApi?.window?.confirmClose?.();
+      void window.unwalldbApi?.window?.confirmClose?.();
       return true;
     },
     [closeTab, closeAllTabs]
@@ -474,8 +474,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
         if (tab.type === 'query' && !saver) {
           const sqlContent = typeof tab.data?.sql === 'string' ? tab.data.sql : '';
           let targetPath: string | undefined;
-          if (window.craftdbApi?.dialog?.pickSaveFile) {
-            const pick = await window.craftdbApi.dialog.pickSaveFile({
+          if (window.unwalldbApi?.dialog?.pickSaveFile) {
+            const pick = await window.unwalldbApi.dialog.pickSaveFile({
               title: `Save ${tab.title}`,
               defaultPath: `${tab.title.replace(/[^a-zA-Z0-9_-]/g, '_') || 'query'}.sql`,
               filters: [{ name: 'SQL Files', extensions: ['sql'] }],
@@ -486,8 +486,8 @@ export const WorkspaceProvider: React.FC<WorkspaceProviderProps> = ({
             }
             targetPath = pick.filePath;
           }
-          if (window.craftdbApi?.query?.saveSqlFile) {
-            const saveRes = await window.craftdbApi.query.saveSqlFile({
+          if (window.unwalldbApi?.query?.saveSqlFile) {
+            const saveRes = await window.unwalldbApi.query.saveSqlFile({
               filePath: targetPath,
               content: sqlContent,
               defaultFileName: `${tab.title || 'query'}.sql`,

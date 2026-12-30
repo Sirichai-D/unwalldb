@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createElectronMock, CraftdbApi } from '../../mocks/electron-mock';
+import { createElectronMock, UnwalldbApi } from '../../mocks/electron-mock';
 import {
   sanitizeOrValidateDbName,
   validateWindowsSqliteFilename,
@@ -9,7 +9,7 @@ import {
 } from '../../fixtures/database-fixtures';
 
 describe('Tier 2: Database DDL Boundary & Corner Cases', () => {
-  let mockApi: CraftdbApi;
+  let mockApi: UnwalldbApi;
 
   beforeEach(() => {
     mockApi = createElectronMock();
@@ -68,7 +68,7 @@ describe('Tier 2: Database DDL Boundary & Corner Cases', () => {
     });
 
     it('2.3.7 should accept valid Windows absolute and relative database paths', () => {
-      expect(validateWindowsSqliteFilename('C:/craftdb/data/production.db').isValid).toBe(true);
+      expect(validateWindowsSqliteFilename('C:/unwalldb/data/production.db').isValid).toBe(true);
       expect(validateWindowsSqliteFilename('local_cache.sqlite3').isValid).toBe(true);
     });
   });

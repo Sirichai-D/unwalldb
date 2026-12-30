@@ -36,7 +36,7 @@ export async function runAiRequest(
   },
 ): Promise<AiRequestOutcome> {
   try {
-    const fresh = await window.craftdbApi.ai.getConfig();
+    const fresh = await window.unwalldbApi.ai.getConfig();
     if (hooks.isStale()) return { kind: 'stale' };
     const replaced = hooks.onConfig?.(fresh);
     if (hooks.isStale()) return { kind: 'stale' };
@@ -48,7 +48,7 @@ export async function runAiRequest(
 
     if (provider.kind === 'external' && !hasAiAck(version)) {
       // main works out what the policy limits to; the renderer does not copy that rule
-      const result = await window.craftdbApi.ai.previewPayload(request);
+      const result = await window.unwalldbApi.ai.previewPayload(request);
       if (hooks.isStale()) return { kind: 'stale' };
       if (!result.ok) return { kind: 'error', error: result.error };
       const accepted = await hooks.acknowledge(result.preview);
@@ -62,7 +62,7 @@ export async function runAiRequest(
       if (hooks.isStale()) return { kind: 'stale' };
     }
 
-    const answer = window.craftdbApi.ai.ask(request);
+    const answer = window.unwalldbApi.ai.ask(request);
     hooks.onSent?.();
     const response = await answer;
     if (hooks.isStale()) return { kind: 'stale' };

@@ -9,7 +9,7 @@ import { ThemeProvider, useTheme } from '../../src/renderer/contexts/ThemeContex
 describe('theme-state file (5.1)', () => {
   let dir: string;
   beforeEach(() => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'craftdb-theme-'));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unwalldb-theme-'));
   });
   afterEach(() => {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -44,19 +44,19 @@ describe('ThemeProvider start-up (5.1)', () => {
   afterEach(() => window.localStorage.clear());
 
   it("does not let main's 'system' replace the theme the user picked, and hands that theme to main", async () => {
-    window.localStorage.setItem('craftdb_theme_preference', 'light');
-    (window.craftdbApi.theme.getTheme as any).mockResolvedValue('system');
+    window.localStorage.setItem('unwalldb_theme_preference', 'light');
+    (window.unwalldbApi.theme.getTheme as any).mockResolvedValue('system');
     render(
       <ThemeProvider>
         <Probe />
       </ThemeProvider>
     );
-    await waitFor(() => expect(window.craftdbApi.theme.setTheme).toHaveBeenCalledWith('light'));
+    await waitFor(() => expect(window.unwalldbApi.theme.setTheme).toHaveBeenCalledWith('light'));
     expect(screen.getByTestId('theme')).toHaveTextContent('light');
   });
 
   it("takes main's saved theme when this page has none", async () => {
-    (window.craftdbApi.theme.getTheme as any).mockResolvedValue('dark');
+    (window.unwalldbApi.theme.getTheme as any).mockResolvedValue('dark');
     render(
       <ThemeProvider defaultTheme="system">
         <Probe />

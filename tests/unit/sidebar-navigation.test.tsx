@@ -146,7 +146,7 @@ describe('Unit: AppToolbar, WelcomeView, ConnectionSidebar, ObjectBrowser & Comm
     const onOpenRecentObject = vi.fn();
     const onOpenAiSettings = vi.fn();
 
-    (window.craftdbApi as any).dialog = {
+    (window.unwalldbApi as any).dialog = {
       pickOpenFile: vi.fn().mockResolvedValue({ canceled: false, filePath: 'D:\\data\\sample.db' }),
     };
 
@@ -160,7 +160,7 @@ describe('Unit: AppToolbar, WelcomeView, ConnectionSidebar, ObjectBrowser & Comm
       username: 'secret_user',
     };
     const item = { profileId: profile.id, database: 'app_db', time: Date.now() };
-    window.localStorage.setItem('craftdb:recent-objects', JSON.stringify([item]));
+    window.localStorage.setItem('unwalldb:recent-objects', JSON.stringify([item]));
 
     render(
       <WelcomeView
@@ -213,20 +213,20 @@ describe('Unit: AppToolbar, WelcomeView, ConnectionSidebar, ObjectBrowser & Comm
       environment: 'development' as const,
     };
 
-    vi.spyOn(window.craftdbApi.connection, 'listProfiles')
+    vi.spyOn(window.unwalldbApi.connection, 'listProfiles')
       .mockResolvedValueOnce([])
       .mockResolvedValue([sqliteProfile]);
-    vi.spyOn(window.craftdbApi.connection, 'saveProfile').mockResolvedValue('sqlite-mem-1');
-    vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.connection, 'saveProfile').mockResolvedValue('sqlite-mem-1');
+    vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({
       sessionId: 'sess-sqlite-1',
       serverInfo: { version: '3.45.0', dialect: 'sqlite', currentDatabase: 'main' },
     });
-    vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['main']);
-    (window.craftdbApi.table as any).listObjects = vi.fn().mockResolvedValue([
+    vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['main']);
+    (window.unwalldbApi.table as any).listObjects = vi.fn().mockResolvedValue([
       { name: 'users', kind: 'table', estimatedRows: 10 },
       { name: 'active_users', kind: 'view' },
     ]);
-    vi.spyOn(window.craftdbApi.query, 'execute').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.query, 'execute').mockResolvedValue({
       queryId: 'q-seed',
       success: true,
       totalExecutionTimeMs: 1,
@@ -310,7 +310,7 @@ describe('Unit: AppToolbar, WelcomeView, ConnectionSidebar, ObjectBrowser & Comm
   });
 
   it('ObjectBrowser lists objects, filters, selects, and opens on double-click', async () => {
-    (window.craftdbApi.table as any).listObjects = vi.fn().mockResolvedValue([
+    (window.unwalldbApi.table as any).listObjects = vi.fn().mockResolvedValue([
       { name: 'accounts', kind: 'table', estimatedRows: 120, engine: 'InnoDB' },
       { name: 'orders', kind: 'table', engine: 'InnoDB' },
     ]);
@@ -398,13 +398,13 @@ describe('Unit: AppToolbar, WelcomeView, ConnectionSidebar, ObjectBrowser & Comm
       environment: 'development' as const,
     };
 
-    vi.spyOn(window.craftdbApi.connection, 'listProfiles').mockResolvedValue([pgProfile]);
-    vi.spyOn(window.craftdbApi.connection, 'connect').mockResolvedValue({
+    vi.spyOn(window.unwalldbApi.connection, 'listProfiles').mockResolvedValue([pgProfile]);
+    vi.spyOn(window.unwalldbApi.connection, 'connect').mockResolvedValue({
       sessionId: 'sess-pg-1',
       serverInfo: { version: '16.0', dialect: 'postgres', currentDatabase: 'corp_db' },
     });
-    vi.spyOn(window.craftdbApi.connection, 'listDatabases').mockResolvedValue(['corp_db']);
-    (window.craftdbApi.table as any).listObjects = vi.fn().mockResolvedValue([
+    vi.spyOn(window.unwalldbApi.connection, 'listDatabases').mockResolvedValue(['corp_db']);
+    (window.unwalldbApi.table as any).listObjects = vi.fn().mockResolvedValue([
       { name: 'users', kind: 'table', schema: 'public' },
       { name: 'hr.employees', kind: 'table', schema: 'hr' },
     ]);
@@ -479,7 +479,7 @@ describe('Unit: AppToolbar, WelcomeView, ConnectionSidebar, ObjectBrowser & Comm
   });
 
   it('ObjectBrowser renders schema filter when multiple PostgreSQL schemas exist and filters rows by schema', async () => {
-    (window.craftdbApi.table as any).listObjects = vi.fn().mockResolvedValue([
+    (window.unwalldbApi.table as any).listObjects = vi.fn().mockResolvedValue([
       { name: 'users', kind: 'table', schema: 'public', estimatedRows: 10 },
       { name: 'hr.employees', kind: 'table', schema: 'hr', estimatedRows: 25 },
     ]);
