@@ -804,7 +804,7 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
 
           {previewInfo?.success && previewInfo.sampleRows.length > 0 && (
             <div className="wiz-mapping-wrapper" style={{ overflowX: 'auto' }} data-testid="imp-wiz-sample-rows">
-              <table className="wiz-mapping-table">
+              <table className="wiz-mapping-table wiz-sample-table">
                 <thead>
                   <tr>
                     {previewInfo.sourceFields.map((f) => (
@@ -816,7 +816,9 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
                   {previewInfo.sampleRows.slice(0, 5).map((row, i) => (
                     <tr key={i}>
                       {previewInfo.sourceFields.map((f) => (
-                        <td key={f}>{row[f] === null || row[f] === undefined ? 'NULL' : String(row[f])}</td>
+                        <td key={f} title={String(row[f] ?? 'NULL')}>
+                          {row[f] === null || row[f] === undefined ? 'NULL' : String(row[f])}
+                        </td>
                       ))}
                     </tr>
                   ))}

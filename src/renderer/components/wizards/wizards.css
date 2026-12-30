@@ -219,6 +219,15 @@
   font-weight: 600;
 }
 
+/* The preview keeps each row on one line; wide files scroll sideways */
+.wiz-sample-table th,
+.wiz-sample-table td {
+  white-space: nowrap;
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .wiz-mapping-table input[type='text'] {
   width: 100%;
   box-sizing: border-box;

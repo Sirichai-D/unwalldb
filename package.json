@@ -1,6 +1,6 @@
 {
   "name": "unwalldb",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "license": "MIT",
   "description": "High-performance Windows 11 Fluent UI desktop database management application",
   "main": "dist/main/index.js",
