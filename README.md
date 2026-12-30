@@ -10,7 +10,7 @@ UnwallDB puts everyday database work in one app: browse and edit data, write SQL
 - Data grid with virtual scrolling, in-place editing, date/time picker, filters and sorting
 - SQL editor with syntax highlighting, autocomplete, multiple result sets and EXPLAIN
 - Table designer with live DDL preview
-- Import (CSV, TXT, JSON, XML, XLSX and Excel 2003 XML `.xls`; binary Excel 97-2003 files are not supported) and Export (also SQL and HTML), Dump & Restore, Data Transfer and Structure / Data Sync
+- Import (CSV, TXT, JSON, XML, XLS, XLSX; pick the worksheet of an Excel file) and Export (also SQL and HTML), Dump & Restore, Data Transfer and Structure / Data Sync
 - ER diagram, data dictionary and column profiling
 - Optional AI SQL assistant (OpenAI-compatible endpoints or a local Ollama model)
 

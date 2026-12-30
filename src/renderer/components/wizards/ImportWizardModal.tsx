@@ -29,7 +29,7 @@ const IMPORT_FORMATS: { value: WizardImportFormat; label: string }[] = [
   { value: 'csv', label: 'CSV (.csv)' },
   { value: 'txt', label: 'Text (.txt)' },
   { value: 'xlsx', label: 'Excel Workbook (.xlsx)' },
-  { value: 'xls', label: 'Excel 2003 XML (.xls)' },
+  { value: 'xls', label: 'Excel 97-2003 Workbook (.xls)' },
   { value: 'json', label: 'JSON (.json)' },
   { value: 'xml', label: 'XML (.xml)' },
 ];
@@ -81,6 +81,7 @@ function previewKey(o: {
   filePath: string;
   rawContent: string;
   format: WizardImportFormat;
+  sheetName: string;
   delimiter: string;
   fieldNameRow: number;
   firstDataRow: number;
@@ -92,6 +93,7 @@ function previewKey(o: {
     o.filePath.trim(),
     o.rawContent,
     o.format,
+    o.sheetName,
     o.delimiter,
     Number(o.fieldNameRow) || 0,
     Number(o.firstDataRow) || 1,
@@ -113,6 +115,8 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
   const [view, setView] = useState<'settings' | 'progress'>('settings');
   const [format, setFormat] = useState<WizardImportFormat>('csv');
   const [filePath, setFilePath] = useState<string>('');
+  // Excel only; empty means the first sheet
+  const [sheetName, setSheetName] = useState<string>('');
   const [rawContent, setRawContent] = useState<string>('');
   const [delimiter, setDelimiter] = useState<string>(',');
   const [fieldNameRow, setFieldNameRow] = useState<number>(1);
@@ -247,23 +251,33 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
           ? ext
           : format;
       setFormat(pickedFormat);
+      setSheetName('');
       // Show what is in the file straight away
-      await handlePreview({ filePath: picked.filePath, format: pickedFormat });
+      await handlePreview({ filePath: picked.filePath, format: pickedFormat, sheetName: '' });
     }
   };
 
-  const handlePreview = async (over?: { filePath: string; format: WizardImportFormat }): Promise<boolean> => {
+  const handlePreview = async (over?: {
+    filePath: string;
+    format: WizardImportFormat;
+    sheetName: string;
+  }): Promise<boolean> => {
     if (isBusy || !window.craftdbApi?.wizards?.previewImport) return false;
     setIsBusy(true);
     setPreviewError(null);
     setResult(null);
     let ok = false;
-    const source = { filePath: over?.filePath ?? filePath, format: over?.format ?? format };
+    const source = {
+      filePath: over?.filePath ?? filePath,
+      format: over?.format ?? format,
+      sheetName: over?.sheetName ?? sheetName,
+    };
     try {
       const res = await window.craftdbApi.wizards.previewImport({
         filePath: source.filePath.trim() || undefined,
         rawContent: rawContent || undefined,
         format: source.format,
+        sheetName: source.sheetName || undefined,
         delimiter: delimiter || undefined,
         fieldNameRow: Number(fieldNameRow) || 0,
         firstDataRow: Number(firstDataRow) || 1,
@@ -274,9 +288,11 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
       });
       setPreviewInfo(res);
       if (res.success) {
+        setSheetName(res.sheet ?? '');
         setLastPreviewKey(
           previewKey({
             ...source,
+            sheetName: res.sheet ?? '',
             rawContent,
             delimiter,
             fieldNameRow,
@@ -384,6 +400,7 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
         filePath,
         rawContent,
         format,
+        sheetName,
         delimiter,
         fieldNameRow,
         firstDataRow,
@@ -445,6 +462,7 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
         filePath: filePath.trim() || undefined,
         rawContent: rawContent || undefined,
         format,
+        sheetName: sheetName || undefined,
         delimiter: delimiter || undefined,
         fieldNameRow: Number(fieldNameRow) || 0,
         firstDataRow: Number(firstDataRow) || 1,
@@ -485,6 +503,7 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
 
   const showDelimiterControls = format === 'csv' || format === 'txt';
   const showXmlControls = format === 'xml';
+  const showSheetSelect = (format === 'xlsx' || format === 'xls') && (previewInfo?.sheets?.length ?? 0) > 0;
 
   return (
     <DialogShell
@@ -654,7 +673,10 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
                 placeholder="C:\imports\data.csv"
                 value={filePath}
                 disabled={isBusy}
-                onChange={(e) => setFilePath(e.target.value)}
+                onChange={(e) => {
+                  setFilePath(e.target.value);
+                  setSheetName('');
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -683,7 +705,7 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
             </div>
           </div>
 
-          <div className={showDelimiterControls ? 'wiz-three-col' : 'wiz-two-col'}>
+          <div className={showDelimiterControls || showSheetSelect ? 'wiz-three-col' : 'wiz-two-col'}>
             <div className="wiz-field">
               <label htmlFor="imp-wiz-format-select">Source Format</label>
               <select
@@ -692,7 +714,10 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
                 data-testid="imp-wiz-format-select"
                 value={format}
                 disabled={isBusy}
-                onChange={(e) => setFormat(e.target.value as WizardImportFormat)}
+                onChange={(e) => {
+                  setFormat(e.target.value as WizardImportFormat);
+                  setSheetName('');
+                }}
               >
                 {IMPORT_FORMATS.map((f) => (
                   <option key={f.value} value={f.value}>
@@ -701,6 +726,32 @@ export const ImportWizardModal: React.FC<ImportWizardModalProps> = ({
                 ))}
               </select>
             </div>
+
+            {showSheetSelect && (
+              <div className="wiz-field">
+                <label htmlFor="imp-wiz-sheet-select">Sheet</label>
+                <select
+                  id="imp-wiz-sheet-select"
+                  className="wiz-select"
+                  data-testid="imp-wiz-sheet-select"
+                  value={sheetName}
+                  disabled={isBusy}
+                  onChange={(e) => {
+                    setSheetName(e.target.value);
+                    // Other rows: confirm a destructive run again
+                    setDestructiveConfirmed(false);
+                    void handlePreview({ filePath, format, sheetName: e.target.value });
+                  }}
+                >
+                  {!sheetName && <option value="">(first sheet)</option>}
+                  {previewInfo!.sheets!.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {showDelimiterControls && (
               <div className="wiz-field">

@@ -27,6 +27,8 @@ import {
 import { readOnlyError } from '../connection/read-only-guard';
 import type { JobControlAction, JobControlResult } from '../../../shared/types/dump-transfer';
 import { CancellableJob } from './cancellable-job';
+import { excelDateFormats, excelSerialToIso, type ExcelDateKind } from './excel-dates';
+import { isCompoundFile, pickSheet, readBiffWorkbook, type SheetGrid } from './xls-biff-reader';
 
 export const UTF8_BOM = '\uFEFF';
 const DEFAULT_SAMPLE_LIMIT = 50;
@@ -35,6 +37,9 @@ const PREVIEW_MAX_BYTES = 256 * 1024;
 const STREAM_HIGH_WATER_MARK = 64 * 1024;
 
 interface ParsedDataset {
+  /** Excel files only: every worksheet, and the one that was read */
+  sheets?: string[];
+  sheet?: string;
   sourceFields: string[];
   inferredColumns: { name: string; type: ImportColumnType }[];
   rows: Record<string, any>[];
@@ -254,65 +259,54 @@ function parseXmlAttributes(attrText: string): Record<string, string> {
   return attrs;
 }
 
-type ExcelDateKind = 'date' | 'datetime' | 'time';
-
-// Built-in number format ids that are dates or times; 71-81 are the Thai ones. Elapsed-time ids stay numbers.
-const BUILTIN_DATE_FORMATS: [ExcelDateKind, number[]][] = [
-  ['date', [14, 15, 16, 17, 27, 28, 29, 30, 31, 36, 50, 51, 52, 53, 54, 57, 58, 71, 72, 73, 74, 81]],
-  ['datetime', [22, 77]],
-  ['time', [18, 19, 20, 21, 45, 47, 75, 76, 78, 80]],
-];
-
-/** What a custom number format shows; undefined for a plain or elapsed-time number */
-function excelDateKind(formatCode: string): ExcelDateKind | undefined {
-  // Only the first section counts; quoted, escaped and [bracketed] text is not a date token
-  const code = formatCode.replace(/"[^"]*"|\\.|[_*]./g, '').split(';')[0];
-  if (/\[(h+|m+|s+)\]/i.test(code)) return undefined;
-  const tokens = code.replace(/\[[^\]]*\]/g, '').replace(/general/gi, '');
-  const time = /[hs]/i.test(tokens);
-  // `b` is the Buddhist year; `m` alone is a month
-  if (/[ydb]/i.test(tokens) || (!time && /m/i.test(tokens))) return time ? 'datetime' : 'date';
-  return time ? 'time' : undefined;
-}
-
 /** The date kind of each cell style, indexed by a cell's `s` attribute */
 function readXlsxDateStyles(stylesXml: string): (ExcelDateKind | undefined)[] {
-  const kinds = new Map<number, ExcelDateKind | undefined>();
-  for (const [kind, ids] of BUILTIN_DATE_FORMATS) {
-    for (const id of ids) kinds.set(id, kind);
-  }
   const numFmts = /<numFmts\b[^>]*>([\s\S]*?)<\/numFmts>/.exec(stylesXml)?.[1] ?? '';
-  for (const match of numFmts.matchAll(/<numFmt\b([^>]*)>/g)) {
+  const custom = [...numFmts.matchAll(/<numFmt\b([^>]*)>/g)].map((match): [number, string] => {
     const attrs = parseXmlAttributes(match[1]);
-    kinds.set(Number(attrs.numFmtId), excelDateKind(attrs.formatCode ?? ''));
-  }
+    return [Number(attrs.numFmtId), attrs.formatCode ?? ''];
+  });
+  const kinds = excelDateFormats(custom);
   const cellXfs = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(stylesXml)?.[1] ?? '';
   return [...cellXfs.matchAll(/<xf\b([^>]*)>/g)].map((match) =>
     kinds.get(Number(parseXmlAttributes(match[1]).numFmtId))
   );
 }
 
-/** An Excel date serial as ISO text; anything out of range stays as written */
-function excelSerialToIso(raw: string, kind: ExcelDateKind, date1904: boolean): string {
-  const serial = Number(raw);
-  if (raw.trim() === '' || !(serial >= 0 && serial < 2958466)) return raw;
-  // Whole seconds, unless the cell really holds a fraction of one
-  let ms = Math.round(serial * 86400000);
-  if (Math.abs(ms - Math.round(ms / 1000) * 1000) <= 1) ms = Math.round(ms / 1000) * 1000;
-  // Excel counts a 29 Feb 1900 that never was, so earlier serials are one day off
-  const epoch = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, serial < 60 ? 31 : 30);
-  const iso = new Date(epoch + ms).toISOString();
-  const time = iso.slice(11, 23).replace(/\.000$/, '');
-  if (kind === 'time' && serial < 1) return time;
-  const date = iso.slice(0, 10);
-  return kind === 'date' && ms % 86400000 === 0 ? date : `${date} ${time}`;
-}
-
 /**
  * Parses OpenXML .xlsx Buffer into 2D cell array (supports sharedStrings, inlineStr, numeric, boolean, date).
  */
-export function parseXlsxBuffer(buffer: Buffer): string[][] {
+export function parseXlsxBuffer(buffer: Buffer, sheetName?: string): string[][] {
+  return readXlsxWorkbook(buffer, sheetName).grid;
+}
+
+/** The worksheets in tab order, each with its part in the archive; empty when the archive does not say */
+function listXlsxSheets(entries: Map<string, Buffer>): { name: string; part: string }[] {
+  const text = (part: string) => entries.get(part)?.toString('utf8') ?? '';
+  const targets = new Map<string, string>();
+  for (const match of text('xl/_rels/workbook.xml.rels').matchAll(/<(?:\w+:)?Relationship\b([^>]*?)\/?>/g)) {
+    const attrs = parseXmlAttributes(match[1]);
+    const target = attrs.Target ?? '';
+    targets.set(attrs.Id, target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`);
+  }
+  const sheets: { name: string; part: string }[] = [];
+  for (const match of text('xl/workbook.xml').matchAll(/<(?:\w+:)?sheet\b([^>]*?)\/?>/g)) {
+    const attrs = parseXmlAttributes(match[1]);
+    const part = targets.get(attrs['r:id']);
+    // Chart sheets have no rows
+    if (attrs.name && part && part.includes('worksheets/') && entries.has(part)) {
+      sheets.push({ name: attrs.name, part });
+    }
+  }
+  return sheets;
+}
+
+function readXlsxWorkbook(buffer: Buffer, sheetName?: string): SheetGrid {
   const entries = extractZipEntries(buffer);
+  const listed = listXlsxSheets(entries);
+  const names = listed.map((s) => s.name);
+  // An archive that lists no sheets is read as one unnamed sheet
+  const chosen = listed.length > 0 ? listed[pickSheet(names, sheetName)] : undefined;
 
   // 1. Parse xl/sharedStrings.xml if present
   const sharedStrings: string[] = [];
@@ -333,8 +327,8 @@ export function parseXlsxBuffer(buffer: Buffer): string[][] {
     }
   }
 
-  // 2. Locate first worksheet (prefer xl/worksheets/sheet1.xml)
-  let sheetBuf = entries.get('xl/worksheets/sheet1.xml');
+  // 2. The chosen worksheet, else xl/worksheets/sheet1.xml
+  let sheetBuf = entries.get(chosen?.part ?? 'xl/worksheets/sheet1.xml');
   if (!sheetBuf) {
     for (const [name, buf] of entries.entries()) {
       if (name.startsWith('xl/worksheets/sheet') && name.endsWith('.xml')) {
@@ -413,16 +407,22 @@ export function parseXlsxBuffer(buffer: Buffer): string[][] {
     rows.push(rowCells);
   }
 
-  return rows;
+  return { sheets: names, sheet: chosen?.name ?? '', grid: rows };
 }
 
 /**
  * Parses SpreadsheetML 2003 .xls XML into 2D cell array.
  */
-export function parseXlsSpreadsheetMl(text: string): string[][] {
+export function parseXlsSpreadsheetMl(text: string, sheetName?: string): string[][] {
+  return readSpreadsheetMl(text, sheetName).grid;
+}
+
+function readSpreadsheetMl(text: string, sheetName?: string): SheetGrid {
   const clean = stripUtf8Bom(text);
-  const wsMatch = /<Worksheet\b[^>]*>([\s\S]*?)<\/Worksheet>/i.exec(clean);
-  const scope = wsMatch ? wsMatch[1] : clean;
+  const worksheets = [...clean.matchAll(/<Worksheet\b([^>]*)>([\s\S]*?)<\/Worksheet>/gi)];
+  const names = worksheets.map((m, i) => parseXmlAttributes(m[1])['ss:Name'] ?? `Sheet${i + 1}`);
+  const index = worksheets.length > 0 ? pickSheet(names, sheetName) : 0;
+  const scope = worksheets.length > 0 ? worksheets[index][2] : clean;
 
   const rows: string[][] = [];
   const rowRegex = /<Row\b[^>]*>([\s\S]*?)<\/Row>/gi;
@@ -461,7 +461,7 @@ export function parseXlsSpreadsheetMl(text: string): string[][] {
     rows.push(rowCells);
   }
 
-  return rows;
+  return { sheets: names, sheet: names[index] ?? '', grid: rows };
 }
 
 /**
@@ -840,6 +840,8 @@ export class ImportWizardService {
       return {
         ...detected,
         success: true,
+        sheets: dataset.sheets,
+        sheet: dataset.sheet,
         sourceFields: dataset.sourceFields,
         inferredColumns: dataset.inferredColumns,
         sampleRows: dataset.rows.slice(0, DEFAULT_SAMPLE_LIMIT),
@@ -1163,12 +1165,13 @@ export class ImportWizardService {
       return this.finalizeObjectRows(rows, options);
     }
 
+    if (options.format === 'xlsx' || options.format === 'xls') {
+      const { grid, sheets, sheet } = this.readWorkbook(buffer, options);
+      return { ...this.frameTabularGrid(grid, options), sheets, sheet };
+    }
+
     let grid: any[][];
-    if (options.format === 'xlsx') {
-      grid = parseXlsxBuffer(buffer);
-    } else if (options.format === 'xls') {
-      grid = parseXlsSpreadsheetMl(this.decodeTextBuffer(buffer));
-    } else if (options.format === 'txt' && options.fixedWidthLengths && options.fixedWidthLengths.length > 0) {
+    if (options.format === 'txt' && options.fixedWidthLengths && options.fixedWidthLengths.length > 0) {
       grid = parseFixedWidthText(this.decodeTextBuffer(buffer), options.fixedWidthLengths);
     } else {
       const delimiter = options.delimiter ?? (options.format === 'txt' ? '\t' : ',');
@@ -1176,6 +1179,18 @@ export class ImportWizardService {
     }
 
     return this.frameTabularGrid(grid, options);
+  }
+
+  /** The content decides the reader: a workbook is often saved under the other Excel extension */
+  private readWorkbook(buffer: Buffer, options: ImportPreviewOptions): SheetGrid {
+    if (isCompoundFile(buffer)) return readBiffWorkbook(buffer, options.sheetName);
+    const zip = buffer.length >= 2 && buffer[0] === 0x50 && buffer[1] === 0x4b;
+    if (options.format === 'xlsx' || zip) return readXlsxWorkbook(buffer, options.sheetName);
+    const text = this.decodeTextBuffer(buffer);
+    if (!/<(?:Workbook|Worksheet|Row)\b/i.test(text)) {
+      throw new Error('This file is not an Excel workbook. Open it in Excel and save it as .xlsx.');
+    }
+    return readSpreadsheetMl(text, options.sheetName);
   }
 
   private frameTabularGrid(grid: any[][], options: ImportPreviewOptions): ParsedDataset {

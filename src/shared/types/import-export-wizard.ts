@@ -77,6 +77,8 @@ export interface ImportPreviewOptions {
   filePath?: string;
   rawContent?: string | Buffer;
   format: WizardImportFormat;
+  /** Excel files: the worksheet to read; the first one when not given */
+  sheetName?: string;
   fieldNameRow?: number;
   firstDataRow?: number;
   lastDataRow?: number;
@@ -96,6 +98,9 @@ export type ImportColumnType = 'INTEGER' | 'REAL' | 'TEXT' | 'DATE' | 'DATETIME'
 
 export interface ImportPreviewResult {
   success: boolean;
+  /** Excel files: the worksheets in tab order, and the one that was read */
+  sheets?: string[];
+  sheet?: string;
   sourceFields: string[];
   inferredColumns: { name: string; type: ImportColumnType }[];
   sampleRows: Record<string, any>[];

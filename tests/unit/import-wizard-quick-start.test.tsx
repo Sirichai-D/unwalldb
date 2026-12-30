@@ -67,4 +67,36 @@ describe('Import wizard: picking a file does the first steps', () => {
     expect(screen.getByText('File not found')).toBeVisible();
     expect(screen.getByTestId('imp-wiz-filepath-input')).toBeVisible();
   });
+
+  it('previews the chosen sheet at once, and forgets it when the path changes', async () => {
+    previewImport.mockImplementation(async (o: { sheetName?: string }) => ({
+      success: true,
+      sheets: ['First', 'Update'],
+      sheet: o.sheetName ?? 'First',
+      sourceFields: ['id'],
+      inferredColumns: [{ name: 'id', type: 'INTEGER' }],
+      sampleRows: [{ id: 1 }],
+      totalRowsDetected: 1,
+    }));
+    (window.craftdbApi.dialog as any).pickOpenFile = vi.fn(async () => ({ canceled: false, filePath: 'D:\\data\\book.xls' }));
+    await open();
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('imp-wiz-browse-btn'));
+    });
+    const select = () => screen.getByTestId('imp-wiz-sheet-select');
+    expect(select()).toHaveValue('First');
+
+    await act(async () => {
+      fireEvent.change(select(), { target: { value: 'Update' } });
+    });
+    expect(previewImport).toHaveBeenLastCalledWith(expect.objectContaining({ sheetName: 'Update', format: 'xls' }));
+    expect(select()).toHaveValue('Update');
+    expect(screen.queryByText(/File settings changed/)).toBeNull();
+
+    fireEvent.change(screen.getByTestId('imp-wiz-filepath-input'), { target: { value: 'D:\\data\\other.xls' } });
+    await act(async () => {
+      fireEvent.keyDown(screen.getByTestId('imp-wiz-filepath-input'), { key: 'Enter' });
+    });
+    expect(previewImport.mock.lastCall![0].sheetName).toBeUndefined();
+  });
 });
