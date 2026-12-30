@@ -56,15 +56,15 @@ npm test           # run the test suite (Vitest)
 
 `npm test` runs unit and integration tests. SQLite tests use temporary databases and need nothing else.
 
-Tests against real MySQL, PostgreSQL or MongoDB servers are skipped unless you point them at **throwaway** servers:
+Tests against real MySQL, PostgreSQL or MongoDB servers are skipped unless you point them at **throwaway** servers. Create an empty database named `unwalldb_stress_tmp` on the MySQL and PostgreSQL servers first, then set:
 
 ```bash
-UNWALLDB_TEST_MYSQL_URL=mysql://root:password@127.0.0.1:13306
-UNWALLDB_TEST_PG_URL=postgres://postgres:password@127.0.0.1:15432/postgres
+UNWALLDB_TEST_MYSQL_URL=mysql://root:password@127.0.0.1:13306/unwalldb_stress_tmp
+UNWALLDB_TEST_PG_URL=postgres://postgres:password@127.0.0.1:15432/unwalldb_stress_tmp
 UNWALLDB_TEST_MONGO_URL=mongodb://root:password@127.0.0.1:27018/?authSource=admin
 ```
 
-These tests create and drop their own databases, so never use a server that holds real data.
+These tests create and drop databases, tables and users, so never use a server that holds real data.
 
 ## Project layout
 
